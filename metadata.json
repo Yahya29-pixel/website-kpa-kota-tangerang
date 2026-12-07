@@ -1,0 +1,6 @@
+{
+  "name": "KPA Kota Tangerang — Komunitas Pecinta Al Aqsha",
+  "description": "Digital Hub resmi Komunitas Pecinta Al Aqsha (KPA) Kota Tangerang. Luaskan Jaringan, Optimalkan Gerak, Mudahkan Masyarakat Bantu Palestina.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
