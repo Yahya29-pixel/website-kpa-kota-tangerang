@@ -7,6 +7,7 @@ import {
   Instagram,
   MessageCircle,
   Network,
+  Newspaper,
   Quote,
   Award as AwardIcon,
 } from 'lucide-react';
@@ -31,7 +32,8 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
     activities,
     successStories,
     awards,
-    instagramPosts,
+    documents = [],
+    newsArticles = [],
     stats,
   } = data;
 
@@ -42,7 +44,17 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
 
   const featuredPrograms = fundraisingPrograms.slice(0, 3);
   const recentActivities = activities.slice(0, 3);
+  const galleryHighlights = documents
+    .filter((doc) => doc.category === 'Galeri Foto' || doc.category === 'Galeri Video')
+    .slice(0, 3);
+  const featuredNews = newsArticles.slice(0, 3);
   const leadStory = successStories[0];
+  const igUrl = sanitizeExternalUrl(
+    profile.instagramUrl || 'https://www.instagram.com/kpakotatangerang/'
+  );
+  const fbUrl = sanitizeExternalUrl(
+    profile.facebookUrl || 'https://www.facebook.com/KPAKotaTangerang'
+  );
 
   return (
     <div>
@@ -553,7 +565,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
         </section>
       )}
 
-      {/* G. GALERI & INSTAGRAM FEED */}
+      {/* G. JEJAK VISUAL & DOKUMENTASI KPA */}
       <section className="py-16 sm:py-20 bg-neutral-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -562,26 +574,26 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                 Dokumentasi & Media Sosial Resmi
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
-                Jejak Visual @kpakotatangerang
+                Jejak Visual KPA Kota Tangerang
               </h2>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               <a
-                href={sanitizeExternalUrl(profile.instagramUrl)}
+                href={igUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-md bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+                className="px-4 py-2.5 rounded-md bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
               >
                 <Instagram className="w-4 h-4" />
                 <span>Follow Instagram KPA</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
               <a
-                href={sanitizeExternalUrl(profile.facebookUrl)}
+                href={fbUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-md border border-neutral-300 bg-white hover:border-[#171717] text-[#171717] text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+                className="px-4 py-2.5 rounded-md border border-neutral-300 bg-white hover:border-[#171717] text-[#171717] text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
               >
                 <Facebook className="w-4 h-4" />
                 <span>Fanpage Facebook KPA</span>
@@ -590,41 +602,127 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('/dokumentasi')}
-                className="px-4 py-2.5 rounded-md border border-neutral-300 bg-white hover:bg-neutral-100 text-[#171717] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="px-4 py-2.5 rounded-md border border-neutral-300 bg-white hover:bg-neutral-100 text-[#171717] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 Pusat Dokumentasi
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {instagramPosts.slice(0, 4).map((post) => (
-              <a
-                key={post.id}
-                href={sanitizeExternalUrl(post.postUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group bg-white rounded-xl border border-neutral-200 overflow-hidden flex flex-col justify-between hover:border-[#171717] transition-colors"
-              >
-                <MediaFrame
-                  src={post.mediaUrl}
-                  alt={post.caption}
-                  className="aspect-square w-full"
-                />
-                <div className="p-4 space-y-2">
-                  <p className="text-xs text-neutral-500">
-                    {post.mediaType === 'reels' ? 'Reels' : post.mediaType === 'video' ? 'Video' : 'Foto'} ·{' '}
-                    {formatDateId(post.postedAt)}
-                  </p>
-                  <p className="text-xs sm:text-sm text-[#171717] line-clamp-2 leading-relaxed">
-                    {post.caption}
-                  </p>
-                </div>
-              </a>
-            ))}
-          </div>
+          {galleryHighlights.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {galleryHighlights.map((doc) => (
+                <button
+                  key={doc.id}
+                  type="button"
+                  onClick={() => onNavigate('/dokumentasi')}
+                  className="group text-left bg-white rounded-xl border border-neutral-200 overflow-hidden flex flex-col justify-between hover:border-[#171717] transition-colors cursor-pointer"
+                >
+                  <MediaFrame
+                    src={doc.thumbnailUrl || doc.fileUrl}
+                    alt={doc.title}
+                    className="aspect-[16/10] w-full"
+                  />
+                  <div className="p-5 space-y-2">
+                    <p className="text-xs text-neutral-500">
+                      <span className="font-semibold text-[#171717]">{doc.subCategory}</span>
+                      <span aria-hidden="true"> · </span>
+                      <span>{formatDateId(doc.uploadedAt)}</span>
+                    </p>
+                    <h3 className="text-base font-bold text-[#171717] leading-snug line-clamp-2 group-hover:text-[#E5242B] transition-colors">
+                      {doc.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-neutral-600 line-clamp-2 leading-relaxed">
+                      {doc.description}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </section>
+
+      {/* H. BERITA & LIPUTAN MEDIA KPA KOTA TANGERANG */}
+      {featuredNews.length > 0 && (
+        <section className="py-16 sm:py-20 bg-white border-t border-neutral-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+              <div className="space-y-2">
+                <p className="text-xs font-semibold tracking-widest uppercase text-[#00A9B5]">
+                  Publikasi Adara Relief & Media Nasional
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
+                  Berita & Liputan KPA Kota Tangerang
+                </h2>
+              </div>
+
+              <a
+                href={sanitizeExternalUrl(profile.adaraWebsiteUrl || 'https://adararelief.com')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2.5 rounded-md border border-[#00A9B5] text-[#007e87] hover:bg-[#00A9B5]/10 text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+              >
+                <Newspaper className="w-4 h-4" />
+                <span>Portal Berita Adara</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {featuredNews.map((item) => (
+                <article
+                  key={item.id}
+                  className="rounded-xl border border-neutral-200 bg-white overflow-hidden flex flex-col justify-between hover:border-[#171717] transition-colors"
+                >
+                  <div>
+                    <MediaFrame
+                      src={item.coverImage}
+                      alt={item.title}
+                      accent={item.sourceType === 'adara' ? 'adara' : 'kpa'}
+                      className="aspect-[16/10] w-full"
+                    />
+                    <div className="p-6 space-y-2.5">
+                      <p className="text-xs text-neutral-500">
+                        <span
+                          className={`font-semibold ${
+                            item.sourceType === 'adara' ? 'text-[#00828b]' : 'text-[#171717]'
+                          }`}
+                        >
+                          {item.sourceName}
+                        </span>
+                        <span aria-hidden="true"> · </span>
+                        <span>{formatDateId(item.publishedAt)}</span>
+                      </p>
+                      <h3 className="text-lg font-bold text-[#171717] leading-snug line-clamp-2">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-neutral-600 leading-relaxed line-clamp-3">
+                        {item.summary}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="px-6 pb-5 pt-3 border-t border-neutral-100">
+                    <a
+                      href={sanitizeExternalUrl(item.articleUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex items-center gap-1.5 text-xs font-bold transition-colors ${
+                        item.sourceType === 'adara'
+                          ? 'text-[#00828b] hover:text-[#006168]'
+                          : 'text-[#171717] hover:text-[#E5242B]'
+                      }`}
+                    >
+                      <span>Baca Berita Selengkapnya</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* H. CALL TO ACTION AKHIR */}
       <section className="py-16 sm:py-20 bg-white border-t border-neutral-200">

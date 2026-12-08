@@ -4,9 +4,11 @@ import type {
   Award,
   DocumentItem,
   DonorPartner,
+  FacebookPost,
   FundraisingProgram,
   InstagramPost,
   MovementStats,
+  NewsArticle,
   OrgMember,
   OrganizationProfile,
   PublicAdminUser,
@@ -29,6 +31,8 @@ export interface AdminOverviewPayload {
   wakafOrbit: WakafOrbitContent;
   documents: DocumentItem[];
   instagramPosts: InstagramPost[];
+  facebookPosts: FacebookPost[];
+  newsArticles: NewsArticle[];
   users: PublicAdminUser[];
   stats: MovementStats;
 }

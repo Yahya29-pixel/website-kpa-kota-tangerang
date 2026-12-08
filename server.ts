@@ -26,8 +26,10 @@ import type {
   Award,
   DocumentItem,
   DonorPartner,
+  FacebookPost,
   FundraisingProgram,
   InstagramPost,
+  NewsArticle,
   OrgMember,
   PublicAdminUser,
   SuccessStory,
@@ -86,13 +88,40 @@ function safeId(prefix: string): string {
   return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 }
 
-async function createApp() {
-  await ensureDatabaseInitialized();
-  await fs.mkdir(PRIVATE_UPLOADS_DIR, { recursive: true });
+const app = express();
+app.disable('x-powered-by');
+app.use(express.json({ limit: '15mb' }));
 
-  const app = express();
-  app.disable('x-powered-by');
-  app.use(express.json({ limit: '15mb' }));
+let appBootstrapPromise: Promise<void> | null = null;
+
+async function ensureServerReady(): Promise<void> {
+  if (!appBootstrapPromise) {
+    appBootstrapPromise = (async () => {
+      await ensureDatabaseInitialized();
+      await fs.mkdir(PRIVATE_UPLOADS_DIR, { recursive: true }).catch(() => undefined);
+    })().catch((err) => {
+      appBootstrapPromise = null;
+      throw err;
+    });
+  }
+  return appBootstrapPromise;
+}
+
+app.use(async (req, res, next) => {
+  if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
+    try {
+      await ensureServerReady();
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Gagal menginisialisasi layanan database.';
+      res.status(500).json({ error: message });
+      return;
+    }
+  }
+  next();
+});
+
+function registerRoutes(app: express.Express) {
 
   // Serve public uploads safely with path confinement
   app.get('/uploads/:filename', async (req, res) => {
@@ -410,6 +439,8 @@ async function createApp() {
         wakafOrbit: db.wakafOrbit,
         documents: db.documents,
         instagramPosts: db.instagramPosts,
+        facebookPosts: db.facebookPosts || [],
+        newsArticles: db.newsArticles || [],
         users: db.users.map(toPublicUser),
         stats: computeMovementStats(db),
       });
@@ -1261,6 +1292,198 @@ async function createApp() {
     }
   );
 
+  // Facebook Fanpage Posts CRUD
+  app.post(
+    '/api/admin/facebook',
+    requireAuth(['super_admin', 'admin', 'editor']),
+    async (req, res) => {
+      const b = req.body || {};
+      if (!isSafeUrl(b.postUrl ?? '', false) || !isSafeUrl(b.mediaUrl ?? '', false)) {
+        res.status(400).json({ error: 'URL Facebook atau URL media tidak valid.' });
+        return;
+      }
+      const mediaType: FacebookPost['mediaType'] =
+        b.mediaType === 'video' || b.mediaType === 'article' ? b.mediaType : 'photo';
+      const created = await mutateDatabase((db) => {
+        const item: FacebookPost = {
+          id: safeId('fb'),
+          postUrl: cleanStr(b.postUrl, 400),
+          mediaType,
+          mediaUrl: cleanStr(b.mediaUrl, 400),
+          caption: cleanStr(b.caption, 1000),
+          postedAt: cleanStr(b.postedAt, 20) || new Date().toISOString().slice(0, 10),
+          isDummy: Boolean(b.isDummy),
+        };
+        if (!Array.isArray(db.facebookPosts)) {
+          db.facebookPosts = [];
+        }
+        db.facebookPosts.unshift(item);
+        return item;
+      });
+      res.status(201).json(created);
+    }
+  );
+
+  app.delete(
+    '/api/admin/facebook/:id',
+    requireAuth(['super_admin', 'admin']),
+    async (req, res) => {
+      const deleted = await mutateDatabase((db) => {
+        if (!Array.isArray(db.facebookPosts)) return false;
+        const before = db.facebookPosts.length;
+        db.facebookPosts = db.facebookPosts.filter((p) => p.id !== req.params.id);
+        return db.facebookPosts.length < before;
+      });
+      if (!deleted) {
+        res.status(404).json({ error: 'Post Facebook tidak ditemukan.' });
+        return;
+      }
+      res.json({ ok: true });
+    }
+  );
+
+  // News Articles CRUD & Live Sync from Adara Relief
+  app.post(
+    '/api/admin/news',
+    requireAuth(['super_admin', 'admin', 'editor']),
+    async (req, res) => {
+      const b = req.body || {};
+      if (!isSafeUrl(b.articleUrl ?? '', false) || !isSafeUrl(b.coverImage ?? '', true)) {
+        res.status(400).json({ error: 'URL berita atau gambar sampul tidak valid.' });
+        return;
+      }
+      let domain = 'sumber-eksternal';
+      try {
+        domain = new URL(cleanStr(b.articleUrl, 400)).hostname.replace(/^www\./, '');
+      } catch {
+        domain = cleanStr(b.sourceDomain, 100) || 'sumber-eksternal';
+      }
+      const created = await mutateDatabase((db) => {
+        const item: NewsArticle = {
+          id: safeId('news'),
+          title: cleanStr(b.title, 240),
+          sourceName: cleanStr(b.sourceName, 120) || domain,
+          sourceDomain: domain,
+          sourceType: domain.includes('adararelief.com') ? 'adara' : 'external',
+          articleUrl: cleanStr(b.articleUrl, 400),
+          coverImage: cleanStr(b.coverImage, 400) || '/src/assets/images/hero_alaqsha_tangerang_1796451597494.jpg',
+          summary: cleanStr(b.summary, 1000),
+          publishedAt: cleanStr(b.publishedAt, 20) || new Date().toISOString().slice(0, 10),
+          isDummy: false,
+        };
+        if (!Array.isArray(db.newsArticles)) {
+          db.newsArticles = [];
+        }
+        db.newsArticles.unshift(item);
+        return item;
+      });
+      res.status(201).json(created);
+    }
+  );
+
+  app.post(
+    '/api/admin/news/sync-adara',
+    requireAuth(['super_admin', 'admin', 'editor']),
+    async (_req, res) => {
+      try {
+        // Hardcoded official Adara Relief WordPress endpoint (SSRF-safe allowlist)
+        const endpoint =
+          'https://adararelief.com/wp-json/wp/v2/posts?_embed=1&search=KPA+Tangerang&per_page=10';
+        const response = await fetch(endpoint, { signal: AbortSignal.timeout(8000) });
+        if (!response.ok) {
+          res.status(502).json({ error: 'Gagal menghubungi portal berita Adara Relief.' });
+          return;
+        }
+        const posts = (await response.json()) as Array<{
+          id?: number;
+          date?: string;
+          link?: string;
+          title?: { rendered?: string };
+          excerpt?: { rendered?: string };
+          content?: { rendered?: string };
+          _embedded?: { 'wp:featuredmedia'?: Array<{ source_url?: string }> };
+        }>;
+
+        const decodeHtml = (raw: string): string =>
+          raw
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/&#8211;|&ndash;/g, '–')
+            .replace(/&#8212;|&mdash;/g, '—')
+            .replace(/&#8217;|&#8216;/g, "'")
+            .replace(/&#8220;|&#8221;|&quot;/g, '"')
+            .replace(/&amp;/g, '&')
+            .replace(/&nbsp;/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+        const addedCount = await mutateDatabase((db) => {
+          if (!Array.isArray(db.newsArticles)) {
+            db.newsArticles = [];
+          }
+          const existingUrls = new Set(db.newsArticles.map((n) => n.articleUrl.replace(/\/+$/, '')));
+          let added = 0;
+
+          for (const p of posts) {
+            const link = typeof p.link === 'string' ? p.link.trim() : '';
+            if (!link || !isSafeUrl(link, false)) continue;
+            const normalizedLink = link.replace(/\/+$/, '');
+            if (existingUrls.has(normalizedLink)) continue;
+
+            const title = decodeHtml(p.title?.rendered || '').slice(0, 240);
+            const fullText = decodeHtml(p.content?.rendered || '');
+            const summary = decodeHtml(p.excerpt?.rendered || '').slice(0, 400);
+            if (!title || !/tangerang/i.test(`${title} ${fullText}`)) continue;
+
+            const rawThumb = p._embedded?.['wp:featuredmedia']?.[0]?.source_url || '';
+            const coverImage = isSafeUrl(rawThumb, true) && rawThumb
+              ? rawThumb
+              : '/assets/aistudio/Adara_Logo-01_702d103f.png';
+
+            db.newsArticles.push({
+              id: safeId('news'),
+              title,
+              sourceName: 'Adara Relief International',
+              sourceDomain: 'adararelief.com',
+              sourceType: 'adara',
+              articleUrl: link,
+              coverImage,
+              summary: summary || title,
+              publishedAt: typeof p.date === 'string' ? p.date.slice(0, 10) : new Date().toISOString().slice(0, 10),
+              isDummy: false,
+            });
+            existingUrls.add(normalizedLink);
+            added += 1;
+          }
+
+          db.newsArticles.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+          return added;
+        });
+
+        res.json({ ok: true, addedCount });
+      } catch {
+        res.status(502).json({ error: 'Terjadi gangguan saat menyinkronkan berita dari adararelief.com.' });
+      }
+    }
+  );
+
+  app.delete(
+    '/api/admin/news/:id',
+    requireAuth(['super_admin', 'admin']),
+    async (req, res) => {
+      const deleted = await mutateDatabase((db) => {
+        if (!Array.isArray(db.newsArticles)) return false;
+        const before = db.newsArticles.length;
+        db.newsArticles = db.newsArticles.filter((n) => n.id !== req.params.id);
+        return db.newsArticles.length < before;
+      });
+      if (!deleted) {
+        res.status(404).json({ error: 'Berita tidak ditemukan.' });
+        return;
+      }
+      res.json({ ok: true });
+    }
+  );
+
   // Admin Users Management (RBAC: super_admin only)
   app.post('/api/admin/users', requireAuth(['super_admin']), async (req, res) => {
     const name = cleanStr(req.body?.name, 100);
@@ -1322,18 +1545,35 @@ async function createApp() {
     res.json({ ok: true });
   });
 
-  // =====================================================
-  // VITE / STATIC SPA SERVING
-  // =====================================================
+}
+
+registerRoutes(app);
+
+// =====================================================
+// LOCAL SERVER & AI STUDIO DEV ENTRYPOINT (NON-VERCEL)
+// Pada Vercel Express, aset statis dari root public/ dan
+// routing SPA disajikan melalui CDN & vercel.json.
+// =====================================================
+const isVercelRuntime = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
+
+async function startLocalServer() {
+  await ensureServerReady();
+
   if (process.env.NODE_ENV === 'production') {
+    const publicDir = path.resolve(process.cwd(), 'public');
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
+    const staticDir = await fs
+      .access(path.join(publicDir, 'index.html'))
+      .then(() => publicDir)
+      .catch(() => distDir);
+
+    app.use(express.static(staticDir));
     app.get('*all', (req, res, next) => {
       if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
         next();
         return;
       }
-      res.sendFile(path.join(distDir, 'index.html'));
+      res.sendFile(path.join(staticDir, 'index.html'));
     });
   } else {
     const { createServer: createViteServer } = await import('vite');
@@ -1349,4 +1589,8 @@ async function createApp() {
   });
 }
 
-createApp();
+if (!isVercelRuntime) {
+  void startLocalServer();
+}
+
+export default app;

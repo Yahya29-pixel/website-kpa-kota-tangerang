@@ -94,7 +94,7 @@ export function AdminDashboardPage({
     { id: 'fundraising', label: 'Fundraising', icon: HandHeart },
     { id: 'donors', label: 'Donatur & Relawan', icon: Shield },
     { id: 'wakaf', label: 'Sinergi Wakaf Orbit', icon: Landmark },
-    { id: 'stories', label: 'Story, Award & IG', icon: Award },
+    { id: 'stories', label: 'Story, Award & Medsos', icon: Award },
     { id: 'documents', label: 'Dokumentasi & PDF', icon: FileText },
     { id: 'users', label: 'Pengguna & RBAC', icon: Shield },
   ];

@@ -37,7 +37,7 @@
     "secretariatAddress": "Buana Gardenia Blok F1 No. 16 RT 03/RW 04, Kelurahan Pinang, Kota Tangerang, Banten 15145",
     "whatsappNumber": "085214138900",
     "instagramUrl": "https://www.instagram.com/kpakotatangerang/",
-    "facebookUrl": "https://web.facebook.com/KPAKotaTangerang",
+    "facebookUrl": "https://www.facebook.com/KPAKotaTangerang",
     "wakafOrbitUrl": "https://wakaforbit.org/",
     "adaraWebsiteUrl": "https://adararelief.com",
     "email": "sekretariat@kpakotatangerang.org",
@@ -563,7 +563,7 @@
       "postUrl": "https://www.instagram.com/kpakotatangerang/",
       "mediaType": "photo",
       "mediaUrl": "/src/assets/images/hero_alaqsha_tangerang_1796451597494.jpg",
-      "caption": "[Contoh Feed IG] Luaskan Jaringan, Optimalkan Gerak, Mudahkan Masyarakat Bantu Palestina. Mari bersinergi bersama KPA Kota Tangerang.",
+      "caption": "Luaskan Jaringan, Optimalkan Gerak, Mudahkan Masyarakat Bantu Palestina. Mari bersinergi bersama KPA Kota Tangerang.",
       "postedAt": "2025-11-25",
       "isDummy": true
     },
@@ -572,7 +572,7 @@
       "postUrl": "https://www.instagram.com/kpakotatangerang/",
       "mediaType": "photo",
       "mediaUrl": "/src/assets/images/kegiatan_sumur_bor_1796451597603.jpg",
-      "caption": "[Contoh Feed IG] Alhamdulillah, penyaluran langsung sumur bor air bersih di Aceh Tamiang telah mengalir dan dimanfaatkan warga.",
+      "caption": "Alhamdulillah, penyaluran langsung sumur bor air bersih di Aceh Tamiang telah mengalir dan dimanfaatkan warga.",
       "postedAt": "2025-11-18",
       "isDummy": true
     },
@@ -581,7 +581,7 @@
       "postUrl": "https://www.instagram.com/kpakotatangerang/",
       "mediaType": "photo",
       "mediaUrl": "/src/assets/images/program_ota_alquran_1796451599790.jpg",
-      "caption": "[Contoh Feed IG] Hangatnya kolaborasi edukasi bersama komunitas sahabat dan penggerak OTA HAQ di Kota Tangerang.",
+      "caption": "Hangatnya kolaborasi edukasi bersama komunitas sahabat dan penggerak OTA HAQ di Kota Tangerang.",
       "postedAt": "2025-10-06",
       "isDummy": true
     },
@@ -590,9 +590,85 @@
       "postUrl": "https://www.instagram.com/kpakotatangerang/",
       "mediaType": "photo",
       "mediaUrl": "/src/assets/images/success_story_impact_1796451599292.jpg",
-      "caption": "[Contoh Feed IG] Amanah kecintaan dari warga Tangerang dikemas rapi untuk saudara-saudara kita di Palestina.",
+      "caption": "Amanah kecintaan dari warga Tangerang dikemas rapi untuk saudara-saudara kita di Palestina.",
       "postedAt": "2025-09-14",
       "isDummy": true
+    }
+  ],
+  "facebookPosts": [
+    {
+      "id": "fb-1",
+      "postUrl": "https://www.facebook.com/KPAKotaTangerang",
+      "mediaType": "photo",
+      "mediaUrl": "/assets/aistudio/image_34082366.png",
+      "caption": "Kilas balik Launching dan Pelantikan Pengurus KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, Bertumbuh dalam Perjuangan.",
+      "postedAt": "2025-11-26",
+      "isDummy": true
+    },
+    {
+      "id": "fb-2",
+      "postUrl": "https://www.facebook.com/KPAKotaTangerang",
+      "mediaType": "photo",
+      "mediaUrl": "/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg",
+      "caption": "Sinergi Wakaf Orbit KPA: Mengubah kecintaan menjadi keberkahan produktif dan berkelanjutan untuk Palestina.",
+      "postedAt": "2025-11-19",
+      "isDummy": true
+    },
+    {
+      "id": "fb-3",
+      "postUrl": "https://www.facebook.com/KPAKotaTangerang",
+      "mediaType": "photo",
+      "mediaUrl": "/src/assets/images/program_ota_alquran_1796451599790.jpg",
+      "caption": "Ajak keluarga dan majelis sekitar mengenal program Orang Tua Asuh (OTA HAQ & OTA DYP) bersama KPA Kota Tangerang.",
+      "postedAt": "2025-10-18",
+      "isDummy": true
+    },
+    {
+      "id": "fb-4",
+      "postUrl": "https://www.facebook.com/KPAKotaTangerang",
+      "mediaType": "photo",
+      "mediaUrl": "/src/assets/images/kegiatan_sumur_bor_1796451597603.jpg",
+      "caption": "Laporan penyaluran air bersih sumur bor amanah masyarakat Kota Tangerang yang mengalirkan manfaat bagi warga.",
+      "postedAt": "2025-09-28",
+      "isDummy": true
+    }
+  ],
+  "newsArticles": [
+    {
+      "id": "news-1",
+      "title": "Adara Relief Berpartisipasi dalam Konferensi Internasional untuk Palestina di Malaysia",
+      "sourceName": "Adara Relief International",
+      "sourceDomain": "adararelief.com",
+      "sourceType": "adara",
+      "articleUrl": "https://adararelief.com/adara-hadir-di-konferensi-internasional-untuk-palestina/",
+      "coverImage": "https://adararelief.com/wp-content/uploads/2023/02/a-group-of-people-holding-a-banner-description-au.png",
+      "summary": "Delegasi Adara Relief International bersama perwakilan Komunitas Pecinta Al-Aqsha (KPA) Tangerang menghadiri International Conference on Palestine Kuala Lumpur (ICPKL) 2.0 untuk memperkuat solidaritas kemanusiaan bagi Palestina.",
+      "publishedAt": "2023-02-18",
+      "isDummy": false
+    },
+    {
+      "id": "news-2",
+      "title": "Adara Relief: Cukup Menjadi Manusia untuk Membantu Palestina",
+      "sourceName": "Hidayatullah.com",
+      "sourceDomain": "hidayatullah.com",
+      "sourceType": "external",
+      "articleUrl": "https://hidayatullah.com/berita/berita-dari-anda/2019/07/27/168296/adara-relief-cukup-menjadi-manusia-untuk-membantu-palestina.html",
+      "coverImage": "/assets/aistudio/image_34082366.png",
+      "summary": "Liputan kegiatan Road Show Ramadhan yang diselenggarakan pengurus Komunitas Pecinta Al Aqsha (KPA) di Tangerang, Banten bersama Adara Relief mengenai panggilan kemanusiaan universal untuk membantu Palestina.",
+      "publishedAt": "2019-07-27",
+      "isDummy": false
+    },
+    {
+      "id": "news-3",
+      "title": "Rapat Kerja Komunitas Pecinta Al-Aqsa Kota Tangerang",
+      "sourceName": "Adara Relief International",
+      "sourceDomain": "adararelief.com",
+      "sourceType": "adara",
+      "articleUrl": "https://adararelief.com/rapat-kerja-komunitas-pecinta-al-aqsa-kota-tangerang/",
+      "coverImage": "https://adararelief.com/wp-content/uploads/2018/12/raker.jpeg",
+      "summary": "Komunitas Pecinta Al-Aqsa (KPA) Kota Tangerang mengadakan Rapat Kerja bersama pimpinan Adara Relief untuk menyelaraskan agenda edukasi publik dan penguatan gerak relawan di wilayah Tangerang.",
+      "publishedAt": "2018-12-25",
+      "isDummy": false
     }
   ],
   "users": []

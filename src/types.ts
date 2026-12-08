@@ -256,6 +256,29 @@ export interface InstagramPost {
   isDummy: boolean;
 }
 
+export interface FacebookPost {
+  id: string;
+  postUrl: string;
+  mediaType: 'photo' | 'video' | 'article';
+  mediaUrl: string;
+  caption: string;
+  postedAt: string;
+  isDummy: boolean;
+}
+
+export interface NewsArticle {
+  id: string;
+  title: string;
+  sourceName: string;
+  sourceDomain: string;
+  sourceType: 'adara' | 'external';
+  articleUrl: string;
+  coverImage: string;
+  summary: string;
+  publishedAt: string;
+  isDummy: boolean;
+}
+
 export interface AdminUserRecord {
   id: string;
   name: string;
@@ -295,6 +318,8 @@ export interface PublicSitePayload {
   wakafOrbit: WakafOrbitContent;
   documents: DocumentItem[];
   instagramPosts: InstagramPost[];
+  facebookPosts: FacebookPost[];
+  newsArticles: NewsArticle[];
   stats: MovementStats;
 }
 
@@ -311,5 +336,7 @@ export interface KpaDatabaseSchema {
   wakafOrbit: WakafOrbitContent;
   documents: DocumentItem[];
   instagramPosts: InstagramPost[];
+  facebookPosts: FacebookPost[];
+  newsArticles: NewsArticle[];
   users: AdminUserRecord[];
 }

@@ -9,7 +9,8 @@ interface AdaraPageProps {
 }
 
 export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
-  const { profile, adaraActivities } = data;
+  const { profile, adaraActivities, newsArticles = [] } = data;
+  const featuredNews = newsArticles.slice(0, 3);
   const adaraHref = sanitizeExternalUrl(profile.adaraWebsiteUrl);
 
   return (
@@ -144,6 +145,78 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
               </article>
             ))}
           </div>
+
+          {featuredNews.length > 0 && (
+            <div className="border-t border-neutral-200 pt-14 mt-14 space-y-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold tracking-widest uppercase text-[#00A9B5]">
+                    Publikasi Adara Relief & Media Nasional
+                  </p>
+                  <h2 className="text-2xl sm:text-3xl font-bold text-[#171717] mt-1">
+                    Berita & Liputan KPA Kota Tangerang
+                  </h2>
+                </div>
+                <a
+                  href={adaraHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-semibold text-[#00828b] hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                >
+                  <span>Portal Berita Adara Relief</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {featuredNews.map((news) => (
+                  <article
+                    key={news.id}
+                    className="rounded-2xl border border-neutral-200 bg-white overflow-hidden flex flex-col justify-between hover:border-[#00A9B5] transition-colors"
+                  >
+                    <div>
+                      <MediaFrame
+                        src={news.coverImage}
+                        alt={news.title}
+                        accent={news.sourceType === 'adara' ? 'adara' : 'kpa'}
+                        className="aspect-[16/10] w-full"
+                      />
+                      <div className="p-6 space-y-2.5">
+                        <p className="text-xs text-neutral-500">
+                          <span
+                            className={`font-semibold ${
+                              news.sourceType === 'adara' ? 'text-[#00828b]' : 'text-[#171717]'
+                            }`}
+                          >
+                            {news.sourceName}
+                          </span>
+                          <span aria-hidden="true"> · </span>
+                          <span>{formatDateId(news.publishedAt)}</span>
+                        </p>
+                        <h3 className="text-lg font-bold text-[#171717] leading-snug line-clamp-2">
+                          {news.title}
+                        </h3>
+                        <p className="text-sm text-neutral-600 leading-relaxed line-clamp-3">
+                          {news.summary}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="px-6 pb-5 pt-3 border-t border-neutral-100">
+                      <a
+                        href={sanitizeExternalUrl(news.articleUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00828b] hover:text-[#006168]"
+                      >
+                        <span>Baca Berita Selengkapnya</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </div>

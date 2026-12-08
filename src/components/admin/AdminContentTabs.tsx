@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { Plus, Save, Trash2, Upload } from 'lucide-react';
+import { ExternalLink, Plus, RefreshCw, Save, Trash2, Upload } from 'lucide-react';
 import type { AdminOverviewPayload } from '../../lib/api.ts';
 import { adminRequest, uploadFileToServer } from '../../lib/api.ts';
 import type {
   Award,
+  FacebookPost,
   InstagramPost,
+  NewsArticle,
   OrgMember,
   OrganizationProfile,
   SuccessStory,
@@ -555,6 +557,21 @@ export function StoriesAwardsInstagramTab({ token, data, onRefresh, notify }: Ta
   const [igType, setIgType] = useState<'photo' | 'video' | 'reels'>('photo');
   const [igCaption, setIgCaption] = useState('');
 
+  const [fbUrl, setFbUrl] = useState(
+    data.profile.facebookUrl || 'https://www.facebook.com/KPAKotaTangerang'
+  );
+  const [fbMediaUrl, setFbMediaUrl] = useState('');
+  const [fbType, setFbType] = useState<'photo' | 'video' | 'article'>('photo');
+  const [fbCaption, setFbCaption] = useState('');
+
+  const [newsTitle, setNewsTitle] = useState('');
+  const [newsSource, setNewsSource] = useState('Adara Relief International');
+  const [newsUrl, setNewsUrl] = useState('');
+  const [newsDate, setNewsDate] = useState(new Date().toISOString().slice(0, 10));
+  const [newsCover, setNewsCover] = useState('');
+  const [newsSummary, setNewsSummary] = useState('');
+  const [syncingNews, setSyncingNews] = useState(false);
+
   const addStory = async (e: FormEvent) => {
     e.preventDefault();
     try {
@@ -635,6 +652,84 @@ export function StoriesAwardsInstagramTab({ token, data, onRefresh, notify }: Ta
       notify('Postingan feed Instagram berhasil ditambahkan.');
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Gagal menambah feed IG.', true);
+    }
+  };
+
+  const handleFbMediaUpload = async (file: File) => {
+    try {
+      const res = await uploadFileToServer(token, file, true);
+      setFbMediaUrl(res.url);
+      notify('Media Facebook berhasil diunggah.');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Gagal upload.', true);
+    }
+  };
+
+  const addFbPost = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      await adminRequest<FacebookPost>(token, '/api/admin/facebook', {
+        method: 'POST',
+        body: {
+          postUrl: fbUrl,
+          mediaType: fbType,
+          mediaUrl: fbMediaUrl || '/assets/aistudio/image_34082366.png',
+          caption: fbCaption,
+          isDummy: false,
+        },
+      });
+      setFbCaption('');
+      setFbMediaUrl('');
+      await onRefresh();
+      notify('Postingan Fanpage Facebook berhasil ditambahkan.');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Gagal menambah feed Facebook.', true);
+    }
+  };
+
+  const syncAdaraNews = async () => {
+    setSyncingNews(true);
+    try {
+      const res = await adminRequest<{ addedCount: number }>(
+        token,
+        '/api/admin/news/sync-adara',
+        { method: 'POST' }
+      );
+      await onRefresh();
+      notify(
+        res.addedCount > 0
+          ? `${res.addedCount} berita terbaru dari adararelief.com berhasil disinkronkan.`
+          : 'Berita dari adararelief.com sudah mutakhir.'
+      );
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Gagal menyinkronkan berita Adara.', true);
+    } finally {
+      setSyncingNews(false);
+    }
+  };
+
+  const addNewsArticle = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      await adminRequest<NewsArticle>(token, '/api/admin/news', {
+        method: 'POST',
+        body: {
+          title: newsTitle,
+          sourceName: newsSource,
+          articleUrl: newsUrl,
+          publishedAt: newsDate,
+          coverImage: newsCover,
+          summary: newsSummary,
+        },
+      });
+      setNewsTitle('');
+      setNewsUrl('');
+      setNewsCover('');
+      setNewsSummary('');
+      await onRefresh();
+      notify('Berita & liputan media berhasil ditambahkan.');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Gagal menambah berita.', true);
     }
   };
 
@@ -840,7 +935,7 @@ export function StoriesAwardsInstagramTab({ token, data, onRefresh, notify }: Ta
           </button>
         </form>
         <div className="divide-y divide-neutral-100">
-          {data.instagramPosts.map((p) => (
+          {(data.instagramPosts || []).map((p) => (
             <div key={p.id} className="py-2.5 flex items-center justify-between gap-4">
               <span className="text-xs text-[#171717] line-clamp-1">{p.caption}</span>
               <button
@@ -855,6 +950,200 @@ export function StoriesAwardsInstagramTab({ token, data, onRefresh, notify }: Ta
               >
                 <Trash2 className="w-4 h-4" />
               </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Facebook Fanpage Feed */}
+      <div className="p-6 rounded-xl border border-neutral-200 bg-white space-y-4">
+        <h2 className="text-lg font-bold text-[#171717]">
+          Kelola Feed Fanpage Facebook (KPAKotaTangerang)
+        </h2>
+        <form onSubmit={addFbPost} className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              type="url"
+              required
+              placeholder="URL Postingan Fanpage Facebook"
+              value={fbUrl}
+              onChange={(e) => setFbUrl(e.target.value)}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
+            />
+            <select
+              value={fbType}
+              onChange={(e) => setFbType(e.target.value as 'photo' | 'video' | 'article')}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md bg-white"
+            >
+              <option value="photo">Foto</option>
+              <option value="video">Video</option>
+              <option value="article">Artikel / Status</option>
+            </select>
+            <label className="px-3 py-2 rounded-md border border-neutral-300 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:bg-neutral-50">
+              <Upload className="w-3.5 h-3.5" />
+              <span>{fbMediaUrl ? 'Media Terunggah ✓' : 'Upload Foto/Video'}</span>
+              <input
+                type="file"
+                accept="image/*,video/mp4"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleFbMediaUpload(f);
+                }}
+              />
+            </label>
+          </div>
+          <input
+            type="text"
+            required
+            placeholder="Caption postingan Fanpage Facebook"
+            value={fbCaption}
+            onChange={(e) => setFbCaption(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-neutral-300 rounded-md"
+          />
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-md bg-[#171717] text-white text-xs font-semibold cursor-pointer"
+          >
+            + Tambah ke Grid Fanpage Facebook
+          </button>
+        </form>
+        <div className="divide-y divide-neutral-100">
+          {(data.facebookPosts || []).map((p) => (
+            <div key={p.id} className="py-2.5 flex items-center justify-between gap-4">
+              <span className="text-xs text-[#171717] line-clamp-1">{p.caption}</span>
+              <button
+                type="button"
+                onClick={async () => {
+                  await adminRequest(token, `/api/admin/facebook/${p.id}`, {
+                    method: 'DELETE',
+                  });
+                  await onRefresh();
+                }}
+                className="text-neutral-400 hover:text-[#E5242B] cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Berita & Liputan Media (Adara Relief & Sumber Lain) */}
+      <div className="p-6 rounded-xl border border-neutral-200 bg-white space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold text-[#171717]">
+              Kelola Berita & Liputan Media (Adara Relief & Sumber Lain)
+            </h2>
+            <p className="text-xs text-neutral-500 mt-0.5">
+              Menampilkan maksimal 3 berita teratas di Beranda dan halaman Adara Relief.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={syncAdaraNews}
+            disabled={syncingNews}
+            className="px-4 py-2 rounded-md bg-[#00A9B5] hover:bg-[#008d97] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${syncingNews ? 'animate-spin' : ''}`} />
+            <span>
+              {syncingNews ? 'Menyinkronkan...' : 'Sinkronkan Berita dari adararelief.com'}
+            </span>
+          </button>
+        </div>
+
+        <form onSubmit={addNewsArticle} className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              type="text"
+              required
+              placeholder="Judul Berita"
+              value={newsTitle}
+              onChange={(e) => setNewsTitle(e.target.value)}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md sm:col-span-2"
+            />
+            <input
+              type="text"
+              required
+              placeholder="Nama Media / Sumber"
+              value={newsSource}
+              onChange={(e) => setNewsSource(e.target.value)}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input
+              type="url"
+              required
+              placeholder="URL Artikel Berita (https://...)"
+              value={newsUrl}
+              onChange={(e) => setNewsUrl(e.target.value)}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
+            />
+            <input
+              type="url"
+              placeholder="URL Gambar Sampul (opsional)"
+              value={newsCover}
+              onChange={(e) => setNewsCover(e.target.value)}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
+            />
+            <input
+              type="date"
+              required
+              value={newsDate}
+              onChange={(e) => setNewsDate(e.target.value)}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
+            />
+          </div>
+          <textarea
+            required
+            rows={2}
+            placeholder="Ringkasan singkat berita tentang KPA Kota Tangerang"
+            value={newsSummary}
+            onChange={(e) => setNewsSummary(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-neutral-300 rounded-md"
+          />
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-md bg-[#171717] text-white text-xs font-semibold cursor-pointer"
+          >
+            + Tambah Berita Liputan
+          </button>
+        </form>
+
+        <div className="divide-y divide-neutral-100">
+          {(data.newsArticles || []).map((n) => (
+            <div key={n.id} className="py-3 flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#171717] truncate">{n.title}</p>
+                <p className="text-xs text-neutral-500 truncate">
+                  {n.sourceName} · {n.publishedAt}
+                </p>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <a
+                  href={n.articleUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-neutral-400 hover:text-[#00828b]"
+                  title="Buka artikel"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await adminRequest(token, `/api/admin/news/${n.id}`, {
+                      method: 'DELETE',
+                    });
+                    await onRefresh();
+                  }}
+                  className="text-neutral-400 hover:text-[#E5242B] cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           ))}
         </div>

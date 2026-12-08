@@ -1,18 +1,217 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Pool, type PoolClient } from 'pg';
+import { attachDatabasePool } from '@vercel/functions';
 import type {
+  FacebookPost,
   KpaDatabaseSchema,
   MovementStats,
+  NewsArticle,
   PublicSitePayload,
   PublicSupporter,
 } from '../src/types.ts';
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'kpa-database.json');
+const MODULE_LEGACY_DB_FILE = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+  'data',
+  'kpa-database.json'
+);
 export const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
+const APP_STATE_ID = 'main';
 
 const OFFICIAL_VISION =
   'Luaskan Jaringan, Optimalkan Gerak, Mudahkan Masyarakat Bantu Palestina.';
+
+let activePool: Pool | null = null;
+let activePoolConnString = '';
+let hasLoggedExistingState = false;
+
+function getDatabaseConnectionString(): string {
+  const postgresUrl = process.env.POSTGRES_URL?.trim();
+  if (postgresUrl) return postgresUrl;
+  const databaseUrl = process.env.DATABASE_URL?.trim();
+  if (databaseUrl) return databaseUrl;
+  return '';
+}
+
+function isProductionEnvironment(): boolean {
+  return process.env.NODE_ENV === 'production';
+}
+
+function shouldUsePostgres(): boolean {
+  const connectionString = getDatabaseConnectionString();
+  if (connectionString) {
+    return true;
+  }
+  if (isProductionEnvironment()) {
+    throw new Error(
+      'Koneksi Neon PostgreSQL gagal: environment variable POSTGRES_URL atau DATABASE_URL belum dikonfigurasi pada mode production.'
+    );
+  }
+  return false;
+}
+
+function getPool(): Pool {
+  const connectionString = getDatabaseConnectionString();
+  if (!connectionString) {
+    throw new Error(
+      'Koneksi Neon PostgreSQL gagal: environment variable POSTGRES_URL atau DATABASE_URL tidak tersedia.'
+    );
+  }
+  if (!activePool || activePoolConnString !== connectionString) {
+    if (activePool) {
+      void activePool.end().catch(() => undefined);
+    }
+    const nextPool = new Pool({
+      connectionString,
+      max: 2,
+      idleTimeoutMillis: 5000,
+    });
+    nextPool.on('error', (err: Error) => {
+      console.error('Kesalahan tak terduga pada pool koneksi Neon PostgreSQL:', err.message);
+    });
+    attachDatabasePool(nextPool);
+    activePool = nextPool;
+    activePoolConnString = connectionString;
+  }
+  return activePool;
+}
+
+function createDefaultFacebookPosts(): FacebookPost[] {
+  return [
+    {
+      id: 'fb-1',
+      postUrl: 'https://www.facebook.com/KPAKotaTangerang',
+      mediaType: 'photo',
+      mediaUrl: '/assets/aistudio/image_34082366.png',
+      caption:
+        'Kilas balik Launching dan Pelantikan Pengurus KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, Bertumbuh dalam Perjuangan.',
+      postedAt: '2025-11-26',
+      isDummy: true,
+    },
+    {
+      id: 'fb-2',
+      postUrl: 'https://www.facebook.com/KPAKotaTangerang',
+      mediaType: 'photo',
+      mediaUrl: '/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg',
+      caption:
+        'Sinergi Wakaf Orbit KPA: Mengubah kecintaan menjadi keberkahan produktif dan berkelanjutan untuk Palestina.',
+      postedAt: '2025-11-19',
+      isDummy: true,
+    },
+    {
+      id: 'fb-3',
+      postUrl: 'https://www.facebook.com/KPAKotaTangerang',
+      mediaType: 'photo',
+      mediaUrl: '/src/assets/images/program_ota_alquran_1796451599790.jpg',
+      caption:
+        'Ajak keluarga dan majelis sekitar mengenal program Orang Tua Asuh (OTA HAQ & OTA DYP) bersama KPA Kota Tangerang.',
+      postedAt: '2025-10-18',
+      isDummy: true,
+    },
+    {
+      id: 'fb-4',
+      postUrl: 'https://www.facebook.com/KPAKotaTangerang',
+      mediaType: 'photo',
+      mediaUrl: '/src/assets/images/kegiatan_sumur_bor_1796451597603.jpg',
+      caption:
+        'Laporan penyaluran air bersih sumur bor amanah masyarakat Kota Tangerang yang mengalirkan manfaat bagi warga.',
+      postedAt: '2025-09-28',
+      isDummy: true,
+    },
+  ];
+}
+
+function createDefaultNewsArticles(): NewsArticle[] {
+  return [
+    {
+      id: 'news-1',
+      title: 'Adara Relief Berpartisipasi dalam Konferensi Internasional untuk Palestina di Malaysia',
+      sourceName: 'Adara Relief International',
+      sourceDomain: 'adararelief.com',
+      sourceType: 'adara',
+      articleUrl: 'https://adararelief.com/adara-hadir-di-konferensi-internasional-untuk-palestina/',
+      coverImage:
+        'https://adararelief.com/wp-content/uploads/2023/02/a-group-of-people-holding-a-banner-description-au.png',
+      summary:
+        'Delegasi Adara Relief International bersama perwakilan Komunitas Pecinta Al-Aqsha (KPA) Tangerang menghadiri International Conference on Palestine Kuala Lumpur (ICPKL) 2.0 untuk memperkuat solidaritas kemanusiaan bagi Palestina.',
+      publishedAt: '2023-02-18',
+      isDummy: false,
+    },
+    {
+      id: 'news-2',
+      title: 'Adara Relief: Cukup Menjadi Manusia untuk Membantu Palestina',
+      sourceName: 'Hidayatullah.com',
+      sourceDomain: 'hidayatullah.com',
+      sourceType: 'external',
+      articleUrl:
+        'https://hidayatullah.com/berita/berita-dari-anda/2019/07/27/168296/adara-relief-cukup-menjadi-manusia-untuk-membantu-palestina.html',
+      coverImage: '/assets/aistudio/image_34082366.png',
+      summary:
+        'Liputan kegiatan Road Show Ramadhan yang diselenggarakan pengurus Komunitas Pecinta Al Aqsha (KPA) di Tangerang, Banten bersama Adara Relief mengenai panggilan kemanusiaan universal untuk membantu Palestina.',
+      publishedAt: '2019-07-27',
+      isDummy: false,
+    },
+    {
+      id: 'news-3',
+      title: 'Rapat Kerja Komunitas Pecinta Al-Aqsa Kota Tangerang',
+      sourceName: 'Adara Relief International',
+      sourceDomain: 'adararelief.com',
+      sourceType: 'adara',
+      articleUrl: 'https://adararelief.com/rapat-kerja-komunitas-pecinta-al-aqsa-kota-tangerang/',
+      coverImage: 'https://adararelief.com/wp-content/uploads/2018/12/raker.jpeg',
+      summary:
+        'Komunitas Pecinta Al-Aqsa (KPA) Kota Tangerang mengadakan Rapat Kerja bersama pimpinan Adara Relief untuk menyelaraskan agenda edukasi publik dan penguatan gerak relawan di wilayah Tangerang.',
+      publishedAt: '2018-12-25',
+      isDummy: false,
+    },
+  ];
+}
+
+function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
+  // Always enforce the official KPA vision verbatim and backfill official social/partner URLs
+  if (parsed.profile) {
+    parsed.profile.vision = OFFICIAL_VISION;
+    if (!parsed.profile.instagramUrl) {
+      parsed.profile.instagramUrl = 'https://www.instagram.com/kpakotatangerang/';
+    }
+    if (
+      !parsed.profile.facebookUrl ||
+      parsed.profile.facebookUrl === 'https://web.facebook.com/KPAKotaTangerang'
+    ) {
+      parsed.profile.facebookUrl = 'https://www.facebook.com/KPAKotaTangerang';
+    }
+    if (!parsed.profile.wakafOrbitUrl) {
+      parsed.profile.wakafOrbitUrl = 'https://wakaforbit.org/';
+    }
+  }
+  if (!Array.isArray(parsed.facebookPosts)) {
+    parsed.facebookPosts = createDefaultFacebookPosts();
+  } else {
+    parsed.facebookPosts = parsed.facebookPosts.map((post) => ({
+      ...post,
+      postUrl:
+        post.postUrl === 'https://web.facebook.com/KPAKotaTangerang'
+          ? 'https://www.facebook.com/KPAKotaTangerang'
+          : post.postUrl,
+      caption: post.caption.replace(/^\[Contoh Feed FB\]\s*/i, ''),
+    }));
+  }
+  if (Array.isArray(parsed.instagramPosts)) {
+    parsed.instagramPosts = parsed.instagramPosts.map((post) => ({
+      ...post,
+      caption: post.caption.replace(/^\[Contoh Feed IG\]\s*/i, ''),
+    }));
+  }
+  if (!Array.isArray(parsed.newsArticles)) {
+    parsed.newsArticles = createDefaultNewsArticles();
+  }
+  return parsed;
+}
 
 export function createSeedDatabase(): KpaDatabaseSchema {
   return {
@@ -96,7 +295,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         'Buana Gardenia Blok F1 No. 16 RT 03/RW 04, Kelurahan Pinang, Kota Tangerang, Banten 15145',
       whatsappNumber: '085214138900',
       instagramUrl: 'https://www.instagram.com/kpakotatangerang/',
-      facebookUrl: 'https://web.facebook.com/KPAKotaTangerang',
+      facebookUrl: 'https://www.facebook.com/KPAKotaTangerang',
       wakafOrbitUrl: 'https://wakaforbit.org/',
       adaraWebsiteUrl: 'https://adararelief.com',
       email: 'sekretariat@kpakotatangerang.org',
@@ -653,7 +852,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         mediaType: 'photo',
         mediaUrl: '/src/assets/images/hero_alaqsha_tangerang_1796451597494.jpg',
         caption:
-          '[Contoh Feed IG] Luaskan Jaringan, Optimalkan Gerak, Mudahkan Masyarakat Bantu Palestina. Mari bersinergi bersama KPA Kota Tangerang.',
+          'Luaskan Jaringan, Optimalkan Gerak, Mudahkan Masyarakat Bantu Palestina. Mari bersinergi bersama KPA Kota Tangerang.',
         postedAt: '2025-11-25',
         isDummy: true,
       },
@@ -663,7 +862,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         mediaType: 'photo',
         mediaUrl: '/src/assets/images/kegiatan_sumur_bor_1796451597603.jpg',
         caption:
-          '[Contoh Feed IG] Alhamdulillah, penyaluran langsung sumur bor air bersih di Aceh Tamiang telah mengalir dan dimanfaatkan warga.',
+          'Alhamdulillah, penyaluran langsung sumur bor air bersih di Aceh Tamiang telah mengalir dan dimanfaatkan warga.',
         postedAt: '2025-11-18',
         isDummy: true,
       },
@@ -673,7 +872,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         mediaType: 'photo',
         mediaUrl: '/src/assets/images/program_ota_alquran_1796451599790.jpg',
         caption:
-          '[Contoh Feed IG] Hangatnya kolaborasi edukasi bersama komunitas sahabat dan penggerak OTA HAQ di Kota Tangerang.',
+          'Hangatnya kolaborasi edukasi bersama komunitas sahabat dan penggerak OTA HAQ di Kota Tangerang.',
         postedAt: '2025-10-06',
         isDummy: true,
       },
@@ -683,18 +882,21 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         mediaType: 'photo',
         mediaUrl: '/src/assets/images/success_story_impact_1796451599292.jpg',
         caption:
-          '[Contoh Feed IG] Amanah kecintaan dari warga Tangerang dikemas rapi untuk saudara-saudara kita di Palestina.',
+          'Amanah kecintaan dari warga Tangerang dikemas rapi untuk saudara-saudara kita di Palestina.',
         postedAt: '2025-09-14',
         isDummy: true,
       },
     ],
+    facebookPosts: createDefaultFacebookPosts(),
+    newsArticles: createDefaultNewsArticles(),
     users: [],
   };
 }
 
 let writeQueue: Promise<void> = Promise.resolve();
+let initInFlight: Promise<void> | null = null;
 
-export async function ensureDatabaseInitialized(): Promise<void> {
+async function ensureLocalJsonInitialized(): Promise<void> {
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.mkdir(UPLOADS_DIR, { recursive: true });
   try {
@@ -705,35 +907,238 @@ export async function ensureDatabaseInitialized(): Promise<void> {
   }
 }
 
+async function readFileIfExists(filePath: string): Promise<string | null> {
+  try {
+    return await fs.readFile(filePath, 'utf8');
+  } catch (error) {
+    const err = error as NodeJS.ErrnoException;
+    if (err && err.code === 'ENOENT') {
+      return null;
+    }
+    throw new Error(
+      `Gagal membaca file data lama (${path.basename(filePath)}): ${err?.message || 'Kesalahan I/O tidak diketahui'}`
+    );
+  }
+}
+
+export async function loadLegacyJsonDatabaseIfAvailable(
+  targetFilePath?: string
+): Promise<KpaDatabaseSchema | null> {
+  let resolvedPath = targetFilePath ?? DB_FILE;
+  let raw = await readFileIfExists(resolvedPath);
+
+  if (raw === null && !targetFilePath && MODULE_LEGACY_DB_FILE !== DB_FILE) {
+    resolvedPath = MODULE_LEGACY_DB_FILE;
+    raw = await readFileIfExists(resolvedPath);
+  }
+
+  if (raw === null) {
+    return null;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Format JSON tidak valid';
+    throw new Error(
+      `File data lama (${path.basename(resolvedPath)}) ditemukan tetapi JSON tidak valid: ${message}`
+    );
+  }
+
+  const candidate = parsed as Partial<KpaDatabaseSchema> | null;
+  if (
+    !candidate ||
+    typeof candidate !== 'object' ||
+    Array.isArray(candidate) ||
+    !candidate.profile ||
+    typeof candidate.profile !== 'object' ||
+    !Array.isArray(candidate.orgMembers) ||
+    !Array.isArray(candidate.activities) ||
+    !Array.isArray(candidate.adaraActivities) ||
+    !Array.isArray(candidate.fundraisingPrograms) ||
+    !Array.isArray(candidate.successStories) ||
+    !Array.isArray(candidate.awards) ||
+    !Array.isArray(candidate.donors) ||
+    !Array.isArray(candidate.volunteers) ||
+    !candidate.wakafOrbit ||
+    typeof candidate.wakafOrbit !== 'object' ||
+    !Array.isArray(candidate.documents) ||
+    !Array.isArray(candidate.instagramPosts) ||
+    !Array.isArray(candidate.users)
+  ) {
+    throw new Error(
+      `File data lama (${path.basename(resolvedPath)}) ditemukan tetapi struktur skema KpaDatabaseSchema tidak valid.`
+    );
+  }
+
+  return normalizeDatabase(candidate as KpaDatabaseSchema);
+}
+
+async function ensurePostgresInitialized(): Promise<void> {
+  const pool = getPool();
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS kpa_app_state (
+        id TEXT PRIMARY KEY,
+        data JSONB NOT NULL,
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
+
+    const existing = await pool.query<{ id: string }>(
+      'SELECT id FROM kpa_app_state WHERE id = $1 LIMIT 1',
+      [APP_STATE_ID]
+    );
+
+    if (existing.rowCount && existing.rowCount > 0) {
+      if (!hasLoggedExistingState) {
+        hasLoggedExistingState = true;
+        console.info(
+          `[DB] Record utama '${APP_STATE_ID}' pada tabel kpa_app_state sudah tersedia; mempertahankan data Neon tanpa menimpa.`
+        );
+      }
+      return;
+    }
+
+    const legacyData = await loadLegacyJsonDatabaseIfAvailable();
+    const initialData = legacyData ?? createSeedDatabase();
+
+    const insertResult = await pool.query(
+      `INSERT INTO kpa_app_state (id, data, updated_at)
+       VALUES ($1, $2::jsonb, NOW())
+       ON CONFLICT (id) DO NOTHING`,
+      [APP_STATE_ID, JSON.stringify(initialData)]
+    );
+
+    if (insertResult.rowCount && insertResult.rowCount > 0) {
+      hasLoggedExistingState = true;
+      if (legacyData) {
+        console.info(
+          `[DB] Record utama '${APP_STATE_ID}' di Neon PostgreSQL berhasil diinisialisasi dari data lama (data/kpa-database.json).`
+        );
+      } else {
+        console.info(
+          `[DB] Record utama '${APP_STATE_ID}' di Neon PostgreSQL diinisialisasi menggunakan data seed awal (data/kpa-database.json tidak ditemukan).`
+        );
+      }
+    } else {
+      console.info(
+        `[DB] Record utama '${APP_STATE_ID}' pada tabel kpa_app_state sudah tersedia (konflik diabaikan tanpa menimpa data).`
+      );
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Kesalahan koneksi tidak diketahui';
+    throw new Error(`Inisialisasi Neon PostgreSQL gagal: ${message}`);
+  }
+}
+
+export async function ensureDatabaseInitialized(): Promise<void> {
+  if (initInFlight) {
+    return initInFlight;
+  }
+
+  const runInit = async (): Promise<void> => {
+    if (shouldUsePostgres()) {
+      await ensurePostgresInitialized();
+    } else {
+      await ensureLocalJsonInitialized();
+    }
+  };
+
+  initInFlight = runInit().finally(() => {
+    initInFlight = null;
+  });
+
+  return initInFlight;
+}
+
 export async function readDatabase(): Promise<KpaDatabaseSchema> {
   await ensureDatabaseInitialized();
-  const raw = await fs.readFile(DB_FILE, 'utf8');
-  const parsed = JSON.parse(raw) as KpaDatabaseSchema;
-  // Always enforce the official KPA vision verbatim and backfill official social/partner URLs
-  if (parsed.profile) {
-    parsed.profile.vision = OFFICIAL_VISION;
-    if (!parsed.profile.instagramUrl) {
-      parsed.profile.instagramUrl = 'https://www.instagram.com/kpakotatangerang/';
-    }
-    if (!parsed.profile.facebookUrl) {
-      parsed.profile.facebookUrl = 'https://web.facebook.com/KPAKotaTangerang';
-    }
-    if (!parsed.profile.wakafOrbitUrl) {
-      parsed.profile.wakafOrbitUrl = 'https://wakaforbit.org/';
+
+  if (shouldUsePostgres()) {
+    try {
+      const result = await getPool().query<{ data: KpaDatabaseSchema | string }>(
+        'SELECT data FROM kpa_app_state WHERE id = $1 LIMIT 1',
+        [APP_STATE_ID]
+      );
+      const row = result.rows[0];
+      if (!row) {
+        throw new Error('Data utama KPA pada tabel kpa_app_state tidak ditemukan.');
+      }
+      const parsed = (
+        typeof row.data === 'string' ? JSON.parse(row.data) : row.data
+      ) as KpaDatabaseSchema;
+      return normalizeDatabase(parsed);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Kesalahan koneksi tidak diketahui';
+      console.error('Gagal membaca data dari Neon PostgreSQL:', message);
+      throw error;
     }
   }
-  return parsed;
+
+  const raw = await fs.readFile(DB_FILE, 'utf8');
+  const parsed = JSON.parse(raw) as KpaDatabaseSchema;
+  return normalizeDatabase(parsed);
 }
 
 export async function mutateDatabase<T>(
   mutator: (db: KpaDatabaseSchema) => Promise<T> | T
 ): Promise<T> {
+  await ensureDatabaseInitialized();
+
+  if (shouldUsePostgres()) {
+    let client: PoolClient;
+    try {
+      client = await getPool().connect();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Kesalahan koneksi tidak diketahui';
+      console.error('Gagal membuka koneksi transaksi Neon PostgreSQL:', message);
+      throw new Error(`Koneksi transaksi Neon PostgreSQL gagal: ${message}`);
+    }
+
+    let destroyClient = false;
+    try {
+      await client.query('BEGIN');
+      const selectResult = await client.query<{ data: KpaDatabaseSchema | string }>(
+        'SELECT data FROM kpa_app_state WHERE id = $1 FOR UPDATE',
+        [APP_STATE_ID]
+      );
+      const row = selectResult.rows[0];
+      if (!row) {
+        throw new Error('Record utama KPA pada tabel kpa_app_state tidak ditemukan.');
+      }
+
+      const rawData =
+        typeof row.data === 'string' ? JSON.parse(row.data) : row.data;
+      const db = normalizeDatabase(rawData as KpaDatabaseSchema);
+      const result = await mutator(db);
+      normalizeDatabase(db);
+
+      await client.query(
+        'UPDATE kpa_app_state SET data = $2::jsonb, updated_at = NOW() WHERE id = $1',
+        [APP_STATE_ID, JSON.stringify(db)]
+      );
+      await client.query('COMMIT');
+      return result;
+    } catch (error) {
+      try {
+        await client.query('ROLLBACK');
+      } catch {
+        destroyClient = true;
+      }
+      throw error;
+    } finally {
+      client.release(destroyClient);
+    }
+  }
+
   let result!: T;
   const run = async (): Promise<void> => {
-    const db = await readDatabase();
+    const raw = await fs.readFile(DB_FILE, 'utf8');
+    const db = normalizeDatabase(JSON.parse(raw) as KpaDatabaseSchema);
     result = await mutator(db);
-    // Always enforce the official vision
-    db.profile.vision = OFFICIAL_VISION;
+    normalizeDatabase(db);
     const tmpFile = `${DB_FILE}.${Date.now()}.tmp`;
     await fs.writeFile(tmpFile, JSON.stringify(db, null, 2), 'utf8');
     await fs.rename(tmpFile, DB_FILE);
@@ -789,6 +1194,12 @@ export function buildPublicPayload(db: KpaDatabaseSchema): PublicSitePayload {
     wakafOrbit: db.wakafOrbit,
     documents: publicDocs,
     instagramPosts: [...db.instagramPosts].sort((a, b) => b.postedAt.localeCompare(a.postedAt)),
+    facebookPosts: [...(db.facebookPosts || [])].sort((a, b) =>
+      b.postedAt.localeCompare(a.postedAt)
+    ),
+    newsArticles: [...(db.newsArticles || [])].sort((a, b) =>
+      b.publishedAt.localeCompare(a.publishedAt)
+    ),
     stats: computeMovementStats(db),
   };
 }
