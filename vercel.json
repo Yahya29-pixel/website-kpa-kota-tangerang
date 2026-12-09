@@ -1,19 +1,21 @@
+
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "functions": {
-    "server.ts": {
+    "api/index.ts": {
       "includeFiles": "data/kpa-database.json"
     }
   },
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/server.ts"
+      "destination": "/api/index"
     },
     {
       "source": "/uploads/(.*)",
-      "destination": "/server.ts"
+      "destination": "/api/index"
     },
     {
       "source": "/((?!api/|uploads/|assets/|src/assets/|.*\\..*).*)",
