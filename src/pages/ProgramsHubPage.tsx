@@ -1,7 +1,7 @@
-import { ArrowRight, ExternalLink, HandHeart, Landmark, Layers, Users } from 'lucide-react';
+import { ArrowRight, ExternalLink, HandHeart, Landmark, Layers, MessageCircle, Users } from 'lucide-react';
 import type { PublicSitePayload } from '../types.ts';
 import { MediaFrame } from '../components/MediaFrame.tsx';
-import { sanitizeExternalUrl } from '../lib/format.ts';
+import { buildWhatsAppUrl, sanitizeExternalUrl } from '../lib/format.ts';
 
 interface ProgramsHubPageProps {
   data: PublicSitePayload;
@@ -20,7 +20,7 @@ export function ProgramsHubPage({ data, onNavigate }: ProgramsHubPageProps) {
             Program & Inisiatif Kemanusiaan
           </h1>
           <p className="text-sm sm:text-base text-neutral-300 max-w-2xl">
-            Setiap program dirancang untuk mewujudkan visi: {data.profile.vision}
+            Setiap program dirancang untuk mewujudkan misi: {data.profile.vision}
           </p>
         </div>
       </section>
@@ -191,6 +191,114 @@ export function ProgramsHubPage({ data, onNavigate }: ProgramsHubPageProps) {
           </div>
         </div>
       </section>
+
+      {/* Direktori PJ Program KPA & Kontak WhatsApp */}
+      {data.programCoordinators && data.programCoordinators.length > 0 && (
+        <section className="py-14 sm:py-16 bg-neutral-50 border-t border-neutral-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
+                  Terhubung Langsung Dengan Pengelola
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#171717]">
+                  Program KPA Kota Tangerang
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('/tentang')}
+                className="text-xs font-semibold text-[#171717] hover:text-[#009B50] underline underline-offset-4 cursor-pointer w-fit"
+              >
+                Lihat Struktur Pengurus BPH & Divisi
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {data.programCoordinators.map((pj, idx) => (
+                <article
+                  key={pj.id}
+                  className="bg-white rounded-xl border border-neutral-200 p-6 flex flex-col justify-between space-y-4"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono font-semibold text-[#E5242B]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span className="font-medium text-neutral-500">{pj.categoryTag}</span>
+                    </div>
+                    <h3 className="text-base font-bold text-[#171717]">{pj.programName}</h3>
+                    {pj.description && (
+                      <p className="text-xs text-neutral-600 leading-relaxed">{pj.description}</p>
+                    )}
+                    {pj.id === 'pj-1' && (
+                      <figure className="pt-2 space-y-1.5">
+                        <MediaFrame
+                          src="/assets/aistudio/Cover_program_DYP_2_98dbc711.jpg"
+                          alt="Program DYP (Dekap Yatim Palestina)"
+                          className="w-full aspect-video rounded-lg border border-neutral-200"
+                          imgClassName="w-full h-full object-cover object-center"
+                        />
+                      </figure>
+                    )}
+                    {pj.id === 'pj-3' && (
+                      <figure className="pt-2 space-y-1.5">
+                        <MediaFrame
+                          src="/assets/aistudio/Penyaluran_Bagi-Bagi_Qurban_2024_di_Lebanon_4bd184c6.jpg"
+                          alt="Penyaluran Bagi-Bagi Qurban di Lebanon 2024"
+                          className="w-full aspect-square rounded-lg border border-neutral-200"
+                          imgClassName="w-full h-full object-cover object-top"
+                        />
+                        <figcaption className="text-[11px] text-neutral-500 leading-snug">
+                          Penyaluran Bagi-Bagi Qurban di Lebanon 2024
+                        </figcaption>
+                      </figure>
+                    )}
+                    {pj.id === 'pj-12' && (
+                      <figure className="pt-2 space-y-1.5">
+                        <MediaFrame
+                          src="/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg"
+                          alt="Workshop Jurnalistik KPA"
+                          className="w-full aspect-[2/1] rounded-lg border border-neutral-200"
+                          imgClassName="w-full h-full object-cover object-center"
+                        />
+                        <figcaption className="text-[11px] text-neutral-500 leading-snug">
+                          Workshop Jurnalistik KPA
+                        </figcaption>
+                      </figure>
+                    )}
+                  </div>
+
+                  <div className="pt-3 border-t border-neutral-100 space-y-2">
+                    {pj.contacts.map((c) => (
+                      <div
+                        key={`${pj.id}-${c.name}`}
+                        className="flex items-center justify-between gap-3 text-xs"
+                      >
+                        <p className="font-semibold text-[#171717] truncate min-w-0">{c.name}</p>
+                        {c.whatsapp && (
+                          <a
+                            href={buildWhatsAppUrl(
+                              c.whatsapp,
+                              `Assalamu'alaikum ${c.name}, saya ingin berkonsultasi mengenai program "${pj.programName}" KPA Kota Tangerang.`
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-1.5 rounded-md bg-[#009B50] hover:bg-[#008243] text-white font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            <span>Chat WA</span>
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

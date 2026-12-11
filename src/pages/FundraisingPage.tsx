@@ -10,7 +10,7 @@ interface FundraisingPageProps {
 }
 
 export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingPageProps) {
-  const { fundraisingPrograms, profile } = data;
+  const { fundraisingPrograms, profile, programCoordinators = [] } = data;
   const selectedProgram = selectedSlug
     ? fundraisingPrograms.find((p) => p.slug === selectedSlug || p.id === selectedSlug)
     : undefined;
@@ -18,6 +18,13 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
   const hasBankInfo = Boolean(
     profile.paymentInfo.bankName && profile.paymentInfo.accountNumber
   );
+
+  const findPjContacts = (keywords: string[]) =>
+    programCoordinators.filter((pj) =>
+      keywords.some((kw) => pj.programName.toLowerCase().includes(kw))
+    );
+
+  const defaultDonationPjs = findPjContacts(['donasi palestina', 'fundraising kpa', 'ota dyp', 'ota haq', 'bbq']);
 
   // Detail View
   if (selectedProgram) {
@@ -27,9 +34,21 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
         (selectedProgram.collectedAmount / Math.max(1, selectedProgram.targetAmount)) * 100
       )
     );
+    const titleLower = selectedProgram.title.toLowerCase();
+    const matchedKeywords = ['donasi palestina', 'fundraising kpa'];
+    if (titleLower.includes('ota') || titleLower.includes('orang tua asuh')) {
+      matchedKeywords.unshift('ota dyp', 'ota haq');
+    }
+    if (titleLower.includes('qurban') || titleLower.includes('bbq')) {
+      matchedKeywords.unshift('bbq');
+    }
+    const relatedPjs = findPjContacts(matchedKeywords);
+    const primaryContact =
+      relatedPjs[0]?.contacts[0]?.whatsapp || profile.whatsappNumber;
+    const primaryName = relatedPjs[0]?.contacts[0]?.name || 'Admin KPA Kota Tangerang';
     const waDonateUrl = buildWhatsAppUrl(
-      profile.whatsappNumber,
-      `Halo Admin KPA Kota Tangerang, saya ingin berdonasi dan mendukung program "${selectedProgram.title}". Mohon informasi panduan penyalurannya.`
+      primaryContact,
+      `Assalamu'alaikum ${primaryName}, saya ingin berdonasi dan mendukung program "${selectedProgram.title}" KPA Kota Tangerang. Mohon informasi panduan penyalurannya.`
     );
 
     return (
@@ -159,8 +178,43 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                 className="w-full py-3.5 px-5 rounded-md bg-[#F9C928] hover:bg-[#e5b61f] text-[#171717] text-sm font-bold flex items-center justify-center gap-2 transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>Dukung Program via WhatsApp Admin</span>
+                <span>Dukung via WA {primaryName}</span>
               </a>
+
+              {relatedPjs.length > 0 && (
+                <div className="pt-3 border-t border-neutral-200 space-y-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                    Kontak PJ Program Terkait
+                  </p>
+                  <div className="space-y-1.5">
+                    {relatedPjs.map((pj) =>
+                      pj.contacts.map((c) => (
+                        <a
+                          key={`${pj.id}-${c.name}`}
+                          href={buildWhatsAppUrl(
+                            c.whatsapp,
+                            `Assalamu'alaikum ${c.name}, saya ingin mendukung program "${selectedProgram.title}" (${pj.programName}).`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-neutral-200 hover:border-[#009B50] text-xs transition-colors"
+                        >
+                          <span className="min-w-0">
+                            <span className="font-semibold text-[#171717] block truncate">
+                              {c.name}
+                            </span>
+                            <span className="text-[11px] text-neutral-500">{pj.programName}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#009B50] text-white font-semibold shrink-0">
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            <span>Chat WA</span>
+                          </span>
+                        </a>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
             </aside>
           </div>
         </div>
@@ -194,9 +248,18 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                 100,
                 Math.round((prog.collectedAmount / Math.max(1, prog.targetAmount)) * 100)
               );
+              const titleLower = prog.title.toLowerCase();
+              const matchedPj =
+                titleLower.includes('ota') || titleLower.includes('orang tua asuh')
+                  ? findPjContacts(['ota dyp', 'ota haq'])[0]
+                  : findPjContacts(['donasi palestina', 'fundraising kpa'])[0];
+              const listContactPhone =
+                matchedPj?.contacts[0]?.whatsapp || profile.whatsappNumber;
+              const listContactName =
+                matchedPj?.contacts[0]?.name || 'Admin KPA Kota Tangerang';
               const waUrl = buildWhatsAppUrl(
-                profile.whatsappNumber,
-                `Halo Admin KPA Kota Tangerang, saya ingin mendukung program "${prog.title}".`
+                listContactPhone,
+                `Assalamu'alaikum ${listContactName}, saya ingin mendukung program "${prog.title}" KPA Kota Tangerang.`
               );
 
               return (
@@ -279,6 +342,49 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
               );
             })}
           </div>
+
+          {defaultDonationPjs.length > 0 && (
+            <div className="pt-8 border-t border-neutral-200 space-y-5">
+              <div>
+                <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
+                  Konfirmasi & Konsultasi Donasi Langsung
+                </p>
+                <h2 className="text-xl sm:text-2xl font-bold text-[#171717] mt-1">
+                  Kontak WhatsApp PJ Program Fundraising & Donasi
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {defaultDonationPjs.map((pj) => (
+                  <div
+                    key={pj.id}
+                    className="p-5 rounded-xl border border-neutral-200 bg-neutral-50 space-y-3"
+                  >
+                    <p className="text-sm font-bold text-[#171717]">{pj.programName}</p>
+                    <div className="space-y-2">
+                      {pj.contacts.map((c) => (
+                        <a
+                          key={`${pj.id}-${c.name}`}
+                          href={buildWhatsAppUrl(
+                            c.whatsapp,
+                            `Assalamu'alaikum ${c.name}, saya ingin berkonsultasi mengenai donasi program ${pj.programName} KPA Kota Tangerang.`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-neutral-200 hover:border-[#009B50] text-xs transition-colors"
+                        >
+                          <span className="font-semibold text-[#171717] truncate">{c.name}</span>
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#009B50] text-white font-semibold shrink-0">
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            <span>Chat WA</span>
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </div>

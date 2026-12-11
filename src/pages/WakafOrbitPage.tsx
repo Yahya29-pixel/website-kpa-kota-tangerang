@@ -8,12 +8,22 @@ interface WakafOrbitPageProps {
 }
 
 export function WakafOrbitPage({ data }: WakafOrbitPageProps) {
-  const { wakafOrbit, profile } = data;
-  const waUrl = buildWhatsAppUrl(
-    profile.whatsappNumber,
-    wakafOrbit.whatsappConsultMessage ||
-      'Halo Admin KPA Kota Tangerang, saya ingin berkonsultasi mengenai Sinergi Wakaf Orbit KPA.'
+  const { wakafOrbit, profile, programCoordinators = [] } = data;
+  const wakafPj = programCoordinators.find((p) =>
+    p.programName.toLowerCase().includes('wakaf orbit')
   );
+  const wakafContacts =
+    wakafPj && wakafPj.contacts.length > 0
+      ? wakafPj.contacts
+      : [
+          { name: 'Nieke Pangeran', whatsapp: '+62 852-1413-8900' },
+          { name: 'Julfa Atikah', whatsapp: '+62 812-9666-7280' },
+        ];
+  const primaryContact = wakafContacts[0];
+  const baseMessage =
+    wakafOrbit.whatsappConsultMessage ||
+    'Halo PJ Wakaf Orbit KPA Kota Tangerang, saya ingin berkonsultasi mengenai Sinergi Wakaf Orbit KPA.';
+  const waUrl = buildWhatsAppUrl(primaryContact.whatsapp || profile.whatsappNumber, baseMessage);
 
   return (
     <div className="bg-white min-h-screen">
@@ -54,11 +64,16 @@ export function WakafOrbitPage({ data }: WakafOrbitPageProps) {
           </div>
 
           <div className="lg:col-span-5">
-            <MediaFrame
-              src={wakafOrbit.heroImage}
-              alt={wakafOrbit.headline}
-              className="h-72 sm:h-80 w-full rounded-2xl border border-neutral-800"
-            />
+            <figure className="space-y-2">
+              <MediaFrame
+                src={wakafOrbit.heroImage}
+                alt="Penyaluran bantuan HHR Wakaf Orbit untuk anak-anak Palestina di pengungsian Palestina Yordania, 2025"
+                className="aspect-[4/3] w-full rounded-2xl border border-neutral-800"
+              />
+              <figcaption className="text-[11px] text-neutral-400 leading-snug">
+                Penyaluran bantuan HHR Wakaf Orbit untuk anak-anak Palestina di pengungsian Palestina Yordania, 2025
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -148,25 +163,34 @@ export function WakafOrbitPage({ data }: WakafOrbitPageProps) {
 
           <div className="lg:col-span-5 p-7 rounded-2xl bg-[#171717] text-white space-y-4">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#F9C928]">
-              Informasi & Konsultasi
+              Informasi & Konsultasi PJ Wakaf Orbit
             </p>
             <h3 className="text-2xl font-bold">Diskusikan Niat Wakaf Anda</h3>
             <p className="text-sm text-neutral-300 leading-relaxed">
-              Narahubung: {wakafOrbit.contactPerson}
+              Narahubung: {wakafContacts.map((c) => c.name).join(' & ')}
             </p>
             <p className="text-xs text-neutral-400 leading-relaxed">
               Sekretariat: {profile.secretariatAddress}
             </p>
             <div className="space-y-2.5 pt-1">
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3 px-5 rounded-md bg-[#F9C928] hover:bg-[#e5b61f] text-[#171717] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>Hubungi via WhatsApp Sekarang</span>
-              </a>
+              {wakafContacts.map((c) => (
+                <a
+                  key={c.name}
+                  href={buildWhatsAppUrl(
+                    c.whatsapp,
+                    `Assalamu'alaikum ${c.name}, saya ingin berkonsultasi mengenai Sinergi Wakaf Orbit KPA Kota Tangerang.`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3 px-5 rounded-md bg-[#F9C928] hover:bg-[#e5b61f] text-[#171717] text-xs sm:text-sm font-bold inline-flex items-center justify-between gap-2"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <MessageCircle className="w-4 h-4 shrink-0" />
+                    <span>{c.name}</span>
+                  </span>
+                  <span className="text-xs font-bold">Chat WA</span>
+                </a>
+              ))}
               <a
                 href={sanitizeExternalUrl(profile.wakafOrbitUrl)}
                 target="_blank"

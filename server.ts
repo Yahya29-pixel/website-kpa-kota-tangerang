@@ -31,6 +31,8 @@ import type {
   InstagramPost,
   NewsArticle,
   OrgMember,
+  ProgramContactPerson,
+  ProgramCoordinator,
   PublicAdminUser,
   SuccessStory,
   UserRole,
@@ -71,6 +73,22 @@ function cleanNum(val: unknown, min = 0, max = 1_000_000_000_000): number {
   const num = Number(val);
   if (!Number.isFinite(num)) return min;
   return Math.max(min, Math.min(max, num));
+}
+
+function cleanContacts(raw: unknown): ProgramContactPerson[] {
+  if (!Array.isArray(raw)) return [];
+  const results: ProgramContactPerson[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const entry = item as { name?: unknown; whatsapp?: unknown };
+    const name = cleanStr(entry.name, 120);
+    const whatsapp = cleanStr(entry.whatsapp, 30);
+    if (!name) continue;
+    if (whatsapp && !/^[0-9+\-\s()]{7,30}$/.test(whatsapp)) continue;
+    results.push({ name, whatsapp });
+    if (results.length >= 12) break;
+  }
+  return results;
 }
 
 function toPublicUser(u: AdminUserRecord): PublicAdminUser {
@@ -429,6 +447,7 @@ function registerRoutes(app: express.Express) {
       res.json({
         profile: db.profile,
         orgMembers: db.orgMembers,
+        programCoordinators: db.programCoordinators || [],
         activities: db.activities,
         adaraActivities: db.adaraActivities,
         fundraisingPrograms: db.fundraisingPrograms,
@@ -670,6 +689,7 @@ function registerRoutes(app: express.Express) {
         bio: cleanStr(b.bio, 600),
         order: cleanNum(b.order, 1, 999),
         isDummy: Boolean(b.isDummy),
+        contacts: cleanContacts(b.contacts),
       };
       db.orgMembers.push(item);
       return item;
@@ -696,6 +716,8 @@ function registerRoutes(app: express.Express) {
         bio: cleanStr(b.bio, 600),
         order: cleanNum(b.order, 1, 999),
         isDummy: Boolean(b.isDummy),
+        contacts:
+          b.contacts !== undefined ? cleanContacts(b.contacts) : db.orgMembers[idx].contacts,
       };
       return db.orgMembers[idx];
     });
@@ -718,6 +740,90 @@ function registerRoutes(app: express.Express) {
     }
     res.json({ ok: true });
   });
+
+  // Program Coordinators (PJ Program KPA & WhatsApp Contacts) CRUD
+  app.post(
+    '/api/admin/program-coordinators',
+    requireAuth(['super_admin', 'admin', 'editor']),
+    async (req, res) => {
+      const b = req.body || {};
+      const programName = cleanStr(b.programName, 140);
+      if (!programName) {
+        res.status(400).json({ error: 'Nama program PJ wajib diisi.' });
+        return;
+      }
+      const contacts = cleanContacts(b.contacts);
+      const created = await mutateDatabase((db) => {
+        if (!Array.isArray(db.programCoordinators)) {
+          db.programCoordinators = [];
+        }
+        const item: ProgramCoordinator = {
+          id: safeId('pj'),
+          programName,
+          categoryTag: cleanStr(b.categoryTag, 80) || 'Program KPA',
+          description: cleanStr(b.description, 600),
+          contacts,
+          order: cleanNum(b.order, 1, 999) || db.programCoordinators.length + 1,
+        };
+        db.programCoordinators.push(item);
+        return item;
+      });
+      res.status(201).json(created);
+    }
+  );
+
+  app.put(
+    '/api/admin/program-coordinators/:id',
+    requireAuth(['super_admin', 'admin', 'editor']),
+    async (req, res) => {
+      const b = req.body || {};
+      const programName = cleanStr(b.programName, 140);
+      if (!programName) {
+        res.status(400).json({ error: 'Nama program PJ wajib diisi.' });
+        return;
+      }
+      const contacts = cleanContacts(b.contacts);
+      const updated = await mutateDatabase((db) => {
+        if (!Array.isArray(db.programCoordinators)) {
+          db.programCoordinators = [];
+        }
+        const idx = db.programCoordinators.findIndex((p) => p.id === req.params.id);
+        if (idx === -1) return null;
+        db.programCoordinators[idx] = {
+          ...db.programCoordinators[idx],
+          programName,
+          categoryTag: cleanStr(b.categoryTag, 80) || db.programCoordinators[idx].categoryTag,
+          description: cleanStr(b.description, 600),
+          contacts,
+          order: cleanNum(b.order, 1, 999) || db.programCoordinators[idx].order,
+        };
+        return db.programCoordinators[idx];
+      });
+      if (!updated) {
+        res.status(404).json({ error: 'PJ Program tidak ditemukan.' });
+        return;
+      }
+      res.json(updated);
+    }
+  );
+
+  app.delete(
+    '/api/admin/program-coordinators/:id',
+    requireAuth(['super_admin', 'admin']),
+    async (req, res) => {
+      const deleted = await mutateDatabase((db) => {
+        if (!Array.isArray(db.programCoordinators)) return false;
+        const before = db.programCoordinators.length;
+        db.programCoordinators = db.programCoordinators.filter((p) => p.id !== req.params.id);
+        return db.programCoordinators.length < before;
+      });
+      if (!deleted) {
+        res.status(404).json({ error: 'PJ Program tidak ditemukan.' });
+        return;
+      }
+      res.json({ ok: true });
+    }
+  );
 
   // Activities KPA CRUD
   app.post(

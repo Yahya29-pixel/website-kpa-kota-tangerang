@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ExternalLink, Plus, RefreshCw, Save, Trash2, Upload } from 'lucide-react';
+import { ExternalLink, MessageCircle, Plus, RefreshCw, Save, Trash2, Upload } from 'lucide-react';
 import type { AdminOverviewPayload } from '../../lib/api.ts';
 import { adminRequest, uploadFileToServer } from '../../lib/api.ts';
 import type {
@@ -9,6 +9,8 @@ import type {
   NewsArticle,
   OrgMember,
   OrganizationProfile,
+  ProgramContactPerson,
+  ProgramCoordinator,
   SuccessStory,
   WakafOrbitContent,
 } from '../../types.ts';
@@ -45,7 +47,7 @@ export function ProfileSettingsTab({ token, data, onRefresh, notify }: TabProps)
           Profil, Visi, Misi & Sejarah KPA
         </h2>
         <div className="p-3.5 rounded-lg bg-neutral-50 border border-neutral-200 text-xs">
-          <span className="font-semibold text-[#009B50]">Visi Resmi (Tetap): </span>
+          <span className="font-semibold text-[#009B50]">Misi Resmi (Tetap): </span>
           <span className="font-bold text-[#171717]">{form.vision}</span>
         </div>
 
@@ -292,13 +294,33 @@ export function ProfileSettingsTab({ token, data, onRefresh, notify }: TabProps)
   );
 }
 
+function parseContactLines(raw: string): ProgramContactPerson[] {
+  return raw
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [namePart, phonePart] = line.split('|').map((s) => s.trim());
+      return { name: namePart || '', whatsapp: phonePart || '' };
+    })
+    .filter((c) => Boolean(c.name));
+}
+
 export function OrgStructureTab({ token, data, onRefresh, notify }: TabProps) {
   const [name, setName] = useState('');
   const [roleTitle, setRoleTitle] = useState('');
   const [division, setDivision] = useState('');
   const [parentId, setParentId] = useState<string>('');
   const [photoUrl, setPhotoUrl] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
   const [bio, setBio] = useState('');
+
+  // PJ Program state
+  const [pjProgramName, setPjProgramName] = useState('');
+  const [pjCategoryTag, setPjCategoryTag] = useState('');
+  const [pjDescription, setPjDescription] = useState('');
+  const [pjContactsText, setPjContactsText] = useState('');
+  const [editingPjId, setEditingPjId] = useState<string | null>(null);
 
   const handleUpload = async (file: File) => {
     try {
@@ -313,6 +335,9 @@ export function OrgStructureTab({ token, data, onRefresh, notify }: TabProps) {
   const handleAdd = async (e: FormEvent) => {
     e.preventDefault();
     try {
+      const contacts: ProgramContactPerson[] = whatsapp.trim()
+        ? [{ name: name.trim(), whatsapp: whatsapp.trim() }]
+        : [];
       await adminRequest<OrgMember>(token, '/api/admin/org-members', {
         method: 'POST',
         body: {
@@ -324,11 +349,13 @@ export function OrgStructureTab({ token, data, onRefresh, notify }: TabProps) {
           bio,
           order: data.orgMembers.length + 1,
           isDummy: false,
+          contacts,
         },
       });
       setName('');
       setRoleTitle('');
       setDivision('');
+      setWhatsapp('');
       setBio('');
       setPhotoUrl('');
       await onRefresh();
@@ -348,110 +375,291 @@ export function OrgStructureTab({ token, data, onRefresh, notify }: TabProps) {
     }
   };
 
-  return (
-    <div className="space-y-6">
-      <form
-        onSubmit={handleAdd}
-        className="p-6 rounded-xl border border-neutral-200 bg-white space-y-4"
-      >
-        <h2 className="text-lg font-bold text-[#171717]">Tambah Pengurus / Bidang</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <input
-            type="text"
-            required
-            placeholder="Nama Pengurus"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
-          />
-          <input
-            type="text"
-            required
-            placeholder="Jabatan (Contoh: Sekretaris Umum)"
-            value={roleTitle}
-            onChange={(e) => setRoleTitle(e.target.value)}
-            className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
-          />
-          <input
-            type="text"
-            required
-            placeholder="Divisi / Bidang"
-            value={division}
-            onChange={(e) => setDivision(e.target.value)}
-            className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
-          />
-          <select
-            value={parentId}
-            onChange={(e) => setParentId(e.target.value)}
-            className="px-3 py-2 text-sm border border-neutral-300 rounded-md bg-white"
-          >
-            <option value="">Pimpinan Puncak (Root)</option>
-            {data.orgMembers.map((m) => (
-              <option key={m.id} value={m.id}>
-                Di bawah: {m.name} ({m.division})
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            type="text"
-            placeholder="URL Foto (opsional)"
-            value={photoUrl}
-            onChange={(e) => setPhotoUrl(e.target.value)}
-            className="flex-1 px-3 py-2 text-sm border border-neutral-300 rounded-md"
-          />
-          <label className="px-3 py-2 rounded-md border border-neutral-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:bg-neutral-50">
-            <Upload className="w-3.5 h-3.5" />
-            <span>Upload Foto</span>
-            <input
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) handleUpload(f);
-              }}
-            />
-          </label>
-        </div>
-        <textarea
-          rows={2}
-          placeholder="Tugas singkat / profil"
-          value={bio}
-          onChange={(e) => setBio(e.target.value)}
-          className="w-full px-3 py-2 text-sm border border-neutral-300 rounded-md"
-        />
-        <button
-          type="submit"
-          className="px-5 py-2.5 rounded-md bg-[#171717] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Tambah ke Bagan Struktur</span>
-        </button>
-      </form>
+  const handleSavePj = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      const contacts = parseContactLines(pjContactsText);
+      const payload = {
+        programName: pjProgramName,
+        categoryTag: pjCategoryTag || 'Program KPA',
+        description: pjDescription,
+        contacts,
+      };
+      if (editingPjId) {
+        await adminRequest<ProgramCoordinator>(
+          token,
+          `/api/admin/program-coordinators/${editingPjId}`,
+          { method: 'PUT', body: payload }
+        );
+        notify('Informasi PJ Program & kontak WA berhasil diperbarui.');
+      } else {
+        await adminRequest<ProgramCoordinator>(token, '/api/admin/program-coordinators', {
+          method: 'POST',
+          body: {
+            ...payload,
+            order: (data.programCoordinators?.length || 0) + 1,
+          },
+        });
+        notify('PJ Program baru berhasil ditambahkan.');
+      }
+      setEditingPjId(null);
+      setPjProgramName('');
+      setPjCategoryTag('');
+      setPjDescription('');
+      setPjContactsText('');
+      await onRefresh();
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Gagal menyimpan PJ Program.', true);
+    }
+  };
 
-      <div className="rounded-xl border border-neutral-200 bg-white divide-y divide-neutral-200">
-        {data.orgMembers.map((m) => (
-          <div key={m.id} className="p-4 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-sm font-bold text-[#171717]">
-                {m.name} {m.isDummy ? '(Preview)' : ''}
-              </p>
-              <p className="text-xs text-neutral-600">
-                {m.roleTitle} · {m.division}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleDelete(m.id)}
-              className="p-2 text-neutral-500 hover:text-[#E5242B] cursor-pointer"
-              aria-label={`Hapus ${m.name}`}
+  const handleDeletePj = async (id: string) => {
+    try {
+      await adminRequest(token, `/api/admin/program-coordinators/${id}`, { method: 'DELETE' });
+      await onRefresh();
+      notify('PJ Program dihapus.');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Gagal menghapus PJ Program.', true);
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="space-y-6">
+        <form
+          onSubmit={handleAdd}
+          className="p-6 rounded-xl border border-neutral-200 bg-white space-y-4"
+        >
+          <h2 className="text-lg font-bold text-[#171717]">Tambah Pengurus / Bidang</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input
+              type="text"
+              required
+              placeholder="Nama Pengurus"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
+            />
+            <input
+              type="text"
+              required
+              placeholder="Jabatan (Contoh: Sekretaris)"
+              value={roleTitle}
+              onChange={(e) => setRoleTitle(e.target.value)}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
+            />
+            <input
+              type="text"
+              required
+              placeholder="Divisi / Bidang (Contoh: Divisi Public Relation)"
+              value={division}
+              onChange={(e) => setDivision(e.target.value)}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
+            />
+            <select
+              value={parentId}
+              onChange={(e) => setParentId(e.target.value)}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md bg-white"
             >
-              <Trash2 className="w-4 h-4" />
-            </button>
+              <option value="">Pimpinan Puncak (Root)</option>
+              {data.orgMembers.map((m) => (
+                <option key={m.id} value={m.id}>
+                  Di bawah: {m.name} ({m.roleTitle})
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              placeholder="Nomor WhatsApp (opsional, cth: +62 812-xxxx-xxxx)"
+              value={whatsapp}
+              onChange={(e) => setWhatsapp(e.target.value)}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md font-mono sm:col-span-2"
+            />
           </div>
-        ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <input
+              type="text"
+              placeholder="URL Foto (opsional)"
+              value={photoUrl}
+              onChange={(e) => setPhotoUrl(e.target.value)}
+              className="flex-1 px-3 py-2 text-sm border border-neutral-300 rounded-md"
+            />
+            <label className="px-3 py-2 rounded-md border border-neutral-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:bg-neutral-50">
+              <Upload className="w-3.5 h-3.5" />
+              <span>Upload Foto</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleUpload(f);
+                }}
+              />
+            </label>
+          </div>
+          <textarea
+            rows={2}
+            placeholder="Tugas singkat / profil"
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-neutral-300 rounded-md"
+          />
+          <button
+            type="submit"
+            className="px-5 py-2.5 rounded-md bg-[#171717] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Tambah ke Bagan Struktur</span>
+          </button>
+        </form>
+
+        <div className="rounded-xl border border-neutral-200 bg-white divide-y divide-neutral-200">
+          {data.orgMembers.map((m) => (
+            <div key={m.id} className="p-4 flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-bold text-[#171717]">
+                  {m.name} {m.isDummy ? '(Preview)' : ''}
+                </p>
+                <p className="text-xs text-neutral-600">
+                  {m.roleTitle} · {m.division}
+                </p>
+                {m.contacts && m.contacts.length > 0 && (
+                  <p className="text-xs font-mono text-[#009B50] mt-0.5">
+                    WA: {m.contacts.map((c) => c.whatsapp).join(' · ')}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => handleDelete(m.id)}
+                className="p-2 text-neutral-500 hover:text-[#E5242B] cursor-pointer"
+                aria-label={`Hapus ${m.name}`}
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Kelola PJ Program KPA & Kontak WhatsApp */}
+      <div className="space-y-4 pt-6 border-t border-neutral-200">
+        <form
+          onSubmit={handleSavePj}
+          className="p-6 rounded-xl border border-neutral-200 bg-white space-y-4"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold text-[#171717]">
+              {editingPjId ? 'Edit PJ Program & Kontak WA' : 'Tambah PJ Program KPA'}
+            </h2>
+            {editingPjId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingPjId(null);
+                  setPjProgramName('');
+                  setPjCategoryTag('');
+                  setPjDescription('');
+                  setPjContactsText('');
+                }}
+                className="text-xs font-semibold text-neutral-500 hover:text-[#171717] cursor-pointer"
+              >
+                Batal Edit
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input
+              type="text"
+              required
+              placeholder="Nama Program (cth: OTA DYP)"
+              value={pjProgramName}
+              onChange={(e) => setPjProgramName(e.target.value)}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
+            />
+            <input
+              type="text"
+              placeholder="Kategori Program (cth: Pendidikan & Santunan)"
+              value={pjCategoryTag}
+              onChange={(e) => setPjCategoryTag(e.target.value)}
+              className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
+            />
+          </div>
+          <input
+            type="text"
+            placeholder="Deskripsi singkat program"
+            value={pjDescription}
+            onChange={(e) => setPjDescription(e.target.value)}
+            className="w-full px-3 py-2 text-sm border border-neutral-300 rounded-md"
+          />
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-neutral-700">
+              Daftar Kontak PJ (1 baris per orang, format: Nama | +62 8xx-xxxx-xxxx)
+            </label>
+            <textarea
+              rows={3}
+              required
+              placeholder="Nurul Devanni | +62 813-6825-2683"
+              value={pjContactsText}
+              onChange={(e) => setPjContactsText(e.target.value)}
+              className="w-full px-3 py-2 text-sm border border-neutral-300 rounded-md font-mono"
+            />
+          </div>
+          <button
+            type="submit"
+            className="px-5 py-2.5 rounded-md bg-[#009B50] hover:bg-[#008243] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Save className="w-4 h-4" />
+            <span>{editingPjId ? 'Simpan Perubahan PJ' : 'Tambah PJ Program'}</span>
+          </button>
+        </form>
+
+        <div className="rounded-xl border border-neutral-200 bg-white divide-y divide-neutral-200">
+          {(data.programCoordinators || []).map((pj) => (
+            <div key={pj.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-[#171717]">
+                  {pj.programName} <span className="text-xs font-normal text-neutral-500">· {pj.categoryTag}</span>
+                </p>
+                <div className="flex flex-wrap gap-2 text-xs text-neutral-700">
+                  {pj.contacts.map((c) => (
+                    <span key={`${pj.id}-${c.name}`} className="inline-flex items-center gap-1">
+                      <MessageCircle className="w-3 h-3 text-[#009B50]" />
+                      <span className="font-medium">{c.name}</span>
+                      <span className="font-mono text-neutral-500">({c.whatsapp})</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingPjId(pj.id);
+                    setPjProgramName(pj.programName);
+                    setPjCategoryTag(pj.categoryTag);
+                    setPjDescription(pj.description);
+                    setPjContactsText(
+                      pj.contacts.map((c) => `${c.name} | ${c.whatsapp}`).join('\n')
+                    );
+                  }}
+                  className="px-3 py-1.5 rounded border border-neutral-300 text-xs font-semibold hover:border-[#171717] cursor-pointer"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDeletePj(pj.id)}
+                  className="p-2 text-neutral-500 hover:text-[#E5242B] cursor-pointer"
+                  aria-label={`Hapus ${pj.programName}`}
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

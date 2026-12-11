@@ -40,6 +40,21 @@ async function prepareVercelPublic() {
     throw new Error('Sumber aset public-src/ tidak ditemukan.');
   }
 
+  // Pertahankan aset unggahan baru di public/assets/aistudio sebelum public/ dibersihkan
+  const existingAiStudioDir = path.join(publicOutDir, 'assets', 'aistudio');
+  const srcAiStudioDir = path.join(publicSrcDir, 'assets', 'aistudio');
+  if (await pathExists(existingAiStudioDir)) {
+    await fs.mkdir(srcAiStudioDir, { recursive: true });
+    const uploadedFiles = await fs.readdir(existingAiStudioDir, { withFileTypes: true });
+    for (const entry of uploadedFiles) {
+      if (!entry.isFile()) continue;
+      const targetInSrc = path.join(srcAiStudioDir, entry.name);
+      if (!(await pathExists(targetInSrc))) {
+        await fs.copyFile(path.join(existingAiStudioDir, entry.name), targetInSrc);
+      }
+    }
+  }
+
   // Hapus direktori public lama agar tidak ada penumpukan file build/hash lama
   await fs.rm(publicOutDir, { recursive: true, force: true });
   await fs.mkdir(publicOutDir, { recursive: true });

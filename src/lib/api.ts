@@ -11,6 +11,7 @@ import type {
   NewsArticle,
   OrgMember,
   OrganizationProfile,
+  ProgramCoordinator,
   PublicAdminUser,
   PublicSitePayload,
   SuccessStory,
@@ -21,6 +22,7 @@ import type {
 export interface AdminOverviewPayload {
   profile: OrganizationProfile;
   orgMembers: OrgMember[];
+  programCoordinators: ProgramCoordinator[];
   activities: Activity[];
   adaraActivities: AdaraActivity[];
   fundraisingPrograms: FundraisingProgram[];

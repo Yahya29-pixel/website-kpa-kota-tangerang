@@ -8,6 +8,7 @@ import type {
   KpaDatabaseSchema,
   MovementStats,
   NewsArticle,
+  ProgramCoordinator,
   PublicSitePayload,
   PublicSupporter,
 } from '../src/types.ts';
@@ -172,6 +173,326 @@ function createDefaultNewsArticles(): NewsArticle[] {
   ];
 }
 
+function createDefaultProgramCoordinators(): ProgramCoordinator[] {
+  return [
+    {
+      id: 'pj-1',
+      programName: 'OTA DYP (Dekap Yatim Palestina)',
+      categoryTag: 'Pendidikan & Santunan',
+      description: 'Program Orang Tua Asuh Dekap Yatim Palestina untuk santunan dan pendampingan anak yatim Palestina.',
+      contacts: [{ name: 'Nurul Devanni', whatsapp: '+62 813-6825-2683' }],
+      order: 1,
+    },
+    {
+      id: 'pj-2',
+      programName: "OTA HAQ (Hidupkan Ahlul Qur'an)",
+      categoryTag: 'Pendidikan & Santunan',
+      description: 'Program Orang Tua Asuh Hidupkan Ahlul Qur’an dalam mendukung para penghafal Al-Qur’an di Palestina.',
+      contacts: [
+        { name: 'Ratna Ahsanty', whatsapp: '+62 878-7144-0442' },
+        { name: 'Mariyati', whatsapp: '+62 878-8037-9141' },
+      ],
+      order: 2,
+    },
+    {
+      id: 'pj-3',
+      programName: 'BBQ (Bagi-Bagi Qurban)',
+      categoryTag: 'Qurban Kemanusiaan',
+      description: 'Koordinasi penghimpunan dan penyaluran hewan qurban kemanusiaan untuk Palestina.',
+      contacts: [
+        { name: 'Siti Masyita', whatsapp: '+62 812-1066-3691' },
+        { name: 'Julfa Atikah', whatsapp: '+62 812-9666-7280' },
+        { name: 'Restukanti Utami', whatsapp: '+62 815-1328-1245' },
+      ],
+      order: 3,
+    },
+    {
+      id: 'pj-4',
+      programName: 'Fundraising KPA',
+      categoryTag: 'Penghimpunan Dana',
+      description: 'Koordinasi penggalangan dana program-program KPA Kota Tangerang.',
+      contacts: [{ name: 'Hesti Kumala Sari', whatsapp: '+62 856-1753-511' }],
+      order: 4,
+    },
+    {
+      id: 'pj-5',
+      programName: 'Kolak Ramadhan',
+      categoryTag: 'Program Ramadhan',
+      description: 'Gerakan berbagi keberkahan dan solidaritas Ramadhan bersama masyarakat Kota Tangerang.',
+      contacts: [
+        { name: 'Nancy Pangeran', whatsapp: '+62 878-6295-8978' },
+        { name: 'Ratna Ahsanty', whatsapp: '+62 878-7144-0442' },
+        { name: 'Mega Priha', whatsapp: '+62 821-1212-8171' },
+      ],
+      order: 5,
+    },
+    {
+      id: 'pj-6',
+      programName: 'Donasi Palestina',
+      categoryTag: 'Penyaluran Donasi',
+      description: 'Layanan informasi, konfirmasi transfer, dan penyaluran donasi kemanusiaan Palestina.',
+      contacts: [{ name: 'Restukanti Utami', whatsapp: '+62 815-1328-1245' }],
+      order: 6,
+    },
+    {
+      id: 'pj-7',
+      programName: 'Milad KPA',
+      categoryTag: 'Agenda Komunitas',
+      description: 'Koordinasi agenda peringatan Milad dan konsolidasi keluarga besar KPA Kota Tangerang.',
+      contacts: [{ name: 'Mutia Rusliana', whatsapp: '+62 838-7060-1869' }],
+      order: 7,
+    },
+    {
+      id: 'pj-8',
+      programName: 'Tim Media',
+      categoryTag: 'Publikasi & Dokumentasi',
+      description: 'Pengelolaan publikasi media sosial, dokumentasi kegiatan, dan komunikasi visual KPA.',
+      contacts: [
+        { name: 'Mega Priha', whatsapp: '+62 821-1212-8171' },
+        { name: 'Sri Wulan', whatsapp: '+62 812-8739-0858' },
+        { name: 'Akhdarena', whatsapp: '+62 899-0957-133' },
+        { name: 'Rini Puji Astuti', whatsapp: '+62 852-8185-4263' },
+      ],
+      order: 8,
+    },
+    {
+      id: 'pj-9',
+      programName: 'WAG Sahabat KPA',
+      categoryTag: 'Jejaring Komunitas',
+      description: 'Koordinasi keanggotaan dan komunikasi grup WhatsApp Sahabat KPA Kota Tangerang.',
+      contacts: [{ name: 'Anik Setyowati', whatsapp: '+62 878-8041-5409' }],
+      order: 9,
+    },
+    {
+      id: 'pj-10',
+      programName: 'Wakaf Orbit',
+      categoryTag: 'Wakaf Produktif',
+      description: 'Konsultasi dan pendampingan partisipasi program Sinergi Wakaf Orbit KPA.',
+      contacts: [
+        { name: 'Nieke Pangeran', whatsapp: '+62 852-1413-8900' },
+        { name: 'Julfa Atikah', whatsapp: '+62 812-9666-7280' },
+      ],
+      order: 10,
+    },
+    {
+      id: 'pj-11',
+      programName: 'Buku Antologi',
+      categoryTag: 'Literasi & Edukasi',
+      description: 'Inisiatif penulisan dan penerbitan buku antologi kecintaan Al-Aqsha dan Palestina.',
+      contacts: [
+        { name: 'Nieke Pangeran', whatsapp: '+62 852-1413-8900' },
+        { name: 'Dian Purwani', whatsapp: '+62 812-1100-168' },
+      ],
+      order: 11,
+    },
+    {
+      id: 'pj-12',
+      programName: 'Workshop Jurnalistik',
+      categoryTag: 'Edukasi & Pelatihan',
+      description: 'Program pelatihan penulisan dan jurnalistik kemanusiaan bagi relawan serta sahabat KPA.',
+      contacts: [{ name: 'Nieke Pangeran', whatsapp: '+62 852-1413-8900' }],
+      order: 12,
+    },
+  ];
+}
+
+function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
+  return [
+    {
+      id: 'org-1',
+      name: 'Nieke Pangeran, S.Kom',
+      roleTitle: 'Ketua KPA',
+      division: 'BPH (Badan Pengurus Harian)',
+      parentId: null,
+      photoUrl: '',
+      bio: 'Memimpin dan mengarahkan gerak organisasi, perluasan jejaring kolaborasi, serta amanah kemanusiaan KPA Kota Tangerang.',
+      order: 1,
+      isDummy: false,
+      contacts: [{ name: 'Nieke Pangeran, S.Kom', whatsapp: '+62 852-1413-8900' }],
+    },
+    {
+      id: 'org-2',
+      name: 'Siti Masyita',
+      roleTitle: 'Bendahara',
+      division: 'BPH (Badan Pengurus Harian)',
+      parentId: 'org-1',
+      photoUrl: '',
+      bio: 'Mengelola tata kelola keuangan, pencatatan amanah donasi, dan pelaporan keuangan KPA Kota Tangerang.',
+      order: 2,
+      isDummy: false,
+      contacts: [{ name: 'Siti Masyita', whatsapp: '+62 812-1066-3691' }],
+    },
+    {
+      id: 'org-3',
+      name: 'Mutia Rusliana, S.Pd',
+      roleTitle: 'Sekretaris',
+      division: 'BPH (Badan Pengurus Harian)',
+      parentId: 'org-1',
+      photoUrl: '',
+      bio: 'Mengelola administrasi organisasi, persuratan, dokumentasi agenda, dan koordinasi kesekretariatan KPA Kota Tangerang.',
+      order: 3,
+      isDummy: false,
+      contacts: [{ name: 'Mutia Rusliana, S.Pd', whatsapp: '+62 838-7060-1869' }],
+    },
+    {
+      id: 'org-4',
+      name: 'Nancy Pangeran, S.Kom',
+      roleTitle: 'Ketua Divisi Public Relation',
+      division: 'Divisi Public Relation',
+      parentId: 'org-1',
+      photoUrl: '',
+      bio: 'Mengkoordinasikan komunikasi publik, relasi media, literasi, serta kampanye edukasi Al-Aqsha dan Palestina.',
+      order: 4,
+      isDummy: false,
+      contacts: [{ name: 'Nancy Pangeran, S.Kom', whatsapp: '+62 878-6295-8978' }],
+    },
+    {
+      id: 'org-5',
+      name: 'Restukanti Utami, S.E, M.Si',
+      roleTitle: 'Ketua Divisi Fundraising',
+      division: 'Divisi Fundraising',
+      parentId: 'org-1',
+      photoUrl: '',
+      bio: 'Mengkoordinasikan penghimpunan dana kemanusiaan, program donasi, serta pengelolaan amanah donatur dan mitra.',
+      order: 5,
+      isDummy: false,
+      contacts: [{ name: 'Restukanti Utami, S.E, M.Si', whatsapp: '+62 815-1328-1245' }],
+    },
+    {
+      id: 'org-6',
+      name: 'Ratna Ahsanty, M.Pd',
+      roleTitle: 'Anggota Divisi Public Relation',
+      division: 'Divisi Public Relation',
+      parentId: 'org-4',
+      photoUrl: '',
+      bio: 'Mendukung publikasi, edukasi komunitas, dan koordinasi program Public Relation KPA Kota Tangerang.',
+      order: 6,
+      isDummy: false,
+      contacts: [{ name: 'Ratna Ahsanty, M.Pd', whatsapp: '+62 878-7144-0442' }],
+    },
+    {
+      id: 'org-7',
+      name: 'Mega Prihantini, S.Kom',
+      roleTitle: 'Anggota Divisi Public Relation',
+      division: 'Divisi Public Relation',
+      parentId: 'org-4',
+      photoUrl: '',
+      bio: 'Mendukung pengelolaan tim media digital, desain publikasi, dan komunikasi publik KPA.',
+      order: 7,
+      isDummy: false,
+      contacts: [{ name: 'Mega Prihantini, S.Kom', whatsapp: '+62 821-1212-8171' }],
+    },
+    {
+      id: 'org-8',
+      name: 'Anik Setyowati, S.Pd',
+      roleTitle: 'Anggota Divisi Public Relation',
+      division: 'Divisi Public Relation',
+      parentId: 'org-4',
+      photoUrl: '',
+      bio: 'Menguatkan jejaring komunikasi dan koordinasi komunitas Sahabat KPA Kota Tangerang.',
+      order: 8,
+      isDummy: false,
+      contacts: [{ name: 'Anik Setyowati, S.Pd', whatsapp: '+62 878-8041-5409' }],
+    },
+    {
+      id: 'org-9',
+      name: 'Sri Wulan Handayani',
+      roleTitle: 'Anggota Divisi Public Relation',
+      division: 'Divisi Public Relation',
+      parentId: 'org-4',
+      photoUrl: '',
+      bio: 'Mendukung produksi konten publikasi dan dokumentasi media KPA Kota Tangerang.',
+      order: 9,
+      isDummy: false,
+      contacts: [{ name: 'Sri Wulan Handayani', whatsapp: '+62 812-8739-0858' }],
+    },
+    {
+      id: 'org-10',
+      name: 'Rini Puji Hastuti',
+      roleTitle: 'Anggota Divisi Public Relation',
+      division: 'Divisi Public Relation',
+      parentId: 'org-4',
+      photoUrl: '',
+      bio: 'Mendukung aktivitas publikasi media dan penyebaran informasi kegiatan KPA Kota Tangerang.',
+      order: 10,
+      isDummy: false,
+      contacts: [{ name: 'Rini Puji Hastuti', whatsapp: '+62 852-8185-4263' }],
+    },
+    {
+      id: 'org-11',
+      name: 'Akhdarena, S.I.Kom',
+      roleTitle: 'Anggota Divisi Public Relation',
+      division: 'Divisi Public Relation',
+      parentId: 'org-4',
+      photoUrl: '',
+      bio: 'Mendukung bidang media, komunikasi publik, dan dokumentasi program KPA Kota Tangerang.',
+      order: 11,
+      isDummy: false,
+      contacts: [{ name: 'Akhdarena, S.I.Kom', whatsapp: '+62 899-0957-133' }],
+    },
+    {
+      id: 'org-12',
+      name: 'Hj. Dian Purwani Sisminardiani, M.Pd',
+      roleTitle: 'Anggota Divisi Public Relation',
+      division: 'Divisi Public Relation',
+      parentId: 'org-4',
+      photoUrl: '',
+      bio: 'Mendukung bidang literasi, publikasi edukatif, dan pengembangan jejaring Public Relation KPA.',
+      order: 12,
+      isDummy: false,
+      contacts: [{ name: 'Hj. Dian Purwani Sisminardiani, M.Pd', whatsapp: '+62 812-1100-168' }],
+    },
+    {
+      id: 'org-13',
+      name: 'Nurul Devanni, S.Farm',
+      roleTitle: 'Anggota Divisi Fundraising',
+      division: 'Divisi Fundraising',
+      parentId: 'org-5',
+      photoUrl: '',
+      bio: 'Mendukung penghimpunan amanah donatur dan pendampingan program Divisi Fundraising KPA.',
+      order: 13,
+      isDummy: false,
+      contacts: [{ name: 'Nurul Devanni, S.Farm', whatsapp: '+62 813-6825-2683' }],
+    },
+    {
+      id: 'org-14',
+      name: 'Julfa Atikah, A.md',
+      roleTitle: 'Anggota Divisi Fundraising',
+      division: 'Divisi Fundraising',
+      parentId: 'org-5',
+      photoUrl: '',
+      bio: 'Mendukung penggalangan dana program strategis, Wakaf Orbit, dan kemitraan donatur KPA.',
+      order: 14,
+      isDummy: false,
+      contacts: [{ name: 'Julfa Atikah, A.md', whatsapp: '+62 812-9666-7280' }],
+    },
+    {
+      id: 'org-15',
+      name: 'Hesti Kurnia Sari',
+      roleTitle: 'Anggota Divisi Fundraising',
+      division: 'Divisi Fundraising',
+      parentId: 'org-5',
+      photoUrl: '',
+      bio: 'Mendukung operasional penggalangan dana dan layanan donatur Divisi Fundraising KPA.',
+      order: 15,
+      isDummy: false,
+      contacts: [{ name: 'Hesti Kurnia Sari', whatsapp: '+62 856-1753-511' }],
+    },
+    {
+      id: 'org-16',
+      name: 'Mariyati',
+      roleTitle: 'Anggota Divisi Fundraising',
+      division: 'Divisi Fundraising',
+      parentId: 'org-5',
+      photoUrl: '',
+      bio: 'Mendukung program penghimpunan dan layanan orang tua asuh di Divisi Fundraising KPA.',
+      order: 16,
+      isDummy: false,
+      contacts: [{ name: 'Mariyati', whatsapp: '+62 878-8037-9141' }],
+    },
+  ];
+}
+
 function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
   // Always enforce the official KPA vision verbatim and backfill official social/partner URLs
   if (parsed.profile) {
@@ -209,6 +530,278 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
   }
   if (!Array.isArray(parsed.newsArticles)) {
     parsed.newsArticles = createDefaultNewsArticles();
+  }
+  if (!Array.isArray(parsed.programCoordinators) || parsed.programCoordinators.length === 0) {
+    parsed.programCoordinators = createDefaultProgramCoordinators();
+  }
+  if (
+    Array.isArray(parsed.orgMembers) &&
+    parsed.orgMembers.length === 9 &&
+    parsed.orgMembers.some((m) => m.id === 'org-9' && m.name.includes('Ratna Ahsanry'))
+  ) {
+    parsed.orgMembers = createDefaultOrgMembers();
+  }
+  if (Array.isArray(parsed.orgMembers)) {
+    parsed.orgMembers = parsed.orgMembers.map((m) =>
+      m.id === 'org-1' && m.photoUrl === '/assets/aistudio/bunda_nancy_kpa_67e2a1ab.jpeg'
+        ? { ...m, photoUrl: '' }
+        : m
+    );
+  }
+  if (
+    parsed.wakafOrbit &&
+    (!parsed.wakafOrbit.contactPerson ||
+      parsed.wakafOrbit.contactPerson === 'Admin Sekretariat KPA Kota Tangerang (085214138900)')
+  ) {
+    parsed.wakafOrbit.contactPerson =
+      'Nieke Pangeran (+62 852-1413-8900) & Julfa Atikah (+62 812-9666-7280)';
+  }
+  const istanbulImg =
+    '/assets/aistudio/Delegasi_Indonesia_untuk_konferensi_internasional_Al_Quds_dan_Palestina__Istanbul__Turki__18-20_Mei_2024_ba59aff8.jpg';
+  const istanbulCaption =
+    'Delegasi Indonesia untuk Konferensi Internasional Al Quds dan Palestina, Istanbul, Turki, 18-20 Mei 2024';
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-istanbul-2024')
+  ) {
+    parsed.activities.unshift({
+      id: 'act-istanbul-2024',
+      title: istanbulCaption,
+      category: 'Raker Komunitas Adara',
+      date: '2024-05-18',
+      year: 2024,
+      location: 'Istanbul, Turki',
+      coverImage: istanbulImg,
+      description: istanbulCaption,
+      objective:
+        'Memperkuat jejaring solidaritas internasional serta kolaborasi gerakan kemanusiaan untuk Al-Quds dan Palestina bersama delegasi Indonesia.',
+      impact:
+        'Terjalinnya sinergi lintas lembaga kemanusiaan Indonesia (KPIPA, Adara, Al Aqsha, Harum Care) pada forum internasional di Istanbul.',
+      galleryImages: [istanbulImg],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-istanbul-2024')
+  ) {
+    parsed.documents.unshift({
+      id: 'doc-istanbul-2024',
+      title: istanbulCaption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Kegiatan',
+      year: 2024,
+      fileUrl: istanbulImg,
+      thumbnailUrl: istanbulImg,
+      description: istanbulCaption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2024-05-20',
+      isDummy: false,
+    });
+  }
+  const yordaniaImg =
+    '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg';
+  const yordaniaCaption =
+    'Penyaluran bantuan HHR Wakaf Orbit untuk anak-anak Palestina di pengungsian Palestina Yordania, 2025';
+  if (
+    parsed.wakafOrbit &&
+    parsed.wakafOrbit.heroImage === '/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg'
+  ) {
+    parsed.wakafOrbit.heroImage = yordaniaImg;
+    parsed.wakafOrbit.galleryImages = [
+      yordaniaImg,
+      ...(parsed.wakafOrbit.galleryImages || []).filter((img) => img !== yordaniaImg),
+    ];
+  }
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-wakaf-orbit-yordania-2025')
+  ) {
+    parsed.activities.unshift({
+      id: 'act-wakaf-orbit-yordania-2025',
+      title: yordaniaCaption,
+      category: 'Penyaluran Langsung Musim Dingin',
+      date: '2025-12-01',
+      year: 2025,
+      location: 'Pengungsian Palestina, Yordania',
+      coverImage: yordaniaImg,
+      description: yordaniaCaption,
+      objective:
+        'Menyalurkan amanah program HHR Sinergi Wakaf Orbit secara langsung untuk membantu anak-anak Palestina di pengungsian Yordania.',
+      impact:
+        'Bantuan kebutuhan pakaian dan perlengkapan anak tersalurkan langsung kepada anak-anak pengungsi Palestina di Yordania bersama tim penyalur.',
+      galleryImages: [yordaniaImg],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-wakaf-orbit-yordania-2025')
+  ) {
+    parsed.documents.unshift({
+      id: 'doc-wakaf-orbit-yordania-2025',
+      title: yordaniaCaption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Penyaluran Bantuan',
+      year: 2025,
+      fileUrl: yordaniaImg,
+      thumbnailUrl: yordaniaImg,
+      description: yordaniaCaption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2025-12-01',
+      isDummy: false,
+    });
+  }
+  const bbqLebanonImg =
+    '/assets/aistudio/Penyaluran_Bagi-Bagi_Qurban_2024_di_Lebanon_4bd184c6.jpg';
+  const bbqLebanonCaption = 'Penyaluran Bagi-Bagi Qurban di Lebanon 2024';
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-bbq-lebanon-2024')
+  ) {
+    parsed.activities.unshift({
+      id: 'act-bbq-lebanon-2024',
+      title: bbqLebanonCaption,
+      category: 'BBQ',
+      date: '2024-06-17',
+      year: 2024,
+      location: 'Pengungsian Palestina, Lebanon',
+      coverImage: bbqLebanonImg,
+      description: bbqLebanonCaption,
+      objective:
+        'Menyalurkan amanah hewan qurban dari sahabat KPA Kota Tangerang bersama Adara Relief International untuk pengungsi Palestina di Lebanon.',
+      impact:
+        'Amanah qurban masyarakat Kota Tangerang tersalurkan langsung kepada keluarga pengungsi Palestina di Lebanon.',
+      galleryImages: [bbqLebanonImg],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-bbq-lebanon-2024')
+  ) {
+    parsed.documents.unshift({
+      id: 'doc-bbq-lebanon-2024',
+      title: bbqLebanonCaption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Penyaluran Bantuan',
+      year: 2024,
+      fileUrl: bbqLebanonImg,
+      thumbnailUrl: bbqLebanonImg,
+      description: bbqLebanonCaption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2024-06-17',
+      isDummy: false,
+    });
+  }
+  const acehTamiangImg = '/assets/aistudio/Penyaluran_Bantuan_Bencana_Aceh_Tamiang.jpg';
+  const acehTamiangCaption = 'Penyaluran Bantuan Bencana Aceh Tamiang';
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-aceh-tamiang-2026')
+  ) {
+    parsed.activities.unshift({
+      id: 'act-aceh-tamiang-2026',
+      title: acehTamiangCaption,
+      category: 'Penyaluran Langsung Sumur Bor Aceh Tamiang',
+      date: '2026-02-15',
+      year: 2026,
+      location: 'Kabupaten Aceh Tamiang, Aceh',
+      coverImage: acehTamiangImg,
+      description: acehTamiangCaption,
+      objective:
+        'Menyalurkan bantuan kemanusiaan bagi masyarakat terdampak bencana di Aceh Tamiang bersama kolaborasi lembaga kepalestinaan.',
+      impact:
+        'Bantuan kemanusiaan dan logistik darurat tersalurkan kepada warga terdampak bencana di Aceh Tamiang.',
+      galleryImages: [acehTamiangImg],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-aceh-tamiang-2026')
+  ) {
+    parsed.documents.push({
+      id: 'doc-aceh-tamiang-2026',
+      title: acehTamiangCaption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Penyaluran Bantuan',
+      year: 2026,
+      fileUrl: acehTamiangImg,
+      thumbnailUrl: acehTamiangImg,
+      description: acehTamiangCaption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2026-02-15',
+      isDummy: false,
+    });
+  }
+  const workshopImg = '/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg';
+  const workshopCaption = 'Workshop Jurnalistik KPA';
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-workshop-jurnalistik')
+  ) {
+    parsed.activities.push({
+      id: 'act-workshop-jurnalistik',
+      title: workshopCaption,
+      category: 'Raker KPA',
+      date: '2025-11-10',
+      year: 2025,
+      location: 'Kota Tangerang',
+      coverImage: workshopImg,
+      description: workshopCaption,
+      objective:
+        'Membekali relawan, pelajar, dan sahabat KPA keterampilan jurnalistik serta penulisan konten dakwah kemanusiaan.',
+      impact:
+        'Peserta mampu menyusun liputan dan konten edukasi publik mengenai Palestina dan Al-Aqsha secara terstruktur.',
+      galleryImages: [workshopImg],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-workshop-jurnalistik')
+  ) {
+    parsed.documents.push({
+      id: 'doc-workshop-jurnalistik',
+      title: workshopCaption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Kegiatan',
+      year: 2025,
+      fileUrl: workshopImg,
+      thumbnailUrl: workshopImg,
+      description: workshopCaption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2025-11-10',
+      isDummy: false,
+    });
+  }
+  if (Array.isArray(parsed.documents)) {
+    const removedPreviewPhotoIds = new Set(['doc-1', 'doc-2', 'doc-3']);
+    parsed.documents = parsed.documents.filter((d) => !removedPreviewPhotoIds.has(d.id));
+  }
+  const dypCoverImg = '/assets/aistudio/Cover_program_DYP_2_98dbc711.jpg';
+  if (Array.isArray(parsed.fundraisingPrograms)) {
+    parsed.fundraisingPrograms = parsed.fundraisingPrograms.map((p) =>
+      p.id === 'prog-2' &&
+      (p.coverImage === '/src/assets/images/program_ota_alquran_1796451599790.jpg' ||
+        p.coverImage === '/assets/aistudio/Cover_program_DYP_ed166830.jpg')
+        ? { ...p, coverImage: dypCoverImg }
+        : p
+    );
+  }
+  if (Array.isArray(parsed.successStories)) {
+    parsed.successStories = parsed.successStories.filter((s) => s.id !== 'story-1');
   }
   return parsed;
 }
@@ -315,108 +908,107 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         extraProgramsCompleted: 0,
       },
     },
-    orgMembers: [
-      {
-        id: 'org-1',
-        name: 'Bunda Nancy (Nancy Pangeran)',
-        roleTitle: 'Ketua / Pembina Penggerak KPA Kota Tangerang',
-        division: 'Pimpinan Inti',
-        parentId: null,
-        photoUrl: '/assets/aistudio/bunda_nancy_kpa_67e2a1ab.jpeg',
-        bio: 'Menginisiasi penguatan jejaring komunitas, pembinaan relawan, serta sinergi program kecintaan Al-Aqsha di Kota Tangerang.',
-        order: 1,
-        isDummy: false,
-      },
-      {
-        id: 'org-2',
-        name: 'Mutia Rusliana',
-        roleTitle: 'Sekretaris',
-        division: 'Sekretariat',
-        parentId: 'org-1',
-        photoUrl: '',
-        bio: 'Mengelola administrasi organisasi, persuratan, pendataan internal, dan koordinasi kesekretariatan KPA Kota Tangerang.',
-        order: 2,
-        isDummy: false,
-      },
-      {
-        id: 'org-3',
-        name: 'Restukanti Utami, Hesti',
-        roleTitle: 'PJ Fundraising',
-        division: 'Bidang Fundraising',
-        parentId: 'org-1',
-        photoUrl: '',
-        bio: 'Mengkoordinasikan program penggalangan dana kemanusiaan dan penghimpunan amanah donatur untuk Palestina.',
-        order: 3,
-        isDummy: false,
-      },
-      {
-        id: 'org-4',
-        name: 'Julfa Atikah',
-        roleTitle: 'PJ Wakaf Orbit',
-        division: 'Bidang Wakaf Orbit',
-        parentId: 'org-1',
-        photoUrl: '',
-        bio: 'Mengawal sosialisasi, konsultasi, dan pengelolaan program Sinergi Wakaf Orbit KPA Kota Tangerang.',
-        order: 4,
-        isDummy: false,
-      },
-      {
-        id: 'org-5',
-        name: 'Mega Prihantini, Sri Wulan',
-        roleTitle: 'PJ Tim Media',
-        division: 'Bidang Tim Media',
-        parentId: 'org-1',
-        photoUrl: '',
-        bio: 'Mengelola komunikasi publik, publikasi digital, dokumentasi visual, serta akun resmi media sosial KPA.',
-        order: 5,
-        isDummy: false,
-      },
-      {
-        id: 'org-6',
-        name: 'Nurul Devanni',
-        roleTitle: 'PJ DYP (Dekap Yatim Palestina)',
-        division: 'Program DYP',
-        parentId: 'org-1',
-        photoUrl: '',
-        bio: 'Penanggung jawab program Dekap Yatim Palestina untuk santunan dan pendampingan anak yatim Palestina.',
-        order: 6,
-        isDummy: false,
-      },
-      {
-        id: 'org-7',
-        name: 'Ratna Ahsanty',
-        roleTitle: 'PJ HAQ (Hidupkan Ahlul Qur\'an)',
-        division: 'Program HAQ',
-        parentId: 'org-1',
-        photoUrl: '',
-        bio: 'Penanggung jawab program Hidupkan Ahlul Qur\'an dalam mendukung para penghafal Al-Qur\'an di Palestina.',
-        order: 7,
-        isDummy: false,
-      },
-      {
-        id: 'org-8',
-        name: 'Siti Masyita, Julfa Atikah, Restukanti, Utami',
-        roleTitle: 'PJ BBQ (Bagi-Bagi Qurban)',
-        division: 'Program BBQ',
-        parentId: 'org-1',
-        photoUrl: '',
-        bio: 'Tim penanggung jawab program Bagi-Bagi Qurban untuk distribusi hewan qurban kemanusiaan.',
-        order: 8,
-        isDummy: false,
-      },
-      {
-        id: 'org-9',
-        name: 'Nancy Pangeran, Ratna Ahsanry, Mega Priha',
-        roleTitle: 'PJ KR (Kolak Ramadhan)',
-        division: 'Program KR',
-        parentId: 'org-1',
-        photoUrl: '',
-        bio: 'Tim penanggung jawab program Kolak Ramadhan untuk berbagi keberkahan di bulan suci Ramadhan.',
-        order: 9,
-        isDummy: false,
-      },
-    ],
+    orgMembers: createDefaultOrgMembers(),
+    programCoordinators: createDefaultProgramCoordinators(),
     activities: [
+      {
+        id: 'act-bbq-lebanon-2024',
+        title: 'Penyaluran Bagi-Bagi Qurban di Lebanon 2024',
+        category: 'BBQ',
+        date: '2024-06-17',
+        year: 2024,
+        location: 'Pengungsian Palestina, Lebanon',
+        coverImage:
+          '/assets/aistudio/Penyaluran_Bagi-Bagi_Qurban_2024_di_Lebanon_4bd184c6.jpg',
+        description: 'Penyaluran Bagi-Bagi Qurban di Lebanon 2024',
+        objective:
+          'Menyalurkan amanah hewan qurban dari sahabat KPA Kota Tangerang bersama Adara Relief International untuk pengungsi Palestina di Lebanon.',
+        impact:
+          'Amanah qurban masyarakat Kota Tangerang tersalurkan langsung kepada keluarga pengungsi Palestina di Lebanon.',
+        galleryImages: [
+          '/assets/aistudio/Penyaluran_Bagi-Bagi_Qurban_2024_di_Lebanon_4bd184c6.jpg',
+        ],
+        videoUrl: '',
+        isDummy: false,
+      },
+      {
+        id: 'act-wakaf-orbit-yordania-2025',
+        title:
+          'Penyaluran bantuan HHR Wakaf Orbit untuk anak-anak Palestina di pengungsian Palestina Yordania, 2025',
+        category: 'Penyaluran Langsung Musim Dingin',
+        date: '2025-12-01',
+        year: 2025,
+        location: 'Pengungsian Palestina, Yordania',
+        coverImage:
+          '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg',
+        description:
+          'Penyaluran bantuan HHR Wakaf Orbit untuk anak-anak Palestina di pengungsian Palestina Yordania, 2025',
+        objective:
+          'Menyalurkan amanah program HHR Sinergi Wakaf Orbit secara langsung untuk membantu anak-anak Palestina di pengungsian Yordania.',
+        impact:
+          'Bantuan kebutuhan pakaian dan perlengkapan anak tersalurkan langsung kepada anak-anak pengungsi Palestina di Yordania bersama tim penyalur.',
+        galleryImages: [
+          '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg',
+        ],
+        videoUrl: '',
+        isDummy: false,
+      },
+      {
+        id: 'act-istanbul-2024',
+        title:
+          'Delegasi Indonesia untuk Konferensi Internasional Al Quds dan Palestina, Istanbul, Turki, 18-20 Mei 2024',
+        category: 'Raker Komunitas Adara',
+        date: '2024-05-18',
+        year: 2024,
+        location: 'Istanbul, Turki',
+        coverImage:
+          '/assets/aistudio/Delegasi_Indonesia_untuk_konferensi_internasional_Al_Quds_dan_Palestina__Istanbul__Turki__18-20_Mei_2024_ba59aff8.jpg',
+        description:
+          'Delegasi Indonesia untuk Konferensi Internasional Al Quds dan Palestina, Istanbul, Turki, 18-20 Mei 2024',
+        objective:
+          'Memperkuat jejaring solidaritas internasional serta kolaborasi gerakan kemanusiaan untuk Al-Quds dan Palestina bersama delegasi Indonesia.',
+        impact:
+          'Terjalinnya sinergi lintas lembaga kemanusiaan Indonesia (KPIPA, Adara, Al Aqsha, Harum Care) pada forum internasional di Istanbul.',
+        galleryImages: [
+          '/assets/aistudio/Delegasi_Indonesia_untuk_konferensi_internasional_Al_Quds_dan_Palestina__Istanbul__Turki__18-20_Mei_2024_ba59aff8.jpg',
+        ],
+        videoUrl: '',
+        isDummy: false,
+      },
+      {
+        id: 'act-aceh-tamiang-2026',
+        title: 'Penyaluran Bantuan Bencana Aceh Tamiang',
+        category: 'Penyaluran Langsung Sumur Bor Aceh Tamiang',
+        date: '2026-02-15',
+        year: 2026,
+        location: 'Kabupaten Aceh Tamiang, Aceh',
+        coverImage: '/assets/aistudio/Penyaluran_Bantuan_Bencana_Aceh_Tamiang.jpg',
+        description: 'Penyaluran Bantuan Bencana Aceh Tamiang',
+        objective:
+          'Menyalurkan bantuan kemanusiaan bagi masyarakat terdampak bencana di Aceh Tamiang bersama kolaborasi lembaga kepalestinaan.',
+        impact:
+          'Bantuan kemanusiaan dan logistik darurat tersalurkan kepada warga terdampak bencana di Aceh Tamiang.',
+        galleryImages: ['/assets/aistudio/Penyaluran_Bantuan_Bencana_Aceh_Tamiang.jpg'],
+        videoUrl: '',
+        isDummy: false,
+      },
+      {
+        id: 'act-workshop-jurnalistik',
+        title: 'Workshop Jurnalistik KPA',
+        category: 'Raker KPA',
+        date: '2025-11-10',
+        year: 2025,
+        location: 'Kota Tangerang',
+        coverImage: '/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg',
+        description: 'Workshop Jurnalistik KPA',
+        objective:
+          'Membekali relawan, pelajar, dan sahabat KPA keterampilan jurnalistik serta penulisan konten dakwah kemanusiaan.',
+        impact:
+          'Peserta mampu menyusun liputan dan konten edukasi publik mengenai Palestina dan Al-Aqsha secara terstruktur.',
+        galleryImages: ['/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg'],
+        videoUrl: '',
+        isDummy: false,
+      },
       {
         id: 'act-1',
         title: 'Penyaluran Langsung Sumur Bor Aceh Tamiang',
@@ -566,7 +1158,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
           'Program pendampingan berkelanjutan bagi anak yatim dan pelajar penghafal Al-Quran serta pemenuhan kebutuhan hidup dasar.',
         description:
           '[Data Contoh Preview] Menghubungkan kecintaan keluarga di Tangerang dengan kebutuhan pendidikan dan nafkah anak-anak Palestina melalui skema donasi berkala yang terukur.',
-        coverImage: '/src/assets/images/program_ota_alquran_1796451599790.jpg',
+        coverImage: '/assets/aistudio/Cover_program_DYP_2_98dbc711.jpg',
         targetAmount: 150000000,
         collectedAmount: 114000000,
         status: 'Aktif',
@@ -594,21 +1186,6 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
       },
     ],
     successStories: [
-      {
-        id: 'story-1',
-        title: 'Air Bersih Mengalir Kembali untuk 120 Keluarga di Aceh Tamiang',
-        programName: 'Penyaluran Langsung Sumur Bor Aceh Tamiang',
-        impactMetric: '120+ KK Terlayani · 1 Titik Sumur Bor Permanen',
-        narrative:
-          '[Data Contoh Preview] Berkat sinergi donatur Kota Tangerang dan tim lapangan, fasilitas sumur bor air bersih selesai dibangun tepat waktu. Warga tidak lagi harus menempuh jarak jauh untuk memperoleh air bersih kebutuhan rumah tangga dan ibadah.',
-        beneficiaryQuote:
-          'Alhamdulillah, kehadiran sumur bor ini sangat meringankan beban warga setiap hari. Semoga menjadi amal jariyah bagi seluruh donatur KPA Kota Tangerang.',
-        beneficiaryName: 'Perwakilan Warga Desa',
-        beneficiaryRole: 'Penerima Manfaat Aceh Tamiang',
-        coverImage: '/src/assets/images/kegiatan_sumur_bor_1796451597603.jpg',
-        date: '2025-11-20',
-        isDummy: true,
-      },
       {
         id: 'story-2',
         title: 'Gerakan Kolektif Komunitas Tangerang Menembus Ratusan Paket Bantuan',
@@ -743,61 +1320,98 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
             'Dana wakaf dikelola dalam program sinergi dan laporan perkembangan dibagikan kepada para wakif.',
         },
       ],
-      heroImage: '/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg',
+      heroImage:
+        '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg',
       galleryImages: [
+        '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg',
         '/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg',
         '/src/assets/images/program_ota_alquran_1796451599790.jpg',
       ],
       whatsappConsultMessage:
-        'Halo Admin KPA Kota Tangerang, saya ingin berkonsultasi mengenai program Sinergi Wakaf Orbit KPA.',
-      contactPerson: 'Admin Sekretariat KPA Kota Tangerang (085214138900)',
+        'Halo PJ Wakaf Orbit KPA Kota Tangerang, saya ingin berkonsultasi mengenai program Sinergi Wakaf Orbit KPA.',
+      contactPerson: 'Nieke Pangeran (+62 852-1413-8900) & Julfa Atikah (+62 812-9666-7280)',
       isDummy: true,
     },
     documents: [
       {
-        id: 'doc-1',
-        title: 'Dokumentasi Pembangunan Sumur Bor Aceh Tamiang',
+        id: 'doc-bbq-lebanon-2024',
+        title: 'Penyaluran Bagi-Bagi Qurban di Lebanon 2024',
+        category: 'Galeri Foto',
+        subCategory: 'Foto Penyaluran Bantuan',
+        year: 2024,
+        fileUrl:
+          '/assets/aistudio/Penyaluran_Bagi-Bagi_Qurban_2024_di_Lebanon_4bd184c6.jpg',
+        thumbnailUrl:
+          '/assets/aistudio/Penyaluran_Bagi-Bagi_Qurban_2024_di_Lebanon_4bd184c6.jpg',
+        description: 'Penyaluran Bagi-Bagi Qurban di Lebanon 2024',
+        isPublic: true,
+        allowDownload: true,
+        uploadedAt: '2024-06-17',
+        isDummy: false,
+      },
+      {
+        id: 'doc-wakaf-orbit-yordania-2025',
+        title:
+          'Penyaluran bantuan HHR Wakaf Orbit untuk anak-anak Palestina di pengungsian Palestina Yordania, 2025',
         category: 'Galeri Foto',
         subCategory: 'Foto Penyaluran Bantuan',
         year: 2025,
-        fileUrl: '/src/assets/images/kegiatan_sumur_bor_1796451597603.jpg',
-        thumbnailUrl: '/src/assets/images/kegiatan_sumur_bor_1796451597603.jpg',
+        fileUrl:
+          '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg',
+        thumbnailUrl:
+          '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg',
         description:
-          '[Data Contoh Preview] Dokumentasi serah terima dan penggunaan awal sumur bor air bersih oleh warga setempat.',
+          'Penyaluran bantuan HHR Wakaf Orbit untuk anak-anak Palestina di pengungsian Palestina Yordania, 2025',
         isPublic: true,
         allowDownload: true,
-        uploadedAt: '2025-11-20',
-        isDummy: true,
+        uploadedAt: '2025-12-01',
+        isDummy: false,
       },
       {
-        id: 'doc-2',
-        title: 'Dokumentasi Persiapan Paket Kemanusiaan Palestina',
+        id: 'doc-istanbul-2024',
+        title:
+          'Delegasi Indonesia untuk Konferensi Internasional Al Quds dan Palestina, Istanbul, Turki, 18-20 Mei 2024',
+        category: 'Galeri Foto',
+        subCategory: 'Foto Kegiatan',
+        year: 2024,
+        fileUrl:
+          '/assets/aistudio/Delegasi_Indonesia_untuk_konferensi_internasional_Al_Quds_dan_Palestina__Istanbul__Turki__18-20_Mei_2024_ba59aff8.jpg',
+        thumbnailUrl:
+          '/assets/aistudio/Delegasi_Indonesia_untuk_konferensi_internasional_Al_Quds_dan_Palestina__Istanbul__Turki__18-20_Mei_2024_ba59aff8.jpg',
+        description:
+          'Delegasi Indonesia untuk Konferensi Internasional Al Quds dan Palestina, Istanbul, Turki, 18-20 Mei 2024',
+        isPublic: true,
+        allowDownload: true,
+        uploadedAt: '2024-05-20',
+        isDummy: false,
+      },
+      {
+        id: 'doc-aceh-tamiang-2026',
+        title: 'Penyaluran Bantuan Bencana Aceh Tamiang',
+        category: 'Galeri Foto',
+        subCategory: 'Foto Penyaluran Bantuan',
+        year: 2026,
+        fileUrl: '/assets/aistudio/Penyaluran_Bantuan_Bencana_Aceh_Tamiang.jpg',
+        thumbnailUrl: '/assets/aistudio/Penyaluran_Bantuan_Bencana_Aceh_Tamiang.jpg',
+        description: 'Penyaluran Bantuan Bencana Aceh Tamiang',
+        isPublic: true,
+        allowDownload: true,
+        uploadedAt: '2026-02-15',
+        isDummy: false,
+      },
+      {
+        id: 'doc-workshop-jurnalistik',
+        title: 'Workshop Jurnalistik KPA',
         category: 'Galeri Foto',
         subCategory: 'Foto Kegiatan',
         year: 2025,
-        fileUrl: '/src/assets/images/success_story_impact_1796451599292.jpg',
-        thumbnailUrl: '/src/assets/images/success_story_impact_1796451599292.jpg',
-        description:
-          '[Data Contoh Preview] Penyiapan logistik paket pangan dan perlengkapan medis sebelum proses pengiriman.',
+        fileUrl: '/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg',
+        thumbnailUrl: '/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg',
+        description: 'Workshop Jurnalistik KPA',
         isPublic: true,
         allowDownload: true,
-        uploadedAt: '2025-10-10',
-        isDummy: true,
-      },
-      {
-        id: 'doc-3',
-        title: 'Dokumentasi Edukasi Komunitas & OTA HAQ',
-        category: 'Galeri Foto',
-        subCategory: 'Foto Kolaborasi',
-        year: 2025,
-        fileUrl: '/src/assets/images/program_ota_alquran_1796451599790.jpg',
-        thumbnailUrl: '/src/assets/images/program_ota_alquran_1796451599790.jpg',
-        description:
-          '[Data Contoh Preview] Suasana pertemuan edukasi publik dan penggalangan kecintaan masyarakat di Kota Tangerang.',
-        isPublic: true,
-        allowDownload: true,
-        uploadedAt: '2025-10-05',
-        isDummy: true,
+        uploadedAt: '2025-11-10',
+        isDummy: false,
       },
       {
         id: 'doc-4',
@@ -1185,6 +1799,7 @@ export function buildPublicPayload(db: KpaDatabaseSchema): PublicSitePayload {
   return {
     profile: db.profile,
     orgMembers: [...db.orgMembers].sort((a, b) => a.order - b.order),
+    programCoordinators: [...(db.programCoordinators || [])].sort((a, b) => a.order - b.order),
     activities: [...db.activities].sort((a, b) => b.date.localeCompare(a.date)),
     adaraActivities: [...db.adaraActivities].sort((a, b) => b.date.localeCompare(a.date)),
     fundraisingPrograms: db.fundraisingPrograms,

@@ -45,7 +45,7 @@ export function Footer({ profile, onNavigate }: FooterProps) {
 
             <div className="pt-3 border-t border-neutral-800">
               <p className="text-xs font-semibold tracking-wider text-[#F9C928] uppercase mb-1.5">
-                Visi Resmi KPA
+                Misi Resmi KPA
               </p>
               <p className="text-base font-semibold text-white leading-snug">
                 “{profile.vision}”

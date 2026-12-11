@@ -66,6 +66,20 @@ export interface OrganizationProfile {
   baselineStats: BaselineStats;
 }
 
+export interface ProgramContactPerson {
+  name: string;
+  whatsapp: string;
+}
+
+export interface ProgramCoordinator {
+  id: string;
+  programName: string;
+  categoryTag: string;
+  description: string;
+  contacts: ProgramContactPerson[];
+  order: number;
+}
+
 export interface OrgMember {
   id: string;
   name: string;
@@ -76,6 +90,7 @@ export interface OrgMember {
   bio: string;
   order: number;
   isDummy: boolean;
+  contacts?: ProgramContactPerson[];
 }
 
 export interface Activity {
@@ -309,6 +324,7 @@ export interface MovementStats {
 export interface PublicSitePayload {
   profile: OrganizationProfile;
   orgMembers: OrgMember[];
+  programCoordinators: ProgramCoordinator[];
   activities: Activity[];
   adaraActivities: AdaraActivity[];
   fundraisingPrograms: FundraisingProgram[];
@@ -326,6 +342,7 @@ export interface PublicSitePayload {
 export interface KpaDatabaseSchema {
   profile: OrganizationProfile;
   orgMembers: OrgMember[];
+  programCoordinators?: ProgramCoordinator[];
   activities: Activity[];
   adaraActivities: AdaraActivity[];
   fundraisingPrograms: FundraisingProgram[];

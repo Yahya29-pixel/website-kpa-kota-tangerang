@@ -89,7 +89,7 @@ export function AdminDashboardPage({
   const tabs: { id: AdminTab; label: string; icon: typeof BarChart3 }[] = [
     { id: 'overview', label: 'Statistik', icon: BarChart3 },
     { id: 'profile', label: 'Profil, Visi & Kontak', icon: Settings },
-    { id: 'org', label: 'Struktur Pengurus', icon: Users },
+    { id: 'org', label: 'Struktur & PJ Program', icon: Users },
     { id: 'activities', label: 'Kegiatan KPA & Adara', icon: Calendar },
     { id: 'fundraising', label: 'Fundraising', icon: HandHeart },
     { id: 'donors', label: 'Donatur & Relawan', icon: Shield },
