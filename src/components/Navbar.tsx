@@ -11,7 +11,6 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Tentang KPA', path: '/tentang' },
   { label: 'Kegiatan', path: '/kegiatan' },
   { label: 'Program', path: '/program' },
-  { label: 'Fundraising', path: '/fundraising' },
   { label: 'Dokumentasi', path: '/dokumentasi' },
   { label: 'Mitra & Donatur', path: '/mitra-donatur' },
   { label: 'Bergabung', path: '/bergabung' },
@@ -93,7 +92,7 @@ export function Navbar({ currentPath, onNavigate }: NavbarProps) {
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
-            onClick={() => handleLink('/fundraising')}
+            onClick={() => handleLink('/kontak')}
             className="px-4 py-2 text-xs font-bold tracking-wide text-[#171717] bg-[#F9C928] hover:bg-[#e7b81e] rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171717]"
           >
             DUKUNG KPA

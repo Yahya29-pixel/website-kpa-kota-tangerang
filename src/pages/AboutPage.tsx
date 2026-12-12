@@ -1,7 +1,7 @@
-import { Award as AwardIcon, CheckCircle2, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Award as AwardIcon, CheckCircle2, ShieldCheck } from 'lucide-react';
 import type { OrgMember, PublicSitePayload } from '../types.ts';
 import { MediaFrame } from '../components/MediaFrame.tsx';
-import { buildWhatsAppUrl } from '../lib/format.ts';
+import { ProgramCoordinatorCard } from '../components/ProgramCoordinatorCard.tsx';
 
 interface AboutPageProps {
   data: PublicSitePayload;
@@ -258,86 +258,7 @@ export function AboutPage({ data, onNavigate }: AboutPageProps) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {programCoordinators.map((item, idx) => (
-                <article
-                  key={item.id}
-                  className="bg-white rounded-xl border border-neutral-200 p-6 flex flex-col justify-between space-y-4"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs text-neutral-500">
-                      <span className="font-mono font-semibold text-[#E5242B]">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span className="font-medium text-[#009B50]">{item.categoryTag}</span>
-                    </div>
-                    <h3 className="text-lg font-bold text-[#171717]">{item.programName}</h3>
-                    {item.description && (
-                      <p className="text-xs text-neutral-600 leading-relaxed">
-                        {item.description}
-                      </p>
-                    )}
-                    {item.id === 'pj-1' && (
-                      <figure className="pt-2 space-y-1.5">
-                        <MediaFrame
-                          src="/assets/aistudio/Cover_program_DYP_2_98dbc711.jpg"
-                          alt="Program DYP (Dekap Yatim Palestina)"
-                          className="w-full aspect-video rounded-lg border border-neutral-200"
-                          imgClassName="w-full h-full object-cover object-center"
-                        />
-                      </figure>
-                    )}
-                    {item.id === 'pj-3' && (
-                      <figure className="pt-2 space-y-1.5">
-                        <MediaFrame
-                          src="/assets/aistudio/Penyaluran_Bagi-Bagi_Qurban_2024_di_Lebanon_4bd184c6.jpg"
-                          alt="Penyaluran Bagi-Bagi Qurban di Lebanon 2024"
-                          className="w-full aspect-square rounded-lg border border-neutral-200"
-                          imgClassName="w-full h-full object-cover object-top"
-                        />
-                        <figcaption className="text-[11px] text-neutral-500 leading-snug">
-                          Penyaluran Bagi-Bagi Qurban di Lebanon 2024
-                        </figcaption>
-                      </figure>
-                    )}
-                    {item.id === 'pj-12' && (
-                      <figure className="pt-2 space-y-1.5">
-                        <MediaFrame
-                          src="/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg"
-                          alt="Workshop Jurnalistik KPA"
-                          className="w-full aspect-[2/1] rounded-lg border border-neutral-200"
-                          imgClassName="w-full h-full object-cover object-center"
-                        />
-                        <figcaption className="text-[11px] text-neutral-500 leading-snug">
-                          Workshop Jurnalistik KPA
-                        </figcaption>
-                      </figure>
-                    )}
-                  </div>
-
-                  <div className="pt-3 border-t border-neutral-100 space-y-2">
-                    {item.contacts.map((c) => (
-                      <div
-                        key={`${item.id}-${c.name}`}
-                        className="flex items-center justify-between gap-3 text-xs"
-                      >
-                        <p className="font-semibold text-[#171717] truncate min-w-0">{c.name}</p>
-                        {c.whatsapp && (
-                          <a
-                            href={buildWhatsAppUrl(
-                              c.whatsapp,
-                              `Assalamu'alaikum ${c.name}, saya ingin mengetahui informasi program "${item.programName}" KPA Kota Tangerang.`
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-3 py-1.5 rounded-md bg-[#009B50] hover:bg-[#008243] text-white font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
-                          >
-                            <MessageCircle className="w-3.5 h-3.5" />
-                            <span>Chat WA</span>
-                          </a>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </article>
+                <ProgramCoordinatorCard key={item.id} item={item} index={idx} messageMode="info" />
               ))}
             </div>
           </div>
@@ -356,20 +277,29 @@ export function AboutPage({ data, onNavigate }: AboutPageProps) {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div
+            className={`grid grid-cols-1 md:grid-cols-2 ${
+              awards.length > 2 ? 'lg:grid-cols-3' : ''
+            } gap-6`}
+          >
             {awards.map((award) => (
               <div
                 key={award.id}
-                className="rounded-xl border border-neutral-200 overflow-hidden flex flex-col sm:flex-row bg-neutral-50/40"
+                className="rounded-xl border border-neutral-200 overflow-hidden flex flex-col bg-white"
               >
                 <MediaFrame
                   src={award.imageUrl}
                   alt={award.title}
-                  className="sm:w-44 h-44 sm:h-auto shrink-0"
+                  className="w-full aspect-[4/3] border-b border-neutral-100 bg-neutral-50 shrink-0"
+                  imgClassName={
+                    award.isDummy
+                      ? 'w-full h-full object-cover'
+                      : 'w-full h-full object-contain bg-white'
+                  }
                 />
-                <div className="p-6 space-y-2">
-                  <div className="flex items-center gap-2 text-xs text-neutral-500">
-                    <AwardIcon className="w-3.5 h-3.5 text-[#F9C928]" />
+                <div className="p-6 space-y-2 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+                    <AwardIcon className="w-3.5 h-3.5 text-[#F9C928] shrink-0" />
                     <span>{award.issuer}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono">{award.year}</span>
@@ -381,9 +311,11 @@ export function AboutPage({ data, onNavigate }: AboutPageProps) {
                     )}
                   </div>
                   <h3 className="text-base font-bold text-[#171717]">{award.title}</h3>
-                  <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                    {award.description}
-                  </p>
+                  {award.description && award.description !== award.title && (
+                    <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+                      {award.description}
+                    </p>
+                  )}
                 </div>
               </div>
             ))}

@@ -10,7 +10,8 @@ export type ActivityCategory =
   | 'Penyaluran Langsung Musim Dingin'
   | 'Penyaluran Langsung Sumur Bor Aceh Tamiang'
   | 'Raker Komunitas Adara'
-  | 'Raker KPA';
+  | 'Raker KPA'
+  | 'Aksi Solidaritas Palestina';
 
 export const ACTIVITY_CATEGORIES: ActivityCategory[] = [
   'Milad KPA',
@@ -23,6 +24,7 @@ export const ACTIVITY_CATEGORIES: ActivityCategory[] = [
   'Penyaluran Langsung Sumur Bor Aceh Tamiang',
   'Raker Komunitas Adara',
   'Raker KPA',
+  'Aksi Solidaritas Palestina',
 ];
 
 export interface OrganizationValue {
@@ -75,6 +77,7 @@ export interface ProgramCoordinator {
   id: string;
   programName: string;
   categoryTag: string;
+  coverImage?: string;
   description: string;
   contacts: ProgramContactPerson[];
   order: number;

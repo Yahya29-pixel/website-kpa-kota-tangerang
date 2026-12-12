@@ -27,6 +27,13 @@ export function buildWhatsAppUrl(rawPhone: string, message: string): string {
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }
 
+export function formatBuGreeting(name: string): string {
+  const clean = (name || '').trim();
+  if (!clean || /^admin\b/i.test(clean)) return clean || 'Admin KPA Kota Tangerang';
+  if (/^(bu|ibu)\s+/i.test(clean)) return clean;
+  return `Bu ${clean}`;
+}
+
 export function sanitizeExternalUrl(raw: string): string {
   if (!raw) return '#';
   const trimmed = raw.trim();

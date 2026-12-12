@@ -10,7 +10,6 @@ import { AboutPage } from './pages/AboutPage.tsx';
 import { ActivitiesPage } from './pages/ActivitiesPage.tsx';
 import { AdaraPage } from './pages/AdaraPage.tsx';
 import { ProgramsHubPage } from './pages/ProgramsHubPage.tsx';
-import { FundraisingPage } from './pages/FundraisingPage.tsx';
 import { DocumentationPage } from './pages/DocumentationPage.tsx';
 import { SupportersStoriesPage } from './pages/SupportersStoriesPage.tsx';
 import { VolunteerJoinPage } from './pages/VolunteerJoinPage.tsx';
@@ -124,19 +123,6 @@ export default function App() {
     }
     if (currentPath === '/program') {
       return <ProgramsHubPage data={siteData} onNavigate={navigate} />;
-    }
-    if (currentPath === '/fundraising') {
-      return <FundraisingPage data={siteData} onNavigate={navigate} />;
-    }
-    if (currentPath.startsWith('/fundraising/')) {
-      const slug = currentPath.slice('/fundraising/'.length);
-      return (
-        <FundraisingPage
-          data={siteData}
-          selectedSlug={slug}
-          onNavigate={navigate}
-        />
-      );
     }
     if (currentPath === '/dokumentasi') {
       return <DocumentationPage data={siteData} onNavigate={navigate} />;

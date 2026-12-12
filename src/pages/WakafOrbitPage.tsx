@@ -1,7 +1,7 @@
 import { CheckCircle2, ExternalLink, Landmark, MessageCircle, ShieldCheck } from 'lucide-react';
 import type { PublicSitePayload } from '../types.ts';
 import { MediaFrame } from '../components/MediaFrame.tsx';
-import { buildWhatsAppUrl, sanitizeExternalUrl } from '../lib/format.ts';
+import { buildWhatsAppUrl, formatBuGreeting, sanitizeExternalUrl } from '../lib/format.ts';
 
 interface WakafOrbitPageProps {
   data: PublicSitePayload;
@@ -178,7 +178,7 @@ export function WakafOrbitPage({ data }: WakafOrbitPageProps) {
                   key={c.name}
                   href={buildWhatsAppUrl(
                     c.whatsapp,
-                    `Assalamu'alaikum ${c.name}, saya ingin berkonsultasi mengenai Sinergi Wakaf Orbit KPA Kota Tangerang.`
+                    `Assalamu'alaikum ${formatBuGreeting(c.name)}, saya ingin berkonsultasi mengenai Sinergi Wakaf Orbit KPA Kota Tangerang.`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

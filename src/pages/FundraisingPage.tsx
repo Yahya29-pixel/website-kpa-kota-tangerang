@@ -1,7 +1,9 @@
-import { ArrowLeft, Calendar, CheckCircle2, MessageCircle, ShieldCheck, Users } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Calendar, Check, CheckCircle2, Copy, MessageCircle, ShieldCheck, Users } from 'lucide-react';
 import type { PublicSitePayload } from '../types.ts';
+import { BsiLogo } from '../components/BsiLogo.tsx';
 import { MediaFrame } from '../components/MediaFrame.tsx';
-import { buildWhatsAppUrl, formatDateId, formatRupiah } from '../lib/format.ts';
+import { buildWhatsAppUrl, formatBuGreeting, formatDateId, formatRupiah } from '../lib/format.ts';
 
 interface FundraisingPageProps {
   data: PublicSitePayload;
@@ -15,9 +17,18 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
     ? fundraisingPrograms.find((p) => p.slug === selectedSlug || p.id === selectedSlug)
     : undefined;
 
+  const [copiedRek, setCopiedRek] = useState(false);
+
   const hasBankInfo = Boolean(
     profile.paymentInfo.bankName && profile.paymentInfo.accountNumber
   );
+
+  const handleCopyAccount = () => {
+    if (!profile.paymentInfo.accountNumber) return;
+    navigator.clipboard?.writeText(profile.paymentInfo.accountNumber).catch(() => undefined);
+    setCopiedRek(true);
+    setTimeout(() => setCopiedRek(false), 2000);
+  };
 
   const findPjContacts = (keywords: string[]) =>
     programCoordinators.filter((pj) =>
@@ -48,7 +59,7 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
     const primaryName = relatedPjs[0]?.contacts[0]?.name || 'Admin KPA Kota Tangerang';
     const waDonateUrl = buildWhatsAppUrl(
       primaryContact,
-      `Assalamu'alaikum ${primaryName}, saya ingin berdonasi dan mendukung program "${selectedProgram.title}" KPA Kota Tangerang. Mohon informasi panduan penyalurannya.`
+      `Assalamu'alaikum ${formatBuGreeting(primaryName)}, saya ingin berdonasi dan mendukung program "${selectedProgram.title}" KPA Kota Tangerang. Mohon informasi panduan penyalurannya.`
     );
 
     return (
@@ -143,14 +154,17 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                   <span>Informasi Penyaluran Donasi</span>
                 </div>
                 {hasBankInfo ? (
-                  <div className="text-xs text-neutral-700 space-y-1 pt-1">
-                    <p>
-                      Bank: <span className="font-semibold">{profile.paymentInfo.bankName}</span>
-                    </p>
-                    <p className="font-mono tabular-nums font-semibold text-sm text-[#171717]">
-                      {profile.paymentInfo.accountNumber}
-                    </p>
-                    <p>a.n. {profile.paymentInfo.accountHolder}</p>
+                  <div className="text-xs text-neutral-700 space-y-2.5 pt-1">
+                    <BsiLogo />
+                    <div className="space-y-1">
+                      <p>
+                        Bank: <span className="font-semibold">{profile.paymentInfo.bankName}</span>
+                      </p>
+                      <p className="font-mono tabular-nums font-semibold text-base text-[#171717]">
+                        {profile.paymentInfo.accountNumber}
+                      </p>
+                      <p>a.n. {profile.paymentInfo.accountHolder}</p>
+                    </div>
                     {profile.paymentInfo.qrisImageUrl && (
                       <MediaFrame
                         src={profile.paymentInfo.qrisImageUrl}
@@ -193,7 +207,7 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                           key={`${pj.id}-${c.name}`}
                           href={buildWhatsAppUrl(
                             c.whatsapp,
-                            `Assalamu'alaikum ${c.name}, saya ingin mendukung program "${selectedProgram.title}" (${pj.programName}).`
+                            `Assalamu'alaikum ${formatBuGreeting(c.name)}, saya ingin mendukung program "${selectedProgram.title}" (${pj.programName}).`
                           )}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -259,7 +273,7 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                 matchedPj?.contacts[0]?.name || 'Admin KPA Kota Tangerang';
               const waUrl = buildWhatsAppUrl(
                 listContactPhone,
-                `Assalamu'alaikum ${listContactName}, saya ingin mendukung program "${prog.title}" KPA Kota Tangerang.`
+                `Assalamu'alaikum ${formatBuGreeting(listContactName)}, saya ingin mendukung program "${prog.title}" KPA Kota Tangerang.`
               );
 
               return (
@@ -343,6 +357,53 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
             })}
           </div>
 
+          {hasBankInfo && (
+            <div className="p-6 rounded-2xl border border-neutral-200 bg-neutral-50 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div className="flex items-start sm:items-center gap-4">
+                <BsiLogo />
+                <div className="space-y-1">
+                  <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
+                    Rekening Resmi Donasi KPA
+                  </p>
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="text-sm font-bold text-[#171717]">
+                      {profile.paymentInfo.bankName}
+                    </span>
+                    <span className="font-mono text-xl sm:text-2xl font-extrabold text-[#171717] tabular-nums tracking-tight">
+                      {profile.paymentInfo.accountNumber}
+                    </span>
+                    <span className="text-sm font-semibold text-neutral-700">
+                      a.n. {profile.paymentInfo.accountHolder}
+                    </span>
+                  </div>
+                  {profile.paymentInfo.instructions && (
+                    <p className="text-xs text-neutral-600 max-w-2xl">
+                      {profile.paymentInfo.instructions}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCopyAccount}
+                className="px-4 py-2.5 rounded-md border border-neutral-300 hover:border-[#171717] bg-white text-xs font-semibold text-[#171717] inline-flex items-center gap-1.5 cursor-pointer transition-colors w-fit shrink-0"
+              >
+                {copiedRek ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[#009B50]" />
+                    <span>Nomor Tersalin</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Salin Nomor Rekening</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
           {defaultDonationPjs.length > 0 && (
             <div className="pt-8 border-t border-neutral-200 space-y-5">
               <div>
@@ -366,7 +427,7 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                           key={`${pj.id}-${c.name}`}
                           href={buildWhatsAppUrl(
                             c.whatsapp,
-                            `Assalamu'alaikum ${c.name}, saya ingin berkonsultasi mengenai donasi program ${pj.programName} KPA Kota Tangerang.`
+                            `Assalamu'alaikum ${formatBuGreeting(c.name)}, saya ingin berkonsultasi mengenai donasi program ${pj.programName} KPA Kota Tangerang.`
                           )}
                           target="_blank"
                           rel="noopener noreferrer"

@@ -752,6 +752,7 @@ function registerRoutes(app: express.Express) {
         res.status(400).json({ error: 'Nama program PJ wajib diisi.' });
         return;
       }
+      const coverImage = isSafeUrl(b.coverImage) ? cleanStr(b.coverImage, 500) : '';
       const contacts = cleanContacts(b.contacts);
       const created = await mutateDatabase((db) => {
         if (!Array.isArray(db.programCoordinators)) {
@@ -761,6 +762,7 @@ function registerRoutes(app: express.Express) {
           id: safeId('pj'),
           programName,
           categoryTag: cleanStr(b.categoryTag, 80) || 'Program KPA',
+          coverImage,
           description: cleanStr(b.description, 600),
           contacts,
           order: cleanNum(b.order, 1, 999) || db.programCoordinators.length + 1,
@@ -782,6 +784,7 @@ function registerRoutes(app: express.Express) {
         res.status(400).json({ error: 'Nama program PJ wajib diisi.' });
         return;
       }
+      const coverImage = isSafeUrl(b.coverImage) ? cleanStr(b.coverImage, 500) : undefined;
       const contacts = cleanContacts(b.contacts);
       const updated = await mutateDatabase((db) => {
         if (!Array.isArray(db.programCoordinators)) {
@@ -793,6 +796,7 @@ function registerRoutes(app: express.Express) {
           ...db.programCoordinators[idx],
           programName,
           categoryTag: cleanStr(b.categoryTag, 80) || db.programCoordinators[idx].categoryTag,
+          coverImage: coverImage !== undefined ? coverImage : db.programCoordinators[idx].coverImage || '',
           description: cleanStr(b.description, 600),
           contacts,
           order: cleanNum(b.order, 1, 999) || db.programCoordinators[idx].order,

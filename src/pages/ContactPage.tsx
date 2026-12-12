@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { ExternalLink, Facebook, Instagram, Landmark, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import type { PublicSitePayload } from '../types.ts';
-import { buildWhatsAppUrl, sanitizeExternalUrl } from '../lib/format.ts';
+import { BsiLogo } from '../components/BsiLogo.tsx';
+import { ProgramCoordinatorCard } from '../components/ProgramCoordinatorCard.tsx';
+import { buildWhatsAppUrl, formatBuGreeting, sanitizeExternalUrl } from '../lib/format.ts';
 
 interface ContactPageProps {
   data: PublicSitePayload;
@@ -29,7 +31,7 @@ export function ContactPage({ data }: ContactPageProps) {
   const activeTarget = pjOptions.find((opt) => opt.key === selectedTarget);
   const targetPhone = activeTarget ? activeTarget.whatsapp : profile.whatsappNumber;
   const targetGreeting = activeTarget
-    ? `Assalamu'alaikum ${activeTarget.contactName} (PJ ${activeTarget.programName}), saya ${
+    ? `Assalamu'alaikum ${formatBuGreeting(activeTarget.contactName)} (PJ ${activeTarget.programName}), saya ${
         name || 'Sahabat KPA'
       } ingin menanyakan perihal "${topic}". ${message}`.trim()
     : `Assalamu'alaikum Admin KPA Kota Tangerang, saya ${
@@ -145,6 +147,33 @@ export function ContactPage({ data }: ContactPageProps) {
                   </div>
                 </div>
               </div>
+
+              {profile.paymentInfo?.bankName && profile.paymentInfo?.accountNumber && (
+                <div className="p-6 rounded-2xl border border-neutral-200 bg-neutral-50 space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
+                      Rekening Resmi Donasi KPA
+                    </p>
+                    <BsiLogo />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-bold text-[#171717]">
+                      {profile.paymentInfo.bankName}
+                    </p>
+                    <p className="font-mono text-xl font-extrabold text-[#171717] tabular-nums">
+                      {profile.paymentInfo.accountNumber}
+                    </p>
+                    <p className="text-xs font-semibold text-neutral-700">
+                      a.n. {profile.paymentInfo.accountHolder}
+                    </p>
+                  </div>
+                  {profile.paymentInfo.instructions && (
+                    <p className="text-xs text-neutral-500 leading-relaxed pt-1">
+                      {profile.paymentInfo.instructions}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="lg:col-span-7">
@@ -267,42 +296,12 @@ export function ContactPage({ data }: ContactPageProps) {
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {programCoordinators.map((pj, idx) => (
-                  <article
+                  <ProgramCoordinatorCard
                     key={pj.id}
-                    className="rounded-xl border border-neutral-200 bg-neutral-50/50 p-5 flex flex-col justify-between space-y-4"
-                  >
-                    <div className="space-y-1">
-                      <p className="text-xs font-mono font-semibold text-[#009B50]">
-                        {String(idx + 1).padStart(2, '0')} · {pj.categoryTag}
-                      </p>
-                      <h3 className="text-base font-bold text-[#171717]">{pj.programName}</h3>
-                    </div>
-
-                    <div className="space-y-2 pt-2 border-t border-neutral-200">
-                      {pj.contacts.map((c) => (
-                        <div
-                          key={`${pj.id}-${c.name}`}
-                          className="flex items-center justify-between gap-2 text-xs bg-white p-2.5 rounded-lg border border-neutral-200"
-                        >
-                          <p className="font-semibold text-[#171717] truncate min-w-0">{c.name}</p>
-                          {c.whatsapp && (
-                            <a
-                              href={buildWhatsAppUrl(
-                                c.whatsapp,
-                                `Assalamu'alaikum ${c.name}, saya ingin menghubungi PJ ${pj.programName} KPA Kota Tangerang.`
-                              )}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="px-3 py-1.5 rounded-md bg-[#009B50] hover:bg-[#008243] text-white font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
-                            >
-                              <MessageCircle className="w-3.5 h-3.5" />
-                              <span>Chat WA</span>
-                            </a>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </article>
+                    item={pj}
+                    index={idx}
+                    messageMode="contact"
+                  />
                 ))}
               </div>
             </div>

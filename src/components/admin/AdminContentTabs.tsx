@@ -318,6 +318,7 @@ export function OrgStructureTab({ token, data, onRefresh, notify }: TabProps) {
   // PJ Program state
   const [pjProgramName, setPjProgramName] = useState('');
   const [pjCategoryTag, setPjCategoryTag] = useState('');
+  const [pjCoverImage, setPjCoverImage] = useState('');
   const [pjDescription, setPjDescription] = useState('');
   const [pjContactsText, setPjContactsText] = useState('');
   const [editingPjId, setEditingPjId] = useState<string | null>(null);
@@ -329,6 +330,16 @@ export function OrgStructureTab({ token, data, onRefresh, notify }: TabProps) {
       notify('Foto pengurus berhasil diunggah.');
     } catch (err) {
       notify(err instanceof Error ? err.message : 'Upload gagal.', true);
+    }
+  };
+
+  const handleUploadPjCover = async (file: File) => {
+    try {
+      const res = await uploadFileToServer(token, file, true);
+      setPjCoverImage(res.url);
+      notify('Foto cover program berhasil diunggah.');
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Upload cover gagal.', true);
     }
   };
 
@@ -382,6 +393,7 @@ export function OrgStructureTab({ token, data, onRefresh, notify }: TabProps) {
       const payload = {
         programName: pjProgramName,
         categoryTag: pjCategoryTag || 'Program KPA',
+        coverImage: pjCoverImage,
         description: pjDescription,
         contacts,
       };
@@ -405,6 +417,7 @@ export function OrgStructureTab({ token, data, onRefresh, notify }: TabProps) {
       setEditingPjId(null);
       setPjProgramName('');
       setPjCategoryTag('');
+      setPjCoverImage('');
       setPjDescription('');
       setPjContactsText('');
       await onRefresh();
@@ -560,6 +573,7 @@ export function OrgStructureTab({ token, data, onRefresh, notify }: TabProps) {
                   setEditingPjId(null);
                   setPjProgramName('');
                   setPjCategoryTag('');
+                  setPjCoverImage('');
                   setPjDescription('');
                   setPjContactsText('');
                 }}
@@ -586,9 +600,31 @@ export function OrgStructureTab({ token, data, onRefresh, notify }: TabProps) {
               className="px-3 py-2 text-sm border border-neutral-300 rounded-md"
             />
           </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <input
+              type="text"
+              placeholder="URL / Path Foto Cover Program (opsional)"
+              value={pjCoverImage}
+              onChange={(e) => setPjCoverImage(e.target.value)}
+              className="flex-1 px-3 py-2 text-sm border border-neutral-300 rounded-md"
+            />
+            <label className="px-3 py-2 rounded-md border border-neutral-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:bg-neutral-50">
+              <Upload className="w-3.5 h-3.5" />
+              <span>Upload Cover Program</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleUploadPjCover(f);
+                }}
+              />
+            </label>
+          </div>
           <input
             type="text"
-            placeholder="Deskripsi singkat program"
+            placeholder="Keterangan singkat program"
             value={pjDescription}
             onChange={(e) => setPjDescription(e.target.value)}
             className="w-full px-3 py-2 text-sm border border-neutral-300 rounded-md"
@@ -639,6 +675,7 @@ export function OrgStructureTab({ token, data, onRefresh, notify }: TabProps) {
                     setEditingPjId(pj.id);
                     setPjProgramName(pj.programName);
                     setPjCategoryTag(pj.categoryTag);
+                    setPjCoverImage(pj.coverImage || '');
                     setPjDescription(pj.description);
                     setPjContactsText(
                       pj.contacts.map((c) => `${c.name} | ${c.whatsapp}`).join('\n')

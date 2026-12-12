@@ -173,12 +173,21 @@ function createDefaultNewsArticles(): NewsArticle[] {
   ];
 }
 
+const DEFAULT_PROGRAM_COVERS: Record<string, string> = {
+  'pj-1': '/assets/aistudio/Cover_program_DYP_2_98dbc711.jpg',
+  'pj-3': '/assets/aistudio/BBQ_c1f5aa5f.jpg',
+  'pj-10':
+    '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg',
+  'pj-12': '/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg',
+};
+
 function createDefaultProgramCoordinators(): ProgramCoordinator[] {
   return [
     {
       id: 'pj-1',
       programName: 'OTA DYP (Dekap Yatim Palestina)',
       categoryTag: 'Pendidikan & Santunan',
+      coverImage: DEFAULT_PROGRAM_COVERS['pj-1'],
       description: 'Program Orang Tua Asuh Dekap Yatim Palestina untuk santunan dan pendampingan anak yatim Palestina.',
       contacts: [{ name: 'Nurul Devanni', whatsapp: '+62 813-6825-2683' }],
       order: 1,
@@ -187,6 +196,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-2',
       programName: "OTA HAQ (Hidupkan Ahlul Qur'an)",
       categoryTag: 'Pendidikan & Santunan',
+      coverImage: '',
       description: 'Program Orang Tua Asuh Hidupkan Ahlul Qur’an dalam mendukung para penghafal Al-Qur’an di Palestina.',
       contacts: [
         { name: 'Ratna Ahsanty', whatsapp: '+62 878-7144-0442' },
@@ -198,6 +208,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-3',
       programName: 'BBQ (Bagi-Bagi Qurban)',
       categoryTag: 'Qurban Kemanusiaan',
+      coverImage: DEFAULT_PROGRAM_COVERS['pj-3'],
       description: 'Koordinasi penghimpunan dan penyaluran hewan qurban kemanusiaan untuk Palestina.',
       contacts: [
         { name: 'Siti Masyita', whatsapp: '+62 812-1066-3691' },
@@ -210,6 +221,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-4',
       programName: 'Fundraising KPA',
       categoryTag: 'Penghimpunan Dana',
+      coverImage: '',
       description: 'Koordinasi penggalangan dana program-program KPA Kota Tangerang.',
       contacts: [{ name: 'Hesti Kumala Sari', whatsapp: '+62 856-1753-511' }],
       order: 4,
@@ -218,6 +230,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-5',
       programName: 'Kolak Ramadhan',
       categoryTag: 'Program Ramadhan',
+      coverImage: '',
       description: 'Gerakan berbagi keberkahan dan solidaritas Ramadhan bersama masyarakat Kota Tangerang.',
       contacts: [
         { name: 'Nancy Pangeran', whatsapp: '+62 878-6295-8978' },
@@ -230,6 +243,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-6',
       programName: 'Donasi Palestina',
       categoryTag: 'Penyaluran Donasi',
+      coverImage: '',
       description: 'Layanan informasi, konfirmasi transfer, dan penyaluran donasi kemanusiaan Palestina.',
       contacts: [{ name: 'Restukanti Utami', whatsapp: '+62 815-1328-1245' }],
       order: 6,
@@ -238,6 +252,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-7',
       programName: 'Milad KPA',
       categoryTag: 'Agenda Komunitas',
+      coverImage: '',
       description: 'Koordinasi agenda peringatan Milad dan konsolidasi keluarga besar KPA Kota Tangerang.',
       contacts: [{ name: 'Mutia Rusliana', whatsapp: '+62 838-7060-1869' }],
       order: 7,
@@ -246,6 +261,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-8',
       programName: 'Tim Media',
       categoryTag: 'Publikasi & Dokumentasi',
+      coverImage: '',
       description: 'Pengelolaan publikasi media sosial, dokumentasi kegiatan, dan komunikasi visual KPA.',
       contacts: [
         { name: 'Mega Priha', whatsapp: '+62 821-1212-8171' },
@@ -259,6 +275,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-9',
       programName: 'WAG Sahabat KPA',
       categoryTag: 'Jejaring Komunitas',
+      coverImage: '',
       description: 'Koordinasi keanggotaan dan komunikasi grup WhatsApp Sahabat KPA Kota Tangerang.',
       contacts: [{ name: 'Anik Setyowati', whatsapp: '+62 878-8041-5409' }],
       order: 9,
@@ -267,6 +284,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-10',
       programName: 'Wakaf Orbit',
       categoryTag: 'Wakaf Produktif',
+      coverImage: DEFAULT_PROGRAM_COVERS['pj-10'],
       description: 'Konsultasi dan pendampingan partisipasi program Sinergi Wakaf Orbit KPA.',
       contacts: [
         { name: 'Nieke Pangeran', whatsapp: '+62 852-1413-8900' },
@@ -278,6 +296,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-11',
       programName: 'Buku Antologi',
       categoryTag: 'Literasi & Edukasi',
+      coverImage: '',
       description: 'Inisiatif penulisan dan penerbitan buku antologi kecintaan Al-Aqsha dan Palestina.',
       contacts: [
         { name: 'Nieke Pangeran', whatsapp: '+62 852-1413-8900' },
@@ -289,6 +308,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-12',
       programName: 'Workshop Jurnalistik',
       categoryTag: 'Edukasi & Pelatihan',
+      coverImage: DEFAULT_PROGRAM_COVERS['pj-12'],
       description: 'Program pelatihan penulisan dan jurnalistik kemanusiaan bagi relawan serta sahabat KPA.',
       contacts: [{ name: 'Nieke Pangeran', whatsapp: '+62 852-1413-8900' }],
       order: 12,
@@ -509,6 +529,16 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
     if (!parsed.profile.wakafOrbitUrl) {
       parsed.profile.wakafOrbitUrl = 'https://wakaforbit.org/';
     }
+    if (!parsed.profile.paymentInfo || !parsed.profile.paymentInfo.accountNumber) {
+      parsed.profile.paymentInfo = {
+        bankName: 'BSI (Bank Syariah Indonesia)',
+        accountNumber: '7239764082',
+        accountHolder: 'Siti Masyita',
+        qrisImageUrl: parsed.profile.paymentInfo?.qrisImageUrl || '',
+        instructions:
+          'Silakan transfer ke rekening resmi BSI di atas, lalu konfirmasi bukti penyaluran melalui WhatsApp Admin atau Bendahara KPA Kota Tangerang.',
+      };
+    }
   }
   if (!Array.isArray(parsed.facebookPosts)) {
     parsed.facebookPosts = createDefaultFacebookPosts();
@@ -533,6 +563,11 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
   }
   if (!Array.isArray(parsed.programCoordinators) || parsed.programCoordinators.length === 0) {
     parsed.programCoordinators = createDefaultProgramCoordinators();
+  } else {
+    parsed.programCoordinators = parsed.programCoordinators.map((p) => ({
+      ...p,
+      coverImage: p.coverImage || DEFAULT_PROGRAM_COVERS[p.id] || '',
+    }));
   }
   if (
     Array.isArray(parsed.orgMembers) &&
@@ -786,6 +821,159 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       isDummy: false,
     });
   }
+  const aksiSolidaritasImg = '/assets/aistudio/Aksi_Solidaritas_Palestina_8_Januari_2024.jpg';
+  const aksiSolidaritasCaption =
+    'Membawa rombongan masyarakat Tangerang pada Aksi Solidaritas Palestina, 8 Januari 2024';
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-aksi-solidaritas-2024')
+  ) {
+    parsed.activities.push({
+      id: 'act-aksi-solidaritas-2024',
+      title: aksiSolidaritasCaption,
+      category: 'Aksi Solidaritas Palestina',
+      date: '2024-01-08',
+      year: 2024,
+      location: 'Jakarta & Kota Tangerang',
+      coverImage: aksiSolidaritasImg,
+      description: aksiSolidaritasCaption,
+      objective:
+        'Menggerakkan dan mendampingi rombongan masyarakat Kota Tangerang dalam aksi solidaritas bersama untuk Palestina.',
+      impact:
+        'Partisipasi aktif warga Kota Tangerang menyuarakan dukungan kemanusiaan bagi kemerdekaan Palestina.',
+      galleryImages: [aksiSolidaritasImg],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-aksi-solidaritas-2024')
+  ) {
+    parsed.documents.push({
+      id: 'doc-aksi-solidaritas-2024',
+      title: aksiSolidaritasCaption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Kegiatan',
+      year: 2024,
+      fileUrl: aksiSolidaritasImg,
+      thumbnailUrl: aksiSolidaritasImg,
+      description: aksiSolidaritasCaption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2024-01-08',
+      isDummy: false,
+    });
+  }
+  const rewardRakorImg =
+    '/assets/aistudio/Reward_KPA_di_Rakor_Komunitas-_Adara__13_Januari_2025_03d317a6.jpeg';
+  const rewardRakorCaption = 'Reward KPA di Rakor Komunitas- Adara, 13 Januari 2025';
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-reward-rakor-adara-2025')
+  ) {
+    parsed.activities.push({
+      id: 'act-reward-rakor-adara-2025',
+      title: rewardRakorCaption,
+      category: 'Raker Komunitas Adara',
+      date: '2025-01-13',
+      year: 2025,
+      location: 'Jakarta',
+      coverImage: rewardRakorImg,
+      description: rewardRakorCaption,
+      objective:
+        'Menghadiri Rapat Koordinasi Komunitas Adara sekaligus menerima apresiasi subsidi biaya konferensi dan voucher gerai.',
+      impact:
+        'Penguatan peran KPA Kota Tangerang sebagai komunitas aktif dalam jejaring Adara Relief International.',
+      galleryImages: [rewardRakorImg],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-reward-rakor-adara-2025')
+  ) {
+    parsed.documents.push({
+      id: 'doc-reward-rakor-adara-2025',
+      title: rewardRakorCaption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Kegiatan',
+      year: 2025,
+      fileUrl: rewardRakorImg,
+      thumbnailUrl: rewardRakorImg,
+      description: rewardRakorCaption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2025-01-13',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.adaraActivities) &&
+    !parsed.adaraActivities.some((a) => a.id === 'adara-reward-2025')
+  ) {
+    parsed.adaraActivities.unshift({
+      id: 'adara-reward-2025',
+      title: rewardRakorCaption,
+      category: 'Raker Komunitas Adara',
+      date: '2025-01-13',
+      location: 'Jakarta',
+      coverImage: rewardRakorImg,
+      summary: rewardRakorCaption,
+      content: rewardRakorCaption,
+      galleryImages: [rewardRakorImg],
+      externalUrl: 'https://adararelief.com',
+      isDummy: false,
+    });
+  }
+  const tabunganQurbanImg = '/assets/aistudio/Program_Tabungan_Qurban_BBQ_KPA_2027.jpg';
+  const tabunganQurbanCaption = 'Program Tabungan Qurban BBQ KPA 2027';
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-tabungan-qurban-bbq-2027')
+  ) {
+    parsed.activities.unshift({
+      id: 'act-tabungan-qurban-bbq-2027',
+      title: tabunganQurbanCaption,
+      category: 'BBQ',
+      date: '2026-03-01',
+      year: 2026,
+      location: 'Kota Tangerang',
+      coverImage: tabunganQurbanImg,
+      description: tabunganQurbanCaption,
+      objective:
+        'Memudahkan sahabat KPA Kota Tangerang mempersiapkan qurban kemanusiaan untuk Palestina secara terencana melalui Program Tabungan Qurban BBQ KPA 2027.',
+      impact:
+        'Partisipasi aktif masyarakat Kota Tangerang dalam menabung qurban bersama KPA dan Adara Relief International.',
+      galleryImages: [tabunganQurbanImg],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-tabungan-qurban-bbq-2027')
+  ) {
+    parsed.documents.unshift({
+      id: 'doc-tabungan-qurban-bbq-2027',
+      title: tabunganQurbanCaption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Kegiatan',
+      year: 2026,
+      fileUrl: tabunganQurbanImg,
+      thumbnailUrl: tabunganQurbanImg,
+      description: tabunganQurbanCaption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2026-03-01',
+      isDummy: false,
+    });
+  }
+  if (Array.isArray(parsed.activities)) {
+    const removedPreviewActivityIds = new Set(['act-1', 'act-2', 'act-3', 'act-4', 'act-5']);
+    parsed.activities = parsed.activities.filter((a) => !removedPreviewActivityIds.has(a.id));
+  }
   if (Array.isArray(parsed.documents)) {
     const removedPreviewPhotoIds = new Set(['doc-1', 'doc-2', 'doc-3']);
     parsed.documents = parsed.documents.filter((d) => !removedPreviewPhotoIds.has(d.id));
@@ -801,7 +989,44 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
     );
   }
   if (Array.isArray(parsed.successStories)) {
-    parsed.successStories = parsed.successStories.filter((s) => s.id !== 'story-1');
+    const removedStoryIds = new Set(['story-1', 'story-2']);
+    parsed.successStories = parsed.successStories.filter((s) => !removedStoryIds.has(s.id));
+  }
+  const sumatraCertImg = '/assets/aistudio/sertifikat_fc50b378.jpeg';
+  const sumatraCertCaption = 'Penghargaan Kontribusi pada Banjir Bandang Sumatra';
+  if (
+    Array.isArray(parsed.awards) &&
+    !parsed.awards.some((a) => a.id === 'award-banjir-sumatra-2026')
+  ) {
+    parsed.awards.unshift({
+      id: 'award-banjir-sumatra-2026',
+      title: sumatraCertCaption,
+      issuer: 'Adara Relief International',
+      year: '2026',
+      description: sumatraCertCaption,
+      imageUrl: sumatraCertImg,
+      isDummy: false,
+    });
+  }
+  const flotillaCertImg = '/assets/aistudio/sertifikat_2_b25dacd0.jpeg';
+  const flotillaCertCaption = 'Penghargaan Kontribusi pada Kapal Global Sumud Flotilla';
+  if (
+    Array.isArray(parsed.awards) &&
+    !parsed.awards.some((a) => a.id === 'award-global-sumud-flotilla-2025')
+  ) {
+    parsed.awards.push({
+      id: 'award-global-sumud-flotilla-2025',
+      title: flotillaCertCaption,
+      issuer: 'Adara Relief International',
+      year: '2025',
+      description: flotillaCertCaption,
+      imageUrl: flotillaCertImg,
+      isDummy: false,
+    });
+  }
+  if (Array.isArray(parsed.awards)) {
+    const removedPreviewAwardIds = new Set(['award-1', 'award-2']);
+    parsed.awards = parsed.awards.filter((a) => !removedPreviewAwardIds.has(a.id));
   }
   return parsed;
 }
@@ -893,12 +1118,12 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
       adaraWebsiteUrl: 'https://adararelief.com',
       email: 'sekretariat@kpakotatangerang.org',
       paymentInfo: {
-        bankName: '',
-        accountNumber: '',
-        accountHolder: '',
+        bankName: 'BSI (Bank Syariah Indonesia)',
+        accountNumber: '7239764082',
+        accountHolder: 'Siti Masyita',
         qrisImageUrl: '',
         instructions:
-          'Informasi rekening resmi atau QRIS belum dipublikasikan oleh admin. Silakan konfirmasi donasi secara langsung melalui WhatsApp resmi Admin KPA Kota Tangerang untuk mendapatkan panduan penyaluran terverifikasi.',
+          'Silakan transfer ke rekening resmi BSI di atas, lalu konfirmasi bukti penyaluran melalui WhatsApp Admin atau Bendahara KPA Kota Tangerang.',
       },
       baselineStats: {
         extraActivities: 0,
@@ -1010,97 +1235,79 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         isDummy: false,
       },
       {
-        id: 'act-1',
-        title: 'Penyaluran Langsung Sumur Bor Aceh Tamiang',
-        category: 'Penyaluran Langsung Sumur Bor Aceh Tamiang',
-        date: '2025-11-18',
-        year: 2025,
-        location: 'Kabupaten Aceh Tamiang, Aceh',
-        coverImage: '/src/assets/images/kegiatan_sumur_bor_1796451597603.jpg',
+        id: 'act-aksi-solidaritas-2024',
+        title:
+          'Membawa rombongan masyarakat Tangerang pada Aksi Solidaritas Palestina, 8 Januari 2024',
+        category: 'Aksi Solidaritas Palestina',
+        date: '2024-01-08',
+        year: 2024,
+        location: 'Jakarta & Kota Tangerang',
+        coverImage: '/assets/aistudio/Aksi_Solidaritas_Palestina_8_Januari_2024.jpg',
         description:
-          '[Data Contoh Preview] Pembangunan dan serah terima fasilitas sumur bor air bersih bagi masyarakat di wilayah terdampak krisis air bersih Aceh Tamiang sebagai wujud solidaritas kemanusiaan lintas wilayah.',
+          'Membawa rombongan masyarakat Tangerang pada Aksi Solidaritas Palestina, 8 Januari 2024',
         objective:
-          'Menyediakan sumber air bersih layak konsumsi dan sarana bersuci yang berkelanjutan bagi warga desa.',
+          'Menggerakkan dan mendampingi rombongan masyarakat Kota Tangerang dalam aksi solidaritas bersama untuk Palestina.',
         impact:
-          'Lebih dari 120 kepala keluarga kini memiliki akses air bersih harian yang stabil di dekat permukiman.',
-        galleryImages: ['/src/assets/images/kegiatan_sumur_bor_1796451597603.jpg'],
+          'Partisipasi aktif warga Kota Tangerang menyuarakan dukungan kemanusiaan bagi kemerdekaan Palestina.',
+        galleryImages: ['/assets/aistudio/Aksi_Solidaritas_Palestina_8_Januari_2024.jpg'],
         videoUrl: '',
-        isDummy: true,
+        isDummy: false,
       },
       {
-        id: 'act-2',
-        title: 'Program Edukasi & Silaturahmi Komunitas OTA HAQ',
-        category: 'OTA HAQ',
-        date: '2025-10-05',
-        year: 2025,
-        location: 'Kecamatan Pinang, Kota Tangerang',
-        coverImage: '/src/assets/images/program_ota_alquran_1796451599790.jpg',
-        description:
-          '[Data Contoh Preview] Kegiatan Orang Tua Asuh dan edukasi kecintaan Al-Aqsha bersama keluarga, relawan, dan komunitas sahabat di Kota Tangerang.',
-        objective:
-          'Memperluas partisipasi orang tua asuh serta membangun pemahaman generasi muda tentang solidaritas kemanusiaan.',
-        impact:
-          'Menghimpun komitmen dukungan pendidikan dan santunan berkala untuk program Orang Tua Asuh Palestina.',
-        galleryImages: ['/src/assets/images/program_ota_alquran_1796451599790.jpg'],
-        videoUrl: '',
-        isDummy: true,
-      },
-      {
-        id: 'act-3',
-        title: 'Raker Komunitas Adara & Sinergi Gerakan Daerah',
+        id: 'act-reward-rakor-adara-2025',
+        title: 'Reward KPA di Rakor Komunitas- Adara, 13 Januari 2025',
         category: 'Raker Komunitas Adara',
-        date: '2025-08-22',
+        date: '2025-01-13',
         year: 2025,
-        location: 'Tangerang Raya & Jakarta',
-        coverImage: '/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg',
-        description:
-          '[Data Contoh Preview] Rapat kerja bersama komunitas jaringan Adara untuk menyelaraskan kalender program, target penyaluran kemanusiaan, dan kampanye edukasi sepanjang tahun.',
+        location: 'Jakarta',
+        coverImage:
+          '/assets/aistudio/Reward_KPA_di_Rakor_Komunitas-_Adara__13_Januari_2025_03d317a6.jpeg',
+        description: 'Reward KPA di Rakor Komunitas- Adara, 13 Januari 2025',
         objective:
-          'Mengoptimalkan gerak komunitas daerah agar selaras dengan peta penyaluran bantuan kemanusiaan terpadu.',
+          'Menghadiri Rapat Koordinasi Komunitas Adara sekaligus menerima apresiasi subsidi biaya konferensi dan voucher gerai.',
         impact:
-          'Terbentuknya rencana kerja terpadu triwulan dan penguatan kapasitas koordinator bidang KPA.',
-        galleryImages: ['/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg'],
+          'Penguatan peran KPA Kota Tangerang sebagai komunitas aktif dalam jejaring Adara Relief International.',
+        galleryImages: [
+          '/assets/aistudio/Reward_KPA_di_Rakor_Komunitas-_Adara__13_Januari_2025_03d317a6.jpeg',
+        ],
         videoUrl: '',
-        isDummy: true,
+        isDummy: false,
       },
       {
-        id: 'act-4',
-        title: 'Penyaluran Langsung Bantuan Musim Dingin Palestina',
-        category: 'Penyaluran Langsung Musim Dingin',
-        date: '2024-12-14',
-        year: 2024,
-        location: 'Tangerang — Gaza (via Mitra Penyalur)',
-        coverImage: '/src/assets/images/success_story_impact_1796451599292.jpg',
-        description:
-          '[Data Contoh Preview] Pengiriman amanah bantuan musim dingin berupa paket selimut hangat, pakaian anak, dan logistik kesehatan bagi penyintas di Palestina.',
+        id: 'act-tabungan-qurban-bbq-2027',
+        title: 'Program Tabungan Qurban BBQ KPA 2027',
+        category: 'BBQ',
+        date: '2026-03-01',
+        year: 2026,
+        location: 'Kota Tangerang',
+        coverImage: '/assets/aistudio/Program_Tabungan_Qurban_BBQ_KPA_2027.jpg',
+        description: 'Program Tabungan Qurban BBQ KPA 2027',
         objective:
-          'Melindungi keluarga dan anak-anak pengungsi dari suhu ekstrem musim dingin dengan paket perlengkapan hangat.',
+          'Memudahkan sahabat KPA Kota Tangerang mempersiapkan qurban kemanusiaan untuk Palestina secara terencana melalui Program Tabungan Qurban BBQ KPA 2027.',
         impact:
-          'Ratusan paket kehangatan dan logistik dasar berhasil dihimpun dari donatur Kota Tangerang dan disalurkan.',
-        galleryImages: ['/src/assets/images/success_story_impact_1796451599292.jpg'],
+          'Partisipasi aktif masyarakat Kota Tangerang dalam menabung qurban bersama KPA dan Adara Relief International.',
+        galleryImages: ['/assets/aistudio/Program_Tabungan_Qurban_BBQ_KPA_2027.jpg'],
         videoUrl: '',
-        isDummy: true,
-      },
-      {
-        id: 'act-5',
-        title: 'Raker KPA Kota Tangerang & Penguatan Relawan Ruwad',
-        category: 'Raker KPA',
-        date: '2024-05-19',
-        year: 2024,
-        location: 'Sekretariat KPA Kota Tangerang',
-        coverImage: '/src/assets/images/hero_alaqsha_tangerang_1796451597494.jpg',
-        description:
-          '[Data Contoh Preview] Konsolidasi pengurus inti, bidang program, serta relawan Ruwad dalam merancang gerakan edukasi publik dan fundraising masjid ke masjid.',
-        objective:
-          'Menyatukan langkah operasional KPA agar selaras dengan visi Luaskan Jaringan, Optimalkan Gerak, Mudahkan Masyarakat.',
-        impact:
-          'Terbitnya panduan operasional kegiatan KR, BBQ, OTA DYP, dan jadwal pembinaan Duta KPA.',
-        galleryImages: ['/src/assets/images/hero_alaqsha_tangerang_1796451597494.jpg'],
-        videoUrl: '',
-        isDummy: true,
+        isDummy: false,
       },
     ],
     adaraActivities: [
+      {
+        id: 'adara-reward-2025',
+        title: 'Reward KPA di Rakor Komunitas- Adara, 13 Januari 2025',
+        category: 'Raker Komunitas Adara',
+        date: '2025-01-13',
+        location: 'Jakarta',
+        coverImage:
+          '/assets/aistudio/Reward_KPA_di_Rakor_Komunitas-_Adara__13_Januari_2025_03d317a6.jpeg',
+        summary: 'Reward KPA di Rakor Komunitas- Adara, 13 Januari 2025',
+        content: 'Reward KPA di Rakor Komunitas- Adara, 13 Januari 2025',
+        galleryImages: [
+          '/assets/aistudio/Reward_KPA_di_Rakor_Komunitas-_Adara__13_Januari_2025_03d317a6.jpeg',
+        ],
+        externalUrl: 'https://adararelief.com',
+        isDummy: false,
+      },
       {
         id: 'adara-1',
         title: 'Kolaborasi Komunitas Adara untuk Ketahanan Keluarga & Anak Palestina',
@@ -1185,43 +1392,25 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         isDummy: true,
       },
     ],
-    successStories: [
-      {
-        id: 'story-2',
-        title: 'Gerakan Kolektif Komunitas Tangerang Menembus Ratusan Paket Bantuan',
-        programName: 'Paket Pangan & Medis Darurat Palestina',
-        impactMetric: '35+ Majelis & Komunitas Bergabung',
-        narrative:
-          '[Data Contoh Preview] Melalui pendekatan kolaborasi masjid, majelis taklim, dan sekolah, KPA Kota Tangerang mempermudah masyarakat menyalurkan bantuan terkoordinasi tanpa hambatan administratif.',
-        beneficiaryQuote:
-          'Sistem informasi dan pendampingan admin KPA sangat membantu komunitas kami menyampaikan amanah jamaah dengan tenang dan jelas.',
-        beneficiaryName: 'Koordinator Majelis Mitra',
-        beneficiaryRole: 'Mitra Komunitas Tangerang',
-        coverImage: '/src/assets/images/success_story_impact_1796451599292.jpg',
-        date: '2025-09-14',
-        isDummy: true,
-      },
-    ],
+    successStories: [],
     awards: [
       {
-        id: 'award-1',
-        title: 'Apresiasi Komunitas Penggerak Solidaritas Kemanusiaan Terbaik',
-        issuer: 'Jaringan Mitra Kemanusiaan & Adara',
-        year: '2025',
-        description:
-          '[Data Contoh Preview] Diberikan atas konsistensi KPA Kota Tangerang dalam edukasi publik, kolaborasi komunitas, dan ketertiban pelaporan amanah.',
-        imageUrl: '/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg',
-        isDummy: true,
+        id: 'award-banjir-sumatra-2026',
+        title: 'Penghargaan Kontribusi pada Banjir Bandang Sumatra',
+        issuer: 'Adara Relief International',
+        year: '2026',
+        description: 'Penghargaan Kontribusi pada Banjir Bandang Sumatra',
+        imageUrl: '/assets/aistudio/sertifikat_fc50b378.jpeg',
+        isDummy: false,
       },
       {
-        id: 'award-2',
-        title: 'Penghargaan Sinergi Aksi Cepat Tanggap Air Bersih',
-        issuer: 'Forum Relawan & Tokoh Masyarakat Lokal',
+        id: 'award-global-sumud-flotilla-2025',
+        title: 'Penghargaan Kontribusi pada Kapal Global Sumud Flotilla',
+        issuer: 'Adara Relief International',
         year: '2025',
-        description:
-          '[Data Contoh Preview] Bentuk apresiasi atas keberhasilan realisasi proyek sumur bor kemanusiaan yang tepat sasaran dan berdampak langsung.',
-        imageUrl: '/src/assets/images/kegiatan_sumur_bor_1796451597603.jpg',
-        isDummy: true,
+        description: 'Penghargaan Kontribusi pada Kapal Global Sumud Flotilla',
+        imageUrl: '/assets/aistudio/sertifikat_2_b25dacd0.jpeg',
+        isDummy: false,
       },
     ],
     donors: [
@@ -1411,6 +1600,52 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         isPublic: true,
         allowDownload: true,
         uploadedAt: '2025-11-10',
+        isDummy: false,
+      },
+      {
+        id: 'doc-aksi-solidaritas-2024',
+        title:
+          'Membawa rombongan masyarakat Tangerang pada Aksi Solidaritas Palestina, 8 Januari 2024',
+        category: 'Galeri Foto',
+        subCategory: 'Foto Kegiatan',
+        year: 2024,
+        fileUrl: '/assets/aistudio/Aksi_Solidaritas_Palestina_8_Januari_2024.jpg',
+        thumbnailUrl: '/assets/aistudio/Aksi_Solidaritas_Palestina_8_Januari_2024.jpg',
+        description:
+          'Membawa rombongan masyarakat Tangerang pada Aksi Solidaritas Palestina, 8 Januari 2024',
+        isPublic: true,
+        allowDownload: true,
+        uploadedAt: '2024-01-08',
+        isDummy: false,
+      },
+      {
+        id: 'doc-reward-rakor-adara-2025',
+        title: 'Reward KPA di Rakor Komunitas- Adara, 13 Januari 2025',
+        category: 'Galeri Foto',
+        subCategory: 'Foto Kegiatan',
+        year: 2025,
+        fileUrl:
+          '/assets/aistudio/Reward_KPA_di_Rakor_Komunitas-_Adara__13_Januari_2025_03d317a6.jpeg',
+        thumbnailUrl:
+          '/assets/aistudio/Reward_KPA_di_Rakor_Komunitas-_Adara__13_Januari_2025_03d317a6.jpeg',
+        description: 'Reward KPA di Rakor Komunitas- Adara, 13 Januari 2025',
+        isPublic: true,
+        allowDownload: true,
+        uploadedAt: '2025-01-13',
+        isDummy: false,
+      },
+      {
+        id: 'doc-tabungan-qurban-bbq-2027',
+        title: 'Program Tabungan Qurban BBQ KPA 2027',
+        category: 'Galeri Foto',
+        subCategory: 'Foto Kegiatan',
+        year: 2026,
+        fileUrl: '/assets/aistudio/Program_Tabungan_Qurban_BBQ_KPA_2027.jpg',
+        thumbnailUrl: '/assets/aistudio/Program_Tabungan_Qurban_BBQ_KPA_2027.jpg',
+        description: 'Program Tabungan Qurban BBQ KPA 2027',
+        isPublic: true,
+        allowDownload: true,
+        uploadedAt: '2026-03-01',
         isDummy: false,
       },
       {
