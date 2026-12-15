@@ -1051,7 +1051,7 @@
       "id": "pj-6",
       "programName": "Donasi Palestina",
       "categoryTag": "Penyaluran Donasi",
-      "coverImage": "",
+      "coverImage": "/assets/aistudio/cover_program_Donasi_Palestina_de014dfe.jpg",
       "description": "Layanan informasi, konfirmasi transfer, dan penyaluran donasi kemanusiaan Palestina.",
       "contacts": [
         {
@@ -1060,24 +1060,6 @@
         }
       ],
       "order": 6
-    },
-    {
-      "id": "pj-10",
-      "programName": "Wakaf Orbit",
-      "categoryTag": "Wakaf Produktif",
-      "coverImage": "/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg",
-      "description": "Konsultasi dan pendampingan partisipasi program Sinergi Wakaf Orbit KPA.",
-      "contacts": [
-        {
-          "name": "Nieke Pangeran",
-          "whatsapp": "+62 852-1413-8900"
-        },
-        {
-          "name": "Julfa Atikah",
-          "whatsapp": "+62 812-9666-7280"
-        }
-      ],
-      "order": 10
     },
     {
       "id": "pj-12",

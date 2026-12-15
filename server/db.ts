@@ -190,8 +190,7 @@ const DEFAULT_PROGRAM_COVERS: Record<string, string> = {
   'pj-1': '/assets/aistudio/Cover_program_DYP_2_98dbc711.jpg',
   'pj-2': '/assets/aistudio/cover_program_Hidupkan_Ahlul_Quran_81d56127.jpg',
   'pj-3': '/assets/aistudio/BBQ_c1f5aa5f.jpg',
-  'pj-10':
-    '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg',
+  'pj-6': '/assets/aistudio/cover_program_Donasi_Palestina_de014dfe.jpg',
   'pj-12': '/assets/aistudio/Cover_Jurnalistik_a8ede013.jpg',
 };
 
@@ -248,22 +247,10 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-6',
       programName: 'Donasi Palestina',
       categoryTag: 'Penyaluran Donasi',
-      coverImage: '',
+      coverImage: DEFAULT_PROGRAM_COVERS['pj-6'],
       description: 'Layanan informasi, konfirmasi transfer, dan penyaluran donasi kemanusiaan Palestina.',
       contacts: [{ name: 'Restukanti Utami', whatsapp: '+62 815-1328-1245' }],
       order: 6,
-    },
-    {
-      id: 'pj-10',
-      programName: 'Wakaf Orbit',
-      categoryTag: 'Wakaf Produktif',
-      coverImage: DEFAULT_PROGRAM_COVERS['pj-10'],
-      description: 'Konsultasi dan pendampingan partisipasi program Sinergi Wakaf Orbit KPA.',
-      contacts: [
-        { name: 'Nieke Pangeran', whatsapp: '+62 852-1413-8900' },
-        { name: 'Julfa Atikah', whatsapp: '+62 812-9666-7280' },
-      ],
-      order: 10,
     },
     {
       id: 'pj-12',
@@ -527,7 +514,7 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
   if (!Array.isArray(parsed.programCoordinators) || parsed.programCoordinators.length === 0) {
     parsed.programCoordinators = createDefaultProgramCoordinators();
   } else {
-    const removedProgramIds = new Set(['pj-4', 'pj-7', 'pj-8', 'pj-9', 'pj-11']);
+    const removedProgramIds = new Set(['pj-4', 'pj-7', 'pj-8', 'pj-9', 'pj-10', 'pj-11']);
     parsed.programCoordinators = parsed.programCoordinators
       .filter((p) => !removedProgramIds.has(p.id))
       .map((p) => {
