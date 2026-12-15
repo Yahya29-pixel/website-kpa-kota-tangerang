@@ -332,6 +332,23 @@
   ],
   "activities": [
     {
+      "id": "act-winter-relief-2026",
+      "title": "Penyaluran Winter Relief, 2-5 Desember 2026",
+      "category": "Penyaluran Langsung Musim Dingin",
+      "date": "2026-12-05",
+      "year": 2026,
+      "location": "Pengungsian Palestina, Suriah",
+      "coverImage": "/assets/aistudio/Penyaluran_Winter_Relief__2-5_Desember_2026_a1adb3e5.jpg",
+      "description": "Penyaluran Winter Relief, 2-5 Desember 2026",
+      "objective": "Menyalurkan bantuan musim dingin (Winter Relief) dan pakaian hangat dari masyarakat Indonesia bersama KPA Kota Tangerang dan Adara Relief International bagi pengungsi Palestina di Suriah.",
+      "impact": "Paket perlengkapan hangat tersalurkan langsung kepada anak-anak dan keluarga pengungsi Palestina di Suriah pada 2-5 Desember 2026.",
+      "galleryImages": [
+        "/assets/aistudio/Penyaluran_Winter_Relief__2-5_Desember_2026_a1adb3e5.jpg"
+      ],
+      "videoUrl": "",
+      "isDummy": false
+    },
+    {
       "id": "act-bbq-lebanon-2024",
       "title": "Penyaluran Bagi-Bagi Qurban di Lebanon 2024",
       "category": "BBQ",
@@ -798,6 +815,20 @@
       "isDummy": false
     },
     {
+      "id": "doc-winter-relief-2026",
+      "title": "Penyaluran Winter Relief, 2-5 Desember 2026",
+      "category": "Galeri Foto",
+      "subCategory": "Foto Penyaluran Bantuan",
+      "year": 2026,
+      "fileUrl": "/assets/aistudio/Penyaluran_Winter_Relief__2-5_Desember_2026_a1adb3e5.jpg",
+      "thumbnailUrl": "/assets/aistudio/Penyaluran_Winter_Relief__2-5_Desember_2026_a1adb3e5.jpg",
+      "description": "Penyaluran Winter Relief, 2-5 Desember 2026",
+      "isPublic": true,
+      "allowDownload": true,
+      "uploadedAt": "2026-12-05",
+      "isDummy": false
+    },
+    {
       "id": "doc-6",
       "title": "Notulensi Internal Raker KPA (Dokumen Terbatas Admin)",
       "category": "Laporan Pertanggungjawaban",
@@ -1052,7 +1083,7 @@
       "id": "pj-12",
       "programName": "Workshop Jurnalistik",
       "categoryTag": "Edukasi & Pelatihan",
-      "coverImage": "/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg",
+      "coverImage": "/assets/aistudio/Cover_Jurnalistik_a8ede013.jpg",
       "description": "Program pelatihan penulisan dan jurnalistik kemanusiaan bagi relawan serta sahabat KPA.",
       "contacts": [
         {

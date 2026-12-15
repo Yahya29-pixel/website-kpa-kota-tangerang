@@ -15,7 +15,7 @@ const DEFAULT_PROGRAM_COVERS: Record<string, string> = {
   'pj-3': '/assets/aistudio/BBQ_c1f5aa5f.jpg',
   'pj-10':
     '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg',
-  'pj-12': '/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg',
+  'pj-12': '/assets/aistudio/Cover_Jurnalistik_a8ede013.jpg',
 };
 
 export function ProgramCoordinatorCard({

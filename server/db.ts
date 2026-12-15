@@ -192,7 +192,7 @@ const DEFAULT_PROGRAM_COVERS: Record<string, string> = {
   'pj-3': '/assets/aistudio/BBQ_c1f5aa5f.jpg',
   'pj-10':
     '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg',
-  'pj-12': '/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg',
+  'pj-12': '/assets/aistudio/Cover_Jurnalistik_a8ede013.jpg',
 };
 
 function createDefaultProgramCoordinators(): ProgramCoordinator[] {
@@ -530,10 +530,18 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
     const removedProgramIds = new Set(['pj-4', 'pj-7', 'pj-8', 'pj-9', 'pj-11']);
     parsed.programCoordinators = parsed.programCoordinators
       .filter((p) => !removedProgramIds.has(p.id))
-      .map((p) => ({
-        ...p,
-        coverImage: p.coverImage || DEFAULT_PROGRAM_COVERS[p.id] || '',
-      }));
+      .map((p) => {
+        if (
+          p.id === 'pj-12' &&
+          (!p.coverImage || p.coverImage === '/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg')
+        ) {
+          return { ...p, coverImage: DEFAULT_PROGRAM_COVERS['pj-12'] };
+        }
+        return {
+          ...p,
+          coverImage: p.coverImage || DEFAULT_PROGRAM_COVERS[p.id] || '',
+        };
+      });
   }
   if (
     Array.isArray(parsed.orgMembers) &&
@@ -936,6 +944,50 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       isDummy: false,
     });
   }
+  const winterReliefImg =
+    '/assets/aistudio/Penyaluran_Winter_Relief__2-5_Desember_2026_a1adb3e5.jpg';
+  const winterReliefCaption = 'Penyaluran Winter Relief, 2-5 Desember 2026';
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-winter-relief-2026')
+  ) {
+    parsed.activities.unshift({
+      id: 'act-winter-relief-2026',
+      title: winterReliefCaption,
+      category: 'Penyaluran Langsung Musim Dingin',
+      date: '2026-12-05',
+      year: 2026,
+      location: 'Pengungsian Palestina, Suriah',
+      coverImage: winterReliefImg,
+      description: winterReliefCaption,
+      objective:
+        'Menyalurkan bantuan musim dingin (Winter Relief) dan pakaian hangat dari masyarakat Indonesia bersama KPA Kota Tangerang dan Adara Relief International bagi pengungsi Palestina di Suriah.',
+      impact:
+        'Paket perlengkapan hangat tersalurkan langsung kepada anak-anak dan keluarga pengungsi Palestina di Suriah pada 2-5 Desember 2026.',
+      galleryImages: [winterReliefImg],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-winter-relief-2026')
+  ) {
+    parsed.documents.unshift({
+      id: 'doc-winter-relief-2026',
+      title: winterReliefCaption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Penyaluran Bantuan',
+      year: 2026,
+      fileUrl: winterReliefImg,
+      thumbnailUrl: winterReliefImg,
+      description: winterReliefCaption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2026-12-05',
+      isDummy: false,
+    });
+  }
   if (Array.isArray(parsed.activities)) {
     const removedPreviewActivityIds = new Set(['act-1', 'act-2', 'act-3', 'act-4', 'act-5']);
     parsed.activities = parsed.activities.filter((a) => !removedPreviewActivityIds.has(a.id));
@@ -1253,6 +1305,26 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         impact:
           'Partisipasi aktif masyarakat Kota Tangerang dalam menabung qurban bersama KPA dan Adara Relief International.',
         galleryImages: ['/assets/aistudio/Program_Tabungan_Qurban_BBQ_KPA_2027.jpg'],
+        videoUrl: '',
+        isDummy: false,
+      },
+      {
+        id: 'act-winter-relief-2026',
+        title: 'Penyaluran Winter Relief, 2-5 Desember 2026',
+        category: 'Penyaluran Langsung Musim Dingin',
+        date: '2026-12-05',
+        year: 2026,
+        location: 'Pengungsian Palestina, Suriah',
+        coverImage:
+          '/assets/aistudio/Penyaluran_Winter_Relief__2-5_Desember_2026_a1adb3e5.jpg',
+        description: 'Penyaluran Winter Relief, 2-5 Desember 2026',
+        objective:
+          'Menyalurkan bantuan musim dingin (Winter Relief) dan pakaian hangat dari masyarakat Indonesia bersama KPA Kota Tangerang dan Adara Relief International bagi pengungsi Palestina di Suriah.',
+        impact:
+          'Paket perlengkapan hangat tersalurkan langsung kepada anak-anak dan keluarga pengungsi Palestina di Suriah pada 2-5 Desember 2026.',
+        galleryImages: [
+          '/assets/aistudio/Penyaluran_Winter_Relief__2-5_Desember_2026_a1adb3e5.jpg',
+        ],
         videoUrl: '',
         isDummy: false,
       },
@@ -1612,6 +1684,22 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         isPublic: true,
         allowDownload: true,
         uploadedAt: '2026-03-01',
+        isDummy: false,
+      },
+      {
+        id: 'doc-winter-relief-2026',
+        title: 'Penyaluran Winter Relief, 2-5 Desember 2026',
+        category: 'Galeri Foto',
+        subCategory: 'Foto Penyaluran Bantuan',
+        year: 2026,
+        fileUrl:
+          '/assets/aistudio/Penyaluran_Winter_Relief__2-5_Desember_2026_a1adb3e5.jpg',
+        thumbnailUrl:
+          '/assets/aistudio/Penyaluran_Winter_Relief__2-5_Desember_2026_a1adb3e5.jpg',
+        description: 'Penyaluran Winter Relief, 2-5 Desember 2026',
+        isPublic: true,
+        allowDownload: true,
+        uploadedAt: '2026-12-05',
         isDummy: false,
       },
       {

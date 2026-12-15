@@ -673,6 +673,17 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <figure className="space-y-1.5">
                     <MediaFrame
+                      src="/assets/aistudio/Penyaluran_Winter_Relief__2-5_Desember_2026_a1adb3e5.jpg"
+                      alt="Penyaluran Winter Relief, 2-5 Desember 2026"
+                      className="w-full aspect-video rounded-xl border border-neutral-200"
+                      imgClassName="w-full h-full object-cover object-center"
+                    />
+                    <figcaption className="text-[11px] text-neutral-500 leading-snug">
+                      Penyaluran Winter Relief, 2-5 Desember 2026
+                    </figcaption>
+                  </figure>
+                  <figure className="space-y-1.5">
+                    <MediaFrame
                       src="/assets/aistudio/Program_Tabungan_Qurban_BBQ_KPA_2027.jpg"
                       alt="Program Tabungan Qurban BBQ KPA 2027"
                       className="w-full aspect-[4/3] rounded-xl border border-neutral-200"
