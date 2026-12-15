@@ -1,7 +1,14 @@
-import { Calendar, ExternalLink, MapPin, MessageCircle } from 'lucide-react';
-import type { PublicSitePayload } from '../types.ts';
+import { useState } from 'react';
+import { Calendar, ExternalLink, MapPin, MessageCircle, Play } from 'lucide-react';
+import type { NewsArticle, PublicSitePayload } from '../types.ts';
 import { MediaFrame } from '../components/MediaFrame.tsx';
-import { buildWhatsAppUrl, formatDateId, sanitizeExternalUrl } from '../lib/format.ts';
+import { NewsArticleModal } from '../components/NewsArticleModal.tsx';
+import {
+  buildWhatsAppUrl,
+  formatDateId,
+  getYouTubeEmbedUrl,
+  sanitizeExternalUrl,
+} from '../lib/format.ts';
 
 interface AdaraPageProps {
   data: PublicSitePayload;
@@ -12,6 +19,7 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
   const { profile, adaraActivities, newsArticles = [] } = data;
   const featuredNews = newsArticles.slice(0, 3);
   const adaraHref = sanitizeExternalUrl(profile.adaraWebsiteUrl);
+  const [selectedNews, setSelectedNews] = useState<NewsArticle | null>(null);
 
   return (
     <div className="bg-white min-h-screen">
@@ -169,56 +177,98 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {featuredNews.map((news) => (
-                  <article
-                    key={news.id}
-                    className="rounded-2xl border border-neutral-200 bg-white overflow-hidden flex flex-col justify-between hover:border-[#00A9B5] transition-colors"
-                  >
-                    <div>
-                      <MediaFrame
-                        src={news.coverImage}
-                        alt={news.title}
-                        accent={news.sourceType === 'adara' ? 'adara' : 'kpa'}
-                        className="aspect-[16/10] w-full"
-                      />
-                      <div className="p-6 space-y-2.5">
-                        <p className="text-xs text-neutral-500">
-                          <span
-                            className={`font-semibold ${
-                              news.sourceType === 'adara' ? 'text-[#00828b]' : 'text-[#171717]'
-                            }`}
-                          >
-                            {news.sourceName}
-                          </span>
-                          <span aria-hidden="true"> · </span>
-                          <span>{formatDateId(news.publishedAt)}</span>
-                        </p>
-                        <h3 className="text-lg font-bold text-[#171717] leading-snug line-clamp-2">
-                          {news.title}
-                        </h3>
-                        <p className="text-sm text-neutral-600 leading-relaxed line-clamp-3">
-                          {news.summary}
-                        </p>
+                {featuredNews.map((news) => {
+                  const isVideoOrRichPost =
+                    Boolean(getYouTubeEmbedUrl(news.articleUrl)) || news.summary.includes('\n');
+                  return (
+                    <article
+                      key={news.id}
+                      className="rounded-2xl border border-neutral-200 bg-white overflow-hidden flex flex-col justify-between hover:border-[#00A9B5] transition-colors"
+                    >
+                      <div>
+                        <div className="relative">
+                          <MediaFrame
+                            src={news.coverImage}
+                            alt={news.title}
+                            accent={news.sourceType === 'adara' ? 'adara' : 'kpa'}
+                            className="aspect-[16/10] w-full"
+                          />
+                          {getYouTubeEmbedUrl(news.articleUrl) && (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedNews(news)}
+                              aria-label={`Putar video ${news.title}`}
+                              className="absolute inset-0 bg-black/20 hover:bg-black/30 flex items-center justify-center transition-colors cursor-pointer"
+                            >
+                              <span className="w-12 h-12 rounded-full bg-[#E5242B] text-white flex items-center justify-center shadow-lg">
+                                <Play className="w-5 h-5 fill-current ml-0.5" />
+                              </span>
+                            </button>
+                          )}
+                        </div>
+                        <div className="p-6 space-y-2.5">
+                          <p className="text-xs text-neutral-500">
+                            <span
+                              className={`font-semibold ${
+                                news.sourceType === 'adara' ? 'text-[#00828b]' : 'text-[#171717]'
+                              }`}
+                            >
+                              {news.sourceName}
+                            </span>
+                            <span aria-hidden="true"> · </span>
+                            <span>{formatDateId(news.publishedAt)}</span>
+                          </p>
+                          <h3 className="text-lg font-bold text-[#171717] leading-snug line-clamp-2">
+                            {news.title}
+                          </h3>
+                          <p className="text-sm text-neutral-600 leading-relaxed whitespace-pre-line line-clamp-4">
+                            {news.summary}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                    <div className="px-6 pb-5 pt-3 border-t border-neutral-100">
-                      <a
-                        href={sanitizeExternalUrl(news.articleUrl)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00828b] hover:text-[#006168]"
-                      >
-                        <span>Baca Berita Selengkapnya</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    </div>
-                  </article>
-                ))}
+                      <div className="px-6 pb-5 pt-3 border-t border-neutral-100 flex items-center justify-between gap-3">
+                        {isVideoOrRichPost ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedNews(news)}
+                              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E5242B] hover:text-[#b81b21] cursor-pointer"
+                            >
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                              <span>Tonton &amp; Baca Liputan</span>
+                            </button>
+                            <a
+                              href={sanitizeExternalUrl(news.articleUrl)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500 hover:text-[#171717]"
+                            >
+                              <span>YouTube</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          </>
+                        ) : (
+                          <a
+                            href={sanitizeExternalUrl(news.articleUrl)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00828b] hover:text-[#006168]"
+                          >
+                            <span>Baca Berita Selengkapnya</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             </div>
           )}
         </div>
       </section>
+
+      <NewsArticleModal article={selectedNews} onClose={() => setSelectedNews(null)} />
     </div>
   );
 }

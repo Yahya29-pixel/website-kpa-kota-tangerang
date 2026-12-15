@@ -28,6 +28,35 @@
   border-color: rgba(23, 23, 23, 0.08);
 }
 
+/* Marquee kanan ke kiri untuk Mitra Kolaborasi Kebaikan */
+@keyframes kpa-marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-rtl {
+  display: flex;
+  width: max-content;
+  animation: kpa-marquee-rtl 52s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-rtl-row2 {
+  display: flex;
+  width: max-content;
+  animation: kpa-marquee-rtl 48s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .animate-marquee-rtl,
+.marquee-container:hover .animate-marquee-rtl-row2 {
+  animation-play-state: paused;
+}
+
 /* Smooth reduced motion respect */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

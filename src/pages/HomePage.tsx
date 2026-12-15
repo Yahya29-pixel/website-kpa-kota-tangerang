@@ -11,16 +11,139 @@ import {
   MessageCircle,
   Network,
   Newspaper,
+  Play,
 } from 'lucide-react';
-import type { PublicSitePayload } from '../types.ts';
+import type { NewsArticle, PublicSitePayload } from '../types.ts';
 import { BsiLogo } from '../components/BsiLogo.tsx';
 import { MediaFrame } from '../components/MediaFrame.tsx';
+import { NewsArticleModal } from '../components/NewsArticleModal.tsx';
 import { ProgramCoordinatorCard } from '../components/ProgramCoordinatorCard.tsx';
 import {
   buildWhatsAppUrl,
   formatDateId,
+  getYouTubeEmbedUrl,
   sanitizeExternalUrl,
 } from '../lib/format.ts';
+
+interface CollaborationPartner {
+  name: string;
+  logoUrl: string;
+  bgClass: string;
+}
+
+const COLLABORATION_PARTNERS_ROW_1: CollaborationPartner[] = [
+  {
+    name: 'Masjid Quba Al-Muhajirin',
+    logoUrl: '/assets/aistudio/masqurin_822c2e84.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'TPA Antariksa · Yayasan Insan Buana Gardenia',
+    logoUrl: '/assets/aistudio/TK_ANTARIKSA_e10a82f1.jpeg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'Veteran Voice',
+    logoUrl: '/assets/aistudio/veteran_voice_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'Wang Odeng Pinang',
+    logoUrl: '/assets/aistudio/wang_odeng_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: "Masjid Jami' Al Ikhwan",
+    logoUrl: '/assets/aistudio/MASJID_JAMI_AL_IKHWAN_7cfed0d1.jpeg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'Yayasan Iqro Tartila Cabang Bogor',
+    logoUrl: '/assets/aistudio/tartila_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'Al Barkah Taman Royal 1, Tangerang',
+    logoUrl: '/assets/aistudio/al_barkah_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'AMKIN · Asosiasi Muslim Konselor Indonesia',
+    logoUrl: '/assets/aistudio/AMKIN_c5e45450.jpeg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'DIKARA Peduli Kesehatan Keluarga',
+    logoUrl: '/assets/aistudio/dikara_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'DKM Al-Hidayah',
+    logoUrl: '/assets/aistudio/DKM_AL_HIDAYAH_fce211f2.jpeg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'FKMT DKI Jakarta',
+    logoUrl: '/assets/aistudio/fkmt_dki_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+];
+
+const COLLABORATION_PARTNERS_ROW_2: CollaborationPartner[] = [
+  {
+    name: "LPTQ (Lembaga Pengembangan Tilawatil Qur'an)",
+    logoUrl: '/assets/aistudio/WhatsApp_Image_2026-12-14_at_20.29.17_aec00e82.jpeg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'ZIS Indosat',
+    logoUrl: '/assets/aistudio/zis_indosat_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'Masjid Raya Al Muhajirin (RAM)',
+    logoUrl: '/assets/aistudio/masjid_ram_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'FKMT Kec. Cipayung, Jakarta Timur',
+    logoUrl: '/assets/aistudio/fkmt_cipayung_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'FORMAT Kota Tangerang',
+    logoUrl: '/assets/aistudio/FORMAT_TANGERANG_a8f5a867.jpeg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'Griya Klinik Langit',
+    logoUrl: '/assets/aistudio/GRIYA_KLINIK_LANGIT_c7ad285b.jpeg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: "GusBin · Sekolah Penghafal Qur'an & Pengusaha",
+    logoUrl: '/assets/aistudio/GUSBIN_8ca57758.jpeg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'SMPIT Insan Mubarak',
+    logoUrl: '/assets/aistudio/insan_mubarak_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'Ikatan Silaturahim Muslimah Kranggan Permai',
+    logoUrl: '/assets/aistudio/KRANGGAN_be3e0fea.jpeg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'Literasi untuk Indonesia Emas',
+    logoUrl: '/assets/aistudio/literasi_emas_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+];
+
+const PARTNER_TRACK_1 = COLLABORATION_PARTNERS_ROW_1;
+const PARTNER_TRACK_2 = COLLABORATION_PARTNERS_ROW_2;
 
 interface HomePageProps {
   data: PublicSitePayload;
@@ -38,6 +161,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
   } = data;
 
   const [copiedRek, setCopiedRek] = useState(false);
+  const [selectedNews, setSelectedNews] = useState<NewsArticle | null>(null);
 
   const waUrl = buildWhatsAppUrl(
     profile.whatsappNumber,
@@ -120,6 +244,52 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               >
                 Kenali KPA
               </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* VIDEO PROFIL KPA KOTA TANGERANG */}
+      <section className="py-12 sm:py-16 bg-neutral-50 border-b border-neutral-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-5 space-y-4">
+              <p className="text-xs font-semibold tracking-widest uppercase text-[#E5242B]">
+                Video Profil Resmi
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
+                Mengenal Lebih Dekat KPA Kota Tangerang
+              </h2>
+              <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
+                Saksikan profil singkat Komunitas Pecinta Al Aqsha (KPA) Kota Tangerang dalam
+                menggerakkan edukasi publik, kolaborasi komunitas, dan aksi kemanusiaan untuk
+                Palestina.
+              </p>
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                <a
+                  href="https://youtu.be/Qh7fD6W9niE"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2.5 rounded-md bg-[#E5242B] hover:bg-[#c81e24] text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Tonton di YouTube</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div className="aspect-video w-full rounded-2xl overflow-hidden border border-neutral-200 bg-[#171717] shadow-sm">
+                <iframe
+                  src="https://www.youtube.com/embed/Qh7fD6W9niE?rel=0"
+                  title="Video Profil KPA Kota Tangerang"
+                  className="w-full h-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -378,6 +548,14 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
             </div>
           </div>
 
+          {programCoordinators.length > 0 && (
+            <div className="mb-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {programCoordinators.map((item, idx) => (
+                <ProgramCoordinatorCard key={item.id} item={item} index={idx} messageMode="info" />
+              ))}
+            </div>
+          )}
+
           {hasBankInfo && (
             <div className="bg-white rounded-xl border border-neutral-200 p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
               <div className="flex items-start sm:items-center gap-4">
@@ -589,14 +767,6 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               </button>
             </div>
           </div>
-
-          {programCoordinators.length > 0 && (
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {programCoordinators.map((item, idx) => (
-                <ProgramCoordinatorCard key={item.id} item={item} index={idx} messageMode="info" />
-              ))}
-            </div>
-          )}
         </div>
       </section>
 
@@ -706,61 +876,192 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {featuredNews.map((item) => (
-                <article
-                  key={item.id}
-                  className="rounded-xl border border-neutral-200 bg-white overflow-hidden flex flex-col justify-between hover:border-[#171717] transition-colors"
-                >
-                  <div>
-                    <MediaFrame
-                      src={item.coverImage}
-                      alt={item.title}
-                      accent={item.sourceType === 'adara' ? 'adara' : 'kpa'}
-                      className="aspect-[16/10] w-full"
-                    />
-                    <div className="p-6 space-y-2.5">
-                      <p className="text-xs text-neutral-500">
-                        <span
-                          className={`font-semibold ${
-                            item.sourceType === 'adara' ? 'text-[#00828b]' : 'text-[#171717]'
+              {featuredNews.map((item) => {
+                const isVideoOrRichPost =
+                  Boolean(getYouTubeEmbedUrl(item.articleUrl)) || item.summary.includes('\n');
+                return (
+                  <article
+                    key={item.id}
+                    className="rounded-xl border border-neutral-200 bg-white overflow-hidden flex flex-col justify-between hover:border-[#171717] transition-colors"
+                  >
+                    <div>
+                      <div className="relative">
+                        <MediaFrame
+                          src={item.coverImage}
+                          alt={item.title}
+                          accent={item.sourceType === 'adara' ? 'adara' : 'kpa'}
+                          className="aspect-[16/10] w-full"
+                        />
+                        {getYouTubeEmbedUrl(item.articleUrl) && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedNews(item)}
+                            aria-label={`Putar video ${item.title}`}
+                            className="absolute inset-0 bg-black/20 hover:bg-black/30 flex items-center justify-center transition-colors cursor-pointer"
+                          >
+                            <span className="w-12 h-12 rounded-full bg-[#E5242B] text-white flex items-center justify-center shadow-lg">
+                              <Play className="w-5 h-5 fill-current ml-0.5" />
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                      <div className="p-6 space-y-2.5">
+                        <p className="text-xs text-neutral-500">
+                          <span
+                            className={`font-semibold ${
+                              item.sourceType === 'adara' ? 'text-[#00828b]' : 'text-[#171717]'
+                            }`}
+                          >
+                            {item.sourceName}
+                          </span>
+                          <span aria-hidden="true"> · </span>
+                          <span>{formatDateId(item.publishedAt)}</span>
+                        </p>
+                        <h3 className="text-lg font-bold text-[#171717] leading-snug line-clamp-2">
+                          {item.title}
+                        </h3>
+                        <p className="text-sm text-neutral-600 leading-relaxed whitespace-pre-line line-clamp-4">
+                          {item.summary}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="px-6 pb-5 pt-3 border-t border-neutral-100 flex items-center justify-between gap-3">
+                      {isVideoOrRichPost ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedNews(item)}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E5242B] hover:text-[#b81b21] transition-colors cursor-pointer"
+                          >
+                            <Play className="w-3.5 h-3.5 fill-current" />
+                            <span>Tonton &amp; Baca Liputan</span>
+                          </button>
+                          <a
+                            href={sanitizeExternalUrl(item.articleUrl)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500 hover:text-[#171717] transition-colors"
+                          >
+                            <span>YouTube</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </>
+                      ) : (
+                        <a
+                          href={sanitizeExternalUrl(item.articleUrl)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`inline-flex items-center gap-1.5 text-xs font-bold transition-colors ${
+                            item.sourceType === 'adara'
+                              ? 'text-[#00828b] hover:text-[#006168]'
+                              : 'text-[#171717] hover:text-[#E5242B]'
                           }`}
                         >
-                          {item.sourceName}
-                        </span>
-                        <span aria-hidden="true"> · </span>
-                        <span>{formatDateId(item.publishedAt)}</span>
-                      </p>
-                      <h3 className="text-lg font-bold text-[#171717] leading-snug line-clamp-2">
-                        {item.title}
-                      </h3>
-                      <p className="text-sm text-neutral-600 leading-relaxed line-clamp-3">
-                        {item.summary}
-                      </p>
+                          <span>Baca Berita Selengkapnya</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
                     </div>
-                  </div>
-                  <div className="px-6 pb-5 pt-3 border-t border-neutral-100">
-                    <a
-                      href={sanitizeExternalUrl(item.articleUrl)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-1.5 text-xs font-bold transition-colors ${
-                        item.sourceType === 'adara'
-                          ? 'text-[#00828b] hover:text-[#006168]'
-                          : 'text-[#171717] hover:text-[#E5242B]'
-                      }`}
-                    >
-                      <span>Baca Berita Selengkapnya</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
       )}
 
-      {/* H. CALL TO ACTION AKHIR */}
+      {/* I. MITRA KOLABORASI KEBAIKAN */}
+      <section className="py-16 sm:py-20 bg-neutral-50 border-t border-neutral-200 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+          <div className="max-w-2xl mx-auto text-center space-y-2">
+            <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
+              Jejaring Sinergi Komunitas &amp; Lembaga
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
+              Mitra Kolaborasi Kebaikan
+            </h2>
+            <p className="text-sm text-neutral-600 leading-relaxed">
+              Bersama masjid, lembaga pendidikan, media komunitas, dan mitra kebaikan yang terus
+              membersamai gerakan kemanusiaan KPA Kota Tangerang.
+            </p>
+          </div>
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div
+            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-neutral-50 to-transparent z-10"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-neutral-50 to-transparent z-10"
+            aria-hidden="true"
+          />
+
+          <div className="space-y-5 marquee-container">
+            {/* Baris 1 */}
+            <div className="overflow-hidden">
+              <div className="animate-marquee-rtl gap-5">
+                {[...PARTNER_TRACK_1, ...PARTNER_TRACK_1].map((partner, idx) => {
+                  const isClone = idx >= PARTNER_TRACK_1.length;
+                  return (
+                    <div
+                      key={`row1-${partner.name}-${idx}`}
+                      aria-hidden={isClone}
+                      className="w-56 sm:w-64 shrink-0 rounded-xl border border-neutral-200 bg-white p-3.5 flex flex-col gap-2.5"
+                    >
+                      <div
+                        className={`h-24 sm:h-28 w-full rounded-lg overflow-hidden flex items-center justify-center p-2.5 ${partner.bgClass}`}
+                      >
+                        <img
+                          src={partner.logoUrl}
+                          alt={isClone ? '' : partner.name}
+                          className="max-h-full max-w-full w-auto h-auto object-contain"
+                          loading="lazy"
+                        />
+                      </div>
+                      <p className="text-xs font-semibold text-[#171717] text-center truncate px-1">
+                        {partner.name}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Baris 2 */}
+            <div className="overflow-hidden">
+              <div className="animate-marquee-rtl-row2 gap-5">
+                {[...PARTNER_TRACK_2, ...PARTNER_TRACK_2].map((partner, idx) => {
+                  const isClone = idx >= PARTNER_TRACK_2.length;
+                  return (
+                    <div
+                      key={`row2-${partner.name}-${idx}`}
+                      aria-hidden={isClone}
+                      className="w-56 sm:w-64 shrink-0 rounded-xl border border-neutral-200 bg-white p-3.5 flex flex-col gap-2.5"
+                    >
+                      <div
+                        className={`h-24 sm:h-28 w-full rounded-lg overflow-hidden flex items-center justify-center p-2.5 ${partner.bgClass}`}
+                      >
+                        <img
+                          src={partner.logoUrl}
+                          alt={isClone ? '' : partner.name}
+                          className="max-h-full max-w-full w-auto h-auto object-contain"
+                          loading="lazy"
+                        />
+                      </div>
+                      <p className="text-xs font-semibold text-[#171717] text-center truncate px-1">
+                        {partner.name}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* J. CALL TO ACTION AKHIR */}
       <section className="py-16 sm:py-20 bg-white border-t border-neutral-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
           <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
@@ -801,6 +1102,8 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
           </div>
         </div>
       </section>
+
+      <NewsArticleModal article={selectedNews} onClose={() => setSelectedNews(null)} />
     </div>
   );
 }

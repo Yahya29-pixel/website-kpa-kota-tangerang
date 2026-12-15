@@ -130,6 +130,19 @@ function createDefaultFacebookPosts(): FacebookPost[] {
 function createDefaultNewsArticles(): NewsArticle[] {
   return [
     {
+      id: 'news-indiva-tv-kpa',
+      title: 'LIPUTAN INDIVA TV PADA ACARA KPA KOTA TANGERANG',
+      sourceName: 'Indiva TV',
+      sourceDomain: 'youtu.be',
+      sourceType: 'external',
+      articleUrl: 'https://youtu.be/dhj_GiiitAk?si=ypbnYynLNp0_HNc7',
+      coverImage: 'https://i.ytimg.com/vi/dhj_GiiitAk/hqdefault.jpg',
+      summary:
+        'Kamera menyala menembus batas,\nSuara kebenaran menggema nyata.\nLiputan perdana Palestina terukir tegas,\nIndiva TV hadir mengabarkan perjuangan dunia.\n\nLiputan perdana isu Palestina oleh Indiva TV, menjadi tonggak penting penyiaran misi kemanusiaan. Peliputan ini dilakukan oleh Bang Panji Ketawang, yang dengan dedikasi dan nurani menghadirkan suara Panggung Cinta Untuk Al Aqsha dan Sumatera ke ruang publik.\n\nProses tayang berita ini melibatkan kerja panjang dan seleksi ketat. Dari 61 berita yang masuk, hanya 39 berita yang dinyatakan layak tayang. Di tengah seleksi tersebut, berita Panggung Cinta Untuk Al Aqsha dan Sumatera berada di urutan ke-58, namun diprioritaskan untuk segera tayang karena membawa misi kepalestinaan yang kuat, mendesak, dan bernilai perjuangan.\n\nSebuah ikhtiar jurnalistik yang bukan sekadar liputan, tetapi keberpihakan pada nilai kemanusiaan dan keadilan.',
+      publishedAt: '2026-12-14',
+      isDummy: false,
+    },
+    {
       id: 'news-1',
       title: 'Adara Relief Berpartisipasi dalam Konferensi Internasional untuk Palestina di Malaysia',
       sourceName: 'Adara Relief International',
@@ -175,6 +188,7 @@ function createDefaultNewsArticles(): NewsArticle[] {
 
 const DEFAULT_PROGRAM_COVERS: Record<string, string> = {
   'pj-1': '/assets/aistudio/Cover_program_DYP_2_98dbc711.jpg',
+  'pj-2': '/assets/aistudio/cover_program_Hidupkan_Ahlul_Quran_81d56127.jpg',
   'pj-3': '/assets/aistudio/BBQ_c1f5aa5f.jpg',
   'pj-10':
     '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg',
@@ -196,7 +210,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-2',
       programName: "OTA HAQ (Hidupkan Ahlul Qur'an)",
       categoryTag: 'Pendidikan & Santunan',
-      coverImage: '',
+      coverImage: DEFAULT_PROGRAM_COVERS['pj-2'],
       description: 'Program Orang Tua Asuh Hidupkan Ahlul Qur’an dalam mendukung para penghafal Al-Qur’an di Palestina.',
       contacts: [
         { name: 'Ratna Ahsanty', whatsapp: '+62 878-7144-0442' },
@@ -216,15 +230,6 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
         { name: 'Restukanti Utami', whatsapp: '+62 815-1328-1245' },
       ],
       order: 3,
-    },
-    {
-      id: 'pj-4',
-      programName: 'Fundraising KPA',
-      categoryTag: 'Penghimpunan Dana',
-      coverImage: '',
-      description: 'Koordinasi penggalangan dana program-program KPA Kota Tangerang.',
-      contacts: [{ name: 'Hesti Kumala Sari', whatsapp: '+62 856-1753-511' }],
-      order: 4,
     },
     {
       id: 'pj-5',
@@ -249,38 +254,6 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       order: 6,
     },
     {
-      id: 'pj-7',
-      programName: 'Milad KPA',
-      categoryTag: 'Agenda Komunitas',
-      coverImage: '',
-      description: 'Koordinasi agenda peringatan Milad dan konsolidasi keluarga besar KPA Kota Tangerang.',
-      contacts: [{ name: 'Mutia Rusliana', whatsapp: '+62 838-7060-1869' }],
-      order: 7,
-    },
-    {
-      id: 'pj-8',
-      programName: 'Tim Media',
-      categoryTag: 'Publikasi & Dokumentasi',
-      coverImage: '',
-      description: 'Pengelolaan publikasi media sosial, dokumentasi kegiatan, dan komunikasi visual KPA.',
-      contacts: [
-        { name: 'Mega Priha', whatsapp: '+62 821-1212-8171' },
-        { name: 'Sri Wulan', whatsapp: '+62 812-8739-0858' },
-        { name: 'Akhdarena', whatsapp: '+62 899-0957-133' },
-        { name: 'Rini Puji Astuti', whatsapp: '+62 852-8185-4263' },
-      ],
-      order: 8,
-    },
-    {
-      id: 'pj-9',
-      programName: 'WAG Sahabat KPA',
-      categoryTag: 'Jejaring Komunitas',
-      coverImage: '',
-      description: 'Koordinasi keanggotaan dan komunikasi grup WhatsApp Sahabat KPA Kota Tangerang.',
-      contacts: [{ name: 'Anik Setyowati', whatsapp: '+62 878-8041-5409' }],
-      order: 9,
-    },
-    {
       id: 'pj-10',
       programName: 'Wakaf Orbit',
       categoryTag: 'Wakaf Produktif',
@@ -291,18 +264,6 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
         { name: 'Julfa Atikah', whatsapp: '+62 812-9666-7280' },
       ],
       order: 10,
-    },
-    {
-      id: 'pj-11',
-      programName: 'Buku Antologi',
-      categoryTag: 'Literasi & Edukasi',
-      coverImage: '',
-      description: 'Inisiatif penulisan dan penerbitan buku antologi kecintaan Al-Aqsha dan Palestina.',
-      contacts: [
-        { name: 'Nieke Pangeran', whatsapp: '+62 852-1413-8900' },
-        { name: 'Dian Purwani', whatsapp: '+62 812-1100-168' },
-      ],
-      order: 11,
     },
     {
       id: 'pj-12',
@@ -560,14 +521,19 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
   }
   if (!Array.isArray(parsed.newsArticles)) {
     parsed.newsArticles = createDefaultNewsArticles();
+  } else if (!parsed.newsArticles.some((n) => n.id === 'news-indiva-tv-kpa')) {
+    parsed.newsArticles.unshift(createDefaultNewsArticles()[0]);
   }
   if (!Array.isArray(parsed.programCoordinators) || parsed.programCoordinators.length === 0) {
     parsed.programCoordinators = createDefaultProgramCoordinators();
   } else {
-    parsed.programCoordinators = parsed.programCoordinators.map((p) => ({
-      ...p,
-      coverImage: p.coverImage || DEFAULT_PROGRAM_COVERS[p.id] || '',
-    }));
+    const removedProgramIds = new Set(['pj-4', 'pj-7', 'pj-8', 'pj-9', 'pj-11']);
+    parsed.programCoordinators = parsed.programCoordinators
+      .filter((p) => !removedProgramIds.has(p.id))
+      .map((p) => ({
+        ...p,
+        coverImage: p.coverImage || DEFAULT_PROGRAM_COVERS[p.id] || '',
+      }));
   }
   if (
     Array.isArray(parsed.orgMembers) &&
@@ -759,24 +725,24 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       isDummy: false,
     });
   }
-  if (
-    Array.isArray(parsed.documents) &&
-    !parsed.documents.some((d) => d.id === 'doc-aceh-tamiang-2026')
-  ) {
-    parsed.documents.push({
-      id: 'doc-aceh-tamiang-2026',
-      title: acehTamiangCaption,
-      category: 'Galeri Foto',
-      subCategory: 'Foto Penyaluran Bantuan',
-      year: 2026,
-      fileUrl: acehTamiangImg,
-      thumbnailUrl: acehTamiangImg,
-      description: acehTamiangCaption,
-      isPublic: true,
-      allowDownload: true,
-      uploadedAt: '2026-02-15',
-      isDummy: false,
-    });
+  if (Array.isArray(parsed.documents)) {
+    parsed.documents = parsed.documents.filter((d) => d.id !== 'doc-4' && d.id !== 'doc-5');
+    if (!parsed.documents.some((d) => d.id === 'doc-aceh-tamiang-2026')) {
+      parsed.documents.push({
+        id: 'doc-aceh-tamiang-2026',
+        title: acehTamiangCaption,
+        category: 'Galeri Foto',
+        subCategory: 'Foto Penyaluran Bantuan',
+        year: 2026,
+        fileUrl: acehTamiangImg,
+        thumbnailUrl: acehTamiangImg,
+        description: acehTamiangCaption,
+        isPublic: true,
+        allowDownload: true,
+        uploadedAt: '2026-02-15',
+        isDummy: false,
+      });
+    }
   }
   const workshopImg = '/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg';
   const workshopCaption = 'Workshop Jurnalistik KPA';
@@ -1647,36 +1613,6 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         allowDownload: true,
         uploadedAt: '2026-03-01',
         isDummy: false,
-      },
-      {
-        id: 'doc-4',
-        title: 'Ringkasan Profil & Panduan Edukasi Al-Aqsha (Contoh Materi)',
-        category: 'Materi PDF',
-        subCategory: 'Materi Edukasi',
-        year: 2025,
-        fileUrl: '/api/public/sample-pdf/materi-edukasi',
-        thumbnailUrl: '/src/assets/images/hero_alaqsha_tangerang_1796451597494.jpg',
-        description:
-          '[Data Contoh Preview] Materi pengantar edukasi keutamaan Masjid Al-Aqsha dan panduan aksi kecintaan untuk majelis & sekolah.',
-        isPublic: true,
-        allowDownload: true,
-        uploadedAt: '2025-09-01',
-        isDummy: true,
-      },
-      {
-        id: 'doc-5',
-        title: 'Laporan Pertanggungjawaban Program Triwulan (Contoh LPJ)',
-        category: 'Laporan Pertanggungjawaban',
-        subCategory: 'Laporan Program',
-        year: 2025,
-        fileUrl: '/api/public/sample-pdf/lpj-kpa',
-        thumbnailUrl: '/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg',
-        description:
-          '[Data Contoh Preview] Contoh dokumen rekapitulasi kegiatan dan penyaluran bantuan untuk transparansi publik.',
-        isPublic: true,
-        allowDownload: true,
-        uploadedAt: '2025-11-28',
-        isDummy: true,
       },
       {
         id: 'doc-6',

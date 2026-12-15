@@ -163,10 +163,188 @@ function registerRoutes(app: express.Express) {
   });
 
   // =====================================================
+  // LIVE NEWS SYNC (Adara Relief + Media Nasional RSS)
+  // =====================================================
+  const LIVE_NEWS_TTL_MS = 30 * 60 * 1000;
+  let lastLiveNewsSyncAt = 0;
+  let liveNewsSyncPromise: Promise<number> | null = null;
+
+  const decodeHtmlText = (raw: string): string =>
+    raw
+      .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&#8211;|&ndash;/g, '–')
+      .replace(/&#8212;|&mdash;/g, '—')
+      .replace(/&#8217;|&#8216;/g, "'")
+      .replace(/&#8220;|&#8221;|&quot;/g, '"')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  async function syncLiveKpaNews(timeoutMs = 3500, force = false): Promise<number> {
+    const now = Date.now();
+    if (!force && now - lastLiveNewsSyncAt < LIVE_NEWS_TTL_MS) {
+      return 0;
+    }
+    if (liveNewsSyncPromise) {
+      return liveNewsSyncPromise;
+    }
+    lastLiveNewsSyncAt = now;
+
+    liveNewsSyncPromise = (async () => {
+      try {
+        const candidates: Array<Omit<NewsArticle, 'id' | 'isDummy'>> = [];
+
+        // 1. Adara Relief official WordPress API (allowlisted endpoints)
+        const adaraEndpoints = [
+          'https://adararelief.com/wp-json/wp/v2/posts?_embed=1&search=KPA+Tangerang&per_page=10',
+          'https://adararelief.com/wp-json/wp/v2/posts?_embed=1&search=Komunitas+Pecinta+Al+Aqsha&per_page=10',
+        ];
+        await Promise.allSettled(
+          adaraEndpoints.map(async (endpoint) => {
+            const resp = await fetch(endpoint, { signal: AbortSignal.timeout(timeoutMs) });
+            if (!resp.ok) return;
+            const posts = (await resp.json()) as Array<{
+              date?: string;
+              link?: string;
+              title?: { rendered?: string };
+              excerpt?: { rendered?: string };
+              content?: { rendered?: string };
+              _embedded?: { 'wp:featuredmedia'?: Array<{ source_url?: string }> };
+            }>;
+            if (!Array.isArray(posts)) return;
+            for (const p of posts) {
+              const link = typeof p.link === 'string' ? p.link.trim() : '';
+              if (!link || !isSafeUrl(link, false)) continue;
+              const title = decodeHtmlText(p.title?.rendered || '').slice(0, 240);
+              const fullText = decodeHtmlText(p.content?.rendered || '');
+              const summary = decodeHtmlText(p.excerpt?.rendered || '').slice(0, 400);
+              if (!title || !/tangerang|pecinta al[- ]?aqsh?a/i.test(`${title} ${fullText}`)) continue;
+              const rawThumb = p._embedded?.['wp:featuredmedia']?.[0]?.source_url || '';
+              const coverImage =
+                rawThumb && isSafeUrl(rawThumb, true)
+                  ? rawThumb
+                  : '/assets/aistudio/Adara_Logo-01_702d103f.png';
+              candidates.push({
+                title,
+                sourceName: 'Adara Relief International',
+                sourceDomain: 'adararelief.com',
+                sourceType: 'adara',
+                articleUrl: link,
+                coverImage,
+                summary: summary || title,
+                publishedAt:
+                  typeof p.date === 'string'
+                    ? p.date.slice(0, 10)
+                    : new Date().toISOString().slice(0, 10),
+              });
+            }
+          })
+        );
+
+        // 2. Media massa nasional via Google News RSS (allowlisted endpoint, filtered strictly for Al-Aqsha/Palestina/Adara)
+        try {
+          const rssUrl =
+            'https://news.google.com/rss/search?q=%22Komunitas+Pecinta+Al+Aqsha%22+OR+(%22KPA+Tangerang%22+Adara)+OR+(%22KPA+Kota+Tangerang%22+Palestina)&hl=id&gl=ID&ceid=ID:id';
+          const rssResp = await fetch(rssUrl, { signal: AbortSignal.timeout(timeoutMs) });
+          if (rssResp.ok) {
+            const xml = await rssResp.text();
+            const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
+            for (const block of items.slice(0, 10)) {
+              const rawTitle = (block.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '';
+              const rawLink = (block.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || '';
+              const rawPub = (block.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1] || '';
+              const rawSource = (block.match(/<source[^>]*>([\s\S]*?)<\/source>/) || [])[1] || '';
+              const rawDesc = (block.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || '';
+
+              const link = decodeHtmlText(rawLink);
+              if (!link || !isSafeUrl(link, false)) continue;
+              const title = decodeHtmlText(rawTitle).replace(/\s+-\s+[^-]+$/, '').slice(0, 240);
+              const desc = decodeHtmlText(rawDesc).slice(0, 400);
+              const combined = `${title} ${desc}`;
+              if (!title || !/(al[- ]?aqsh?a|palestin|adara)/i.test(combined)) continue;
+
+              const sourceName = decodeHtmlText(rawSource) || 'Media Nasional';
+              const parsedDate = rawPub ? new Date(rawPub) : new Date();
+              const publishedAt = Number.isNaN(parsedDate.getTime())
+                ? new Date().toISOString().slice(0, 10)
+                : parsedDate.toISOString().slice(0, 10);
+
+              let domain = 'news.google.com';
+              try {
+                domain = new URL(link).hostname.replace(/^www\./, '');
+              } catch {
+                // ignore
+              }
+              const isAdara = domain.includes('adararelief.com') || /adara/i.test(sourceName);
+              candidates.push({
+                title,
+                sourceName,
+                sourceDomain: domain,
+                sourceType: isAdara ? 'adara' : 'external',
+                articleUrl: link,
+                coverImage: isAdara
+                  ? '/assets/aistudio/Adara_Logo-01_702d103f.png'
+                  : '/src/assets/images/hero_alaqsha_tangerang_1796451597494.jpg',
+                summary: desc || title,
+                publishedAt,
+              });
+            }
+          }
+        } catch {
+          // ignore RSS errors silently
+        }
+
+        if (candidates.length === 0) {
+          lastLiveNewsSyncAt = Date.now();
+          return 0;
+        }
+
+        const addedCount = await mutateDatabase((db) => {
+          if (!Array.isArray(db.newsArticles)) {
+            db.newsArticles = [];
+          }
+          const existingUrls = new Set(
+            db.newsArticles.map((n) => n.articleUrl.replace(/\/+$/, '').toLowerCase())
+          );
+          let added = 0;
+          for (const item of candidates) {
+            const norm = item.articleUrl.replace(/\/+$/, '').toLowerCase();
+            if (existingUrls.has(norm)) continue;
+            db.newsArticles.push({
+              id: safeId('news'),
+              ...item,
+              isDummy: false,
+            });
+            existingUrls.add(norm);
+            added += 1;
+          }
+          db.newsArticles.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+          return added;
+        });
+
+        lastLiveNewsSyncAt = Date.now();
+        return addedCount;
+      } finally {
+        liveNewsSyncPromise = null;
+      }
+    })();
+
+    return liveNewsSyncPromise;
+  }
+
+  // =====================================================
   // PUBLIC ROUTES
   // =====================================================
   app.get('/api/public/overview', async (_req, res) => {
     try {
+      await Promise.race([
+        syncLiveKpaNews(2500).catch(() => 0),
+        new Promise<void>((resolve) => setTimeout(resolve, 2600)),
+      ]);
       const db = await readDatabase();
       res.json(buildPublicPayload(db));
     } catch {
@@ -1496,82 +1674,10 @@ function registerRoutes(app: express.Express) {
     requireAuth(['super_admin', 'admin', 'editor']),
     async (_req, res) => {
       try {
-        // Hardcoded official Adara Relief WordPress endpoint (SSRF-safe allowlist)
-        const endpoint =
-          'https://adararelief.com/wp-json/wp/v2/posts?_embed=1&search=KPA+Tangerang&per_page=10';
-        const response = await fetch(endpoint, { signal: AbortSignal.timeout(8000) });
-        if (!response.ok) {
-          res.status(502).json({ error: 'Gagal menghubungi portal berita Adara Relief.' });
-          return;
-        }
-        const posts = (await response.json()) as Array<{
-          id?: number;
-          date?: string;
-          link?: string;
-          title?: { rendered?: string };
-          excerpt?: { rendered?: string };
-          content?: { rendered?: string };
-          _embedded?: { 'wp:featuredmedia'?: Array<{ source_url?: string }> };
-        }>;
-
-        const decodeHtml = (raw: string): string =>
-          raw
-            .replace(/<[^>]+>/g, ' ')
-            .replace(/&#8211;|&ndash;/g, '–')
-            .replace(/&#8212;|&mdash;/g, '—')
-            .replace(/&#8217;|&#8216;/g, "'")
-            .replace(/&#8220;|&#8221;|&quot;/g, '"')
-            .replace(/&amp;/g, '&')
-            .replace(/&nbsp;/g, ' ')
-            .replace(/\s+/g, ' ')
-            .trim();
-
-        const addedCount = await mutateDatabase((db) => {
-          if (!Array.isArray(db.newsArticles)) {
-            db.newsArticles = [];
-          }
-          const existingUrls = new Set(db.newsArticles.map((n) => n.articleUrl.replace(/\/+$/, '')));
-          let added = 0;
-
-          for (const p of posts) {
-            const link = typeof p.link === 'string' ? p.link.trim() : '';
-            if (!link || !isSafeUrl(link, false)) continue;
-            const normalizedLink = link.replace(/\/+$/, '');
-            if (existingUrls.has(normalizedLink)) continue;
-
-            const title = decodeHtml(p.title?.rendered || '').slice(0, 240);
-            const fullText = decodeHtml(p.content?.rendered || '');
-            const summary = decodeHtml(p.excerpt?.rendered || '').slice(0, 400);
-            if (!title || !/tangerang/i.test(`${title} ${fullText}`)) continue;
-
-            const rawThumb = p._embedded?.['wp:featuredmedia']?.[0]?.source_url || '';
-            const coverImage = isSafeUrl(rawThumb, true) && rawThumb
-              ? rawThumb
-              : '/assets/aistudio/Adara_Logo-01_702d103f.png';
-
-            db.newsArticles.push({
-              id: safeId('news'),
-              title,
-              sourceName: 'Adara Relief International',
-              sourceDomain: 'adararelief.com',
-              sourceType: 'adara',
-              articleUrl: link,
-              coverImage,
-              summary: summary || title,
-              publishedAt: typeof p.date === 'string' ? p.date.slice(0, 10) : new Date().toISOString().slice(0, 10),
-              isDummy: false,
-            });
-            existingUrls.add(normalizedLink);
-            added += 1;
-          }
-
-          db.newsArticles.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-          return added;
-        });
-
+        const addedCount = await syncLiveKpaNews(8000, true);
         res.json({ ok: true, addedCount });
       } catch {
-        res.status(502).json({ error: 'Terjadi gangguan saat menyinkronkan berita dari adararelief.com.' });
+        res.status(502).json({ error: 'Terjadi gangguan saat menyinkronkan berita dari media online.' });
       }
     }
   );
