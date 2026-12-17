@@ -11,6 +11,7 @@ import { ActivitiesPage } from './pages/ActivitiesPage.tsx';
 import { AdaraPage } from './pages/AdaraPage.tsx';
 import { ProgramsHubPage } from './pages/ProgramsHubPage.tsx';
 import { DocumentationPage } from './pages/DocumentationPage.tsx';
+import { StorePage } from './pages/StorePage.tsx';
 import { SupportersStoriesPage } from './pages/SupportersStoriesPage.tsx';
 import { VolunteerJoinPage } from './pages/VolunteerJoinPage.tsx';
 import { WakafOrbitPage } from './pages/WakafOrbitPage.tsx';
@@ -127,8 +128,11 @@ export default function App() {
     if (currentPath === '/dokumentasi') {
       return <DocumentationPage data={siteData} onNavigate={navigate} />;
     }
-    if (currentPath === '/mitra-donatur') {
-      return <SupportersStoriesPage data={siteData} onNavigate={navigate} />;
+    if (currentPath === '/store') {
+      return <StorePage />;
+    }
+    if (currentPath === '/penghargaan' || currentPath === '/mitra-donatur') {
+      return <SupportersStoriesPage data={siteData} />;
     }
     if (currentPath === '/bergabung') {
       return <VolunteerJoinPage data={siteData} />;
@@ -147,14 +151,14 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#171717]">
+    <div className="min-h-screen flex flex-col bg-white text-[#171717] overflow-x-clip">
       <WelcomeSplash
         visible={showWelcome}
         vision={siteData.profile.vision}
         onDismiss={() => setShowWelcome(false)}
       />
       <Navbar currentPath={currentPath} onNavigate={navigate} />
-      <main className="flex-1">{renderPage()}</main>
+      <main className="flex-1 min-w-0">{renderPage()}</main>
       <Footer profile={siteData.profile} onNavigate={navigate} />
       <FloatingWhatsApp
         phoneNumber={siteData.profile.whatsappNumber}

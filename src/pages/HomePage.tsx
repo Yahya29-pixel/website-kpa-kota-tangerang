@@ -5,9 +5,7 @@ import {
   Compass,
   Copy,
   ExternalLink,
-  Facebook,
   HandHeart,
-  Instagram,
   MessageCircle,
   Network,
   Newspaper,
@@ -87,6 +85,11 @@ const COLLABORATION_PARTNERS_ROW_1: CollaborationPartner[] = [
     logoUrl: '/assets/aistudio/fkmt_dki_clean.png',
     bgClass: 'bg-white border border-neutral-100',
   },
+  {
+    name: 'HCQ Rumah Tahfizh Nurul Iman',
+    logoUrl: '/assets/aistudio/rt_nurul_iman_c1767be3.jpeg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
 ];
 
 const COLLABORATION_PARTNERS_ROW_2: CollaborationPartner[] = [
@@ -140,6 +143,16 @@ const COLLABORATION_PARTNERS_ROW_2: CollaborationPartner[] = [
     logoUrl: '/assets/aistudio/literasi_emas_clean.png',
     bgClass: 'bg-white border border-neutral-100',
   },
+  {
+    name: 'TPQ / TKQ Nurul Iman Kunciran',
+    logoUrl: '/assets/aistudio/tkit_nurul_iman_bfa5345e.jpeg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'Dandelion Publishing',
+    logoUrl: '/assets/aistudio/dandelion_publishing_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
 ];
 
 const PARTNER_TRACK_1 = COLLABORATION_PARTNERS_ROW_1;
@@ -178,18 +191,39 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
     setTimeout(() => setCopiedRek(false), 2000);
   };
 
-  const recentActivities = activities.slice(0, 3);
-  const galleryHighlights = [...documents]
+  const sortedActivities = [...activities].sort((a, b) =>
+    (b.date || '').localeCompare(a.date || '')
+  );
+  const recentActivities = sortedActivities.slice(0, 3);
+  const galleryPhotos = [...documents]
     .filter((doc) => doc.category === 'Galeri Foto' || doc.category === 'Galeri Video')
-    .sort((a, b) => (b.uploadedAt || '').localeCompare(a.uploadedAt || ''))
-    .slice(0, 6);
+    .sort((a, b) => (b.uploadedAt || '').localeCompare(a.uploadedAt || ''));
+
+  const homeActivityPhotos = (() => {
+    const items: Array<{ id: string; title: string; image: string }> = [];
+    const seenImgs = new Set<string>();
+
+    for (const act of sortedActivities) {
+      if (items.length >= 9) break;
+      if (act.coverImage && !seenImgs.has(act.coverImage)) {
+        seenImgs.add(act.coverImage);
+        items.push({ id: act.id, title: act.title, image: act.coverImage });
+      }
+    }
+
+    for (const doc of galleryPhotos) {
+      if (items.length >= 9) break;
+      const img = doc.thumbnailUrl || doc.fileUrl;
+      if (img && !seenImgs.has(img)) {
+        seenImgs.add(img);
+        items.push({ id: doc.id, title: doc.title, image: img });
+      }
+    }
+
+    return items;
+  })();
+
   const featuredNews = newsArticles.slice(0, 3);
-  const igUrl = sanitizeExternalUrl(
-    profile.instagramUrl || 'https://www.instagram.com/kpakotatangerang/'
-  );
-  const fbUrl = sanitizeExternalUrl(
-    profile.facebookUrl || 'https://www.facebook.com/KPAKotaTangerang'
-  );
 
   return (
     <div>
@@ -204,26 +238,26 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
           <div className="absolute inset-0 bg-gradient-to-r from-[#171717] via-[#171717]/80 to-[#171717]/35" />
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32">
-          <div className="max-w-3xl space-y-6">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-24 lg:py-32">
+          <div className="max-w-3xl space-y-5 sm:space-y-6">
             <p className="text-xs sm:text-sm font-semibold tracking-widest uppercase text-[#F9C928]">
               Komunitas Pecinta Al Aqsha · Kota Tangerang
             </p>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.12] text-white">
+            <h1 className="text-2xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.14] text-white">
               {profile.vision}
             </h1>
 
-            <p className="text-base sm:text-lg text-neutral-200 leading-relaxed max-w-2xl">
+            <p className="text-sm sm:text-lg text-neutral-200 leading-relaxed max-w-2xl">
               KPA Kota Tangerang hadir sebagai ruang kolaborasi, edukasi, dan gerakan
               kecintaan untuk memudahkan masyarakat berkontribusi nyata bagi Palestina.
             </p>
 
-            <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
+            <div className="pt-2 flex flex-wrap items-center gap-2.5 sm:gap-4">
               <button
                 type="button"
                 onClick={() => onNavigate('/kontak')}
-                className="px-6 py-3.5 rounded-md bg-[#F9C928] hover:bg-[#e5b61f] text-[#171717] text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                className="px-5 sm:px-6 py-3 sm:py-3.5 rounded-md bg-[#F9C928] hover:bg-[#e5b61f] text-[#171717] text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>Dukung Gerakan KPA</span>
                 <ArrowRight className="w-4 h-4" />
@@ -232,18 +266,22 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('/program')}
-                className="px-6 py-3.5 rounded-md border border-white/30 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="px-5 sm:px-6 py-3 sm:py-3.5 rounded-md border border-white/30 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 Lihat Program Kami
               </button>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('/tentang')}
-                className="px-4 py-3.5 text-sm font-semibold text-neutral-200 hover:text-[#F9C928] underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap"
+              <a
+                href="/tentang"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/tentang');
+                }}
+                aria-label="Kenali KPA — Buka halaman Tentang KPA"
+                className="px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold text-neutral-200 hover:text-[#F9C928] underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap"
               >
                 Kenali KPA
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -421,13 +459,6 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                     <span>Profil & Struktur KPA</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/adara')}
-                    className="px-4 py-2 rounded-md border border-[#00A9B5] text-[#00828b] hover:bg-[#00A9B5]/10 text-xs font-semibold transition-colors cursor-pointer"
-                  >
-                    Kegiatan Adara
-                  </button>
                 </div>
               </div>
             </div>
@@ -557,10 +588,10 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
           )}
 
           {hasBankInfo && (
-            <div className="bg-white rounded-xl border border-neutral-200 p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-              <div className="flex items-start sm:items-center gap-4">
-                <BsiLogo />
-                <div className="space-y-1">
+            <div className="bg-white rounded-xl border border-neutral-200 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4 min-w-0">
+                <BsiLogo className="w-fit" />
+                <div className="space-y-1 min-w-0">
                   <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
                     Rekening Resmi Donasi KPA
                   </p>
@@ -568,10 +599,10 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                     <span className="text-sm font-bold text-[#171717]">
                       {profile.paymentInfo.bankName}
                     </span>
-                    <span className="font-mono text-xl sm:text-2xl font-extrabold text-[#171717] tabular-nums tracking-tight">
+                    <span className="font-mono text-lg sm:text-2xl font-extrabold text-[#171717] tabular-nums tracking-tight break-all sm:break-normal">
                       {profile.paymentInfo.accountNumber}
                     </span>
-                    <span className="text-sm font-semibold text-neutral-700">
+                    <span className="text-xs sm:text-sm font-semibold text-neutral-700">
                       a.n. {profile.paymentInfo.accountHolder}
                     </span>
                   </div>
@@ -618,136 +649,81 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
           )}
 
           {/* Sinergi Wakaf Orbit & Kegiatan Terbaru Spotlight */}
-          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 bg-white rounded-xl border border-neutral-200 p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
-              <div className="sm:col-span-6 flex flex-col justify-between gap-5">
-                <div className="space-y-3">
-                  <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
-                    Program Strategis Berkelanjutan
-                  </p>
-                  <h3 className="text-xl sm:text-2xl font-bold text-[#171717]">
-                    {data.wakafOrbit.headline}
-                  </h3>
-                  <p className="text-sm text-neutral-600 leading-relaxed">
-                    {data.wakafOrbit.subheadline}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('/wakaf-orbit')}
-                    className="px-5 py-2.5 rounded-md bg-[#F9C928] hover:bg-[#e5b61f] text-[#171717] text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <span>Pelajari Sinergi Wakaf Orbit</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <a
-                    href={sanitizeExternalUrl(profile.wakafOrbitUrl)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2.5 rounded-md border border-neutral-300 hover:border-[#171717] text-[#171717] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
-                  >
-                    <span>Website Wakaf Orbit</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                </div>
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-4 bg-white rounded-xl border border-neutral-200 p-5 sm:p-6 space-y-4">
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-semibold tracking-widest uppercase text-[#009B50]">
+                  Program Strategis Berkelanjutan
+                </p>
+                <h3 className="text-lg sm:text-xl font-bold text-[#171717]">
+                  {data.wakafOrbit.headline}
+                </h3>
+                <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+                  {data.wakafOrbit.subheadline}
+                </p>
               </div>
 
-              <figure className="sm:col-span-6 space-y-2">
+              <figure className="space-y-1.5">
                 <MediaFrame
-                  src="/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg"
-                  alt="Penyaluran bantuan HHR Wakaf Orbit untuk anak-anak Palestina di pengungsian Palestina Yordania, 2025"
-                  className="w-full aspect-[4/3] rounded-xl border border-neutral-200"
+                  src={data.wakafOrbit.heroImage || '/assets/aistudio/cover_program_Wakaf_Orbit_19346166.jpg'}
+                  alt="Cover Program Sinergi Wakaf Orbit KPA Kota Tangerang"
+                  className="w-full aspect-video rounded-lg border border-neutral-200"
                 />
                 <figcaption className="text-[11px] text-neutral-500 leading-snug">
-                  Penyaluran bantuan HHR Wakaf Orbit untuk anak-anak Palestina di pengungsian Palestina Yordania, 2025
+                  Wakaf Orbit · Melangkah Bersama untuk Masa Depan Umat
                 </figcaption>
               </figure>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/wakaf-orbit')}
+                  className="px-4 py-2 rounded-md bg-[#F9C928] hover:bg-[#e5b61f] text-[#171717] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>Pelajari Wakaf Orbit</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <a
+                  href={sanitizeExternalUrl(profile.wakafOrbitUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3.5 py-2 rounded-md border border-neutral-300 hover:border-[#171717] text-[#171717] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                >
+                  <span>Website Wakaf Orbit</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </div>
 
-            <div className="lg:col-span-5 bg-white rounded-xl border border-neutral-200 p-6 sm:p-8 flex flex-col justify-between gap-5">
+            <div className="lg:col-span-8 bg-white rounded-xl border border-neutral-200 p-5 sm:p-7 flex flex-col justify-between gap-5">
               <div className="space-y-4">
-                <p className="text-xs font-semibold tracking-widest uppercase text-[#E5242B]">
-                  Kegiatan Terbaru
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <figure className="space-y-1.5">
-                    <MediaFrame
-                      src="/assets/aistudio/Penyaluran_Winter_Relief__2-5_Desember_2026_a1adb3e5.jpg"
-                      alt="Penyaluran Winter Relief, 2-5 Desember 2026"
-                      className="w-full aspect-video rounded-xl border border-neutral-200"
-                      imgClassName="w-full h-full object-cover object-center"
-                    />
-                    <figcaption className="text-[11px] text-neutral-500 leading-snug">
-                      Penyaluran Winter Relief, 2-5 Desember 2026
-                    </figcaption>
-                  </figure>
-                  <figure className="space-y-1.5">
-                    <MediaFrame
-                      src="/assets/aistudio/Program_Tabungan_Qurban_BBQ_KPA_2027.jpg"
-                      alt="Program Tabungan Qurban BBQ KPA 2027"
-                      className="w-full aspect-[4/3] rounded-xl border border-neutral-200"
-                      imgClassName="w-full h-full object-cover object-[center_20%]"
-                    />
-                    <figcaption className="text-[11px] text-neutral-500 leading-snug">
-                      Program Tabungan Qurban BBQ KPA 2027
-                    </figcaption>
-                  </figure>
-                  <figure className="space-y-1.5">
-                    <MediaFrame
-                      src="/assets/aistudio/Penyaluran_Bantuan_Bencana_Aceh_Tamiang.jpg"
-                      alt="Penyaluran Bantuan Bencana Aceh Tamiang"
-                      className="w-full aspect-video rounded-xl border border-neutral-200"
-                      imgClassName="w-full h-full object-cover object-center"
-                    />
-                    <figcaption className="text-[11px] text-neutral-500 leading-snug">
-                      Penyaluran Bantuan Bencana Aceh Tamiang
-                    </figcaption>
-                  </figure>
-                  <figure className="space-y-1.5">
-                    <MediaFrame
-                      src="/assets/aistudio/Reward_KPA_di_Rakor_Komunitas-_Adara__13_Januari_2025_03d317a6.jpeg"
-                      alt="Reward KPA di Rakor Komunitas- Adara, 13 Januari 2025"
-                      className="w-full aspect-[4/3] rounded-xl border border-neutral-200"
-                      imgClassName="w-full h-full object-cover object-center"
-                    />
-                    <figcaption className="text-[11px] text-neutral-500 leading-snug">
-                      Reward KPA di Rakor Komunitas- Adara, 13 Januari 2025
-                    </figcaption>
-                  </figure>
-                  <figure className="space-y-1.5">
-                    <MediaFrame
-                      src="/assets/aistudio/Delegasi_Indonesia_untuk_konferensi_internasional_Al_Quds_dan_Palestina__Istanbul__Turki__18-20_Mei_2024_ba59aff8.jpg"
-                      alt="Delegasi Indonesia untuk konferensi internasional Al Quds dan Palestina, Istanbul, Turki, 18-20 Mei 2024"
-                      className="w-full aspect-video rounded-xl border border-neutral-200"
-                      imgClassName="w-full h-full object-cover object-center"
-                    />
-                    <figcaption className="text-[11px] text-neutral-500 leading-snug">
-                      Delegasi Indonesia untuk konferensi internasional Al Quds dan Palestina, Istanbul, Turki, 18-20 Mei 2024
-                    </figcaption>
-                  </figure>
-                  <figure className="space-y-1.5">
-                    <MediaFrame
-                      src="/assets/aistudio/Penyaluran_Bagi-Bagi_Qurban_2024_di_Lebanon_4bd184c6.jpg"
-                      alt="Penyaluran Bagi-Bagi Qurban di Lebanon 2024"
-                      className="w-full aspect-[4/3] rounded-xl border border-neutral-200"
-                      imgClassName="w-full h-full object-cover object-center"
-                    />
-                    <figcaption className="text-[11px] text-neutral-500 leading-snug">
-                      Penyaluran Bagi-Bagi Qurban di Lebanon 2024
-                    </figcaption>
-                  </figure>
-                  <figure className="space-y-1.5">
-                    <MediaFrame
-                      src="/assets/aistudio/Aksi_Solidaritas_Palestina_8_Januari_2024.jpg"
-                      alt="Membawa rombongan masyarakat Tangerang pada Aksi Solidaritas Palestina, 8 Januari 2024"
-                      className="w-full aspect-[4/3] rounded-xl border border-neutral-200"
-                      imgClassName="w-full h-full object-cover object-center"
-                    />
-                    <figcaption className="text-[11px] text-neutral-500 leading-snug">
-                      Membawa rombongan masyarakat Tangerang pada Aksi Solidaritas Palestina, 8 Januari 2024
-                    </figcaption>
-                  </figure>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs font-semibold tracking-widest uppercase text-[#E5242B]">
+                    Kegiatan Terbaru
+                  </p>
+                  <span className="text-[11px] font-medium text-neutral-500 tabular-nums">
+                    {homeActivityPhotos.length} Dokumentasi Kegiatan
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3.5">
+                  {homeActivityPhotos.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onNavigate('/kegiatan')}
+                      className="text-left group space-y-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171717] rounded-xl"
+                    >
+                      <MediaFrame
+                        src={item.image}
+                        alt={item.title}
+                        className="w-full aspect-[4/3] rounded-xl border border-neutral-200"
+                        imgClassName="w-full h-full object-cover object-[center_22%] transition-transform duration-200 group-hover:scale-[1.02]"
+                      />
+                      <span className="block text-[11px] text-neutral-600 group-hover:text-[#171717] leading-snug line-clamp-2">
+                        {item.title}
+                      </span>
+                    </button>
+                  ))}
                 </div>
                 <ul className="divide-y divide-neutral-100 pt-1">
                   {recentActivities.slice(0, 2).map((act) => (
@@ -778,85 +754,6 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               </button>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* G. JEJAK VISUAL & DOKUMENTASI KPA */}
-      <section className="py-16 sm:py-20 bg-neutral-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold tracking-widest uppercase text-[#E5242B]">
-                Dokumentasi & Media Sosial Resmi
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
-                Jejak Visual KPA Kota Tangerang
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <a
-                href={igUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-md bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
-              >
-                <Instagram className="w-4 h-4" />
-                <span>Follow Instagram KPA</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href={fbUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2.5 rounded-md border border-neutral-300 bg-white hover:border-[#171717] text-[#171717] text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
-              >
-                <Facebook className="w-4 h-4" />
-                <span>Fanpage Facebook KPA</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-              <button
-                type="button"
-                onClick={() => onNavigate('/dokumentasi')}
-                className="px-4 py-2.5 rounded-md border border-neutral-300 bg-white hover:bg-neutral-100 text-[#171717] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                Pusat Dokumentasi
-              </button>
-            </div>
-          </div>
-
-          {galleryHighlights.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {galleryHighlights.map((doc) => (
-                <button
-                  key={doc.id}
-                  type="button"
-                  onClick={() => onNavigate('/dokumentasi')}
-                  className="group text-left bg-white rounded-xl border border-neutral-200 overflow-hidden flex flex-col justify-between hover:border-[#171717] transition-colors cursor-pointer"
-                >
-                  <MediaFrame
-                    src={doc.thumbnailUrl || doc.fileUrl}
-                    alt={doc.title}
-                    className="aspect-[16/10] w-full"
-                    imgClassName="w-full h-full object-cover object-[center_25%]"
-                  />
-                  <div className="p-5 space-y-2">
-                    <p className="text-xs text-neutral-500">
-                      <span className="font-semibold text-[#171717]">{doc.subCategory}</span>
-                      <span aria-hidden="true"> · </span>
-                      <span>{formatDateId(doc.uploadedAt)}</span>
-                    </p>
-                    <h3 className="text-base font-bold text-[#171717] leading-snug line-clamp-2 group-hover:text-[#E5242B] transition-colors">
-                      {doc.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-neutral-600 line-clamp-2 leading-relaxed">
-                      {doc.description}
-                    </p>
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
         </div>
       </section>
 

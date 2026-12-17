@@ -89,12 +89,6 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>Status: {selectedProgram.status}</span>
-                  {selectedProgram.isDummy && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span>Data Contoh Preview</span>
-                    </>
-                  )}
                 </div>
                 <h1 className="text-2xl sm:text-4xl font-extrabold text-[#171717] leading-tight">
                   {selectedProgram.title}

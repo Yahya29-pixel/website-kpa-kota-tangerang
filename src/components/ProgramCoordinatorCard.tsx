@@ -13,6 +13,7 @@ const DEFAULT_PROGRAM_COVERS: Record<string, string> = {
   'pj-1': '/assets/aistudio/Cover_program_DYP_2_98dbc711.jpg',
   'pj-2': '/assets/aistudio/cover_program_Hidupkan_Ahlul_Quran_81d56127.jpg',
   'pj-3': '/assets/aistudio/BBQ_c1f5aa5f.jpg',
+  'pj-5': '/assets/aistudio/Cover_kolak_ramadhan_745550a1.jpg',
   'pj-6': '/assets/aistudio/cover_program_Donasi_Palestina_de014dfe.jpg',
   'pj-12': '/assets/aistudio/Cover_Jurnalistik_a8ede013.jpg',
 };

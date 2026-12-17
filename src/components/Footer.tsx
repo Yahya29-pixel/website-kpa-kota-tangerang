@@ -60,7 +60,7 @@ export function Footer({ profile, onNavigate }: FooterProps) {
 
             <div className="pt-3 border-t border-neutral-800">
               <p className="text-xs font-semibold tracking-wider text-[#F9C928] uppercase mb-1.5">
-                Misi Resmi KPA
+                Misi Kami
               </p>
               <p className="text-base font-semibold text-white leading-snug">
                 “{profile.vision}”
@@ -120,7 +120,7 @@ export function Footer({ profile, onNavigate }: FooterProps) {
                 { label: 'Tentang KPA', path: '/tentang' },
                 { label: 'Kegiatan KPA', path: '/kegiatan' },
                 { label: 'Kegiatan Adara', path: '/adara' },
-                { label: 'Mitra & Donatur', path: '/mitra-donatur' },
+                { label: 'Penghargaan', path: '/penghargaan' },
                 { label: 'Bergabung Relawan', path: '/bergabung' },
               ].map((link) => (
                 <li key={link.path}>
@@ -149,6 +149,7 @@ export function Footer({ profile, onNavigate }: FooterProps) {
                 { label: 'Program Unggulan', path: '/program' },
                 { label: 'Sinergi Wakaf Orbit', path: '/wakaf-orbit' },
                 { label: 'Galeri & Materi PDF', path: '/dokumentasi' },
+                { label: 'Store KPA', path: '/store' },
                 { label: 'Kontak Sekretariat', path: '/kontak' },
               ].map((link) => (
                 <li key={link.path}>

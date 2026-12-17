@@ -190,6 +190,7 @@ const DEFAULT_PROGRAM_COVERS: Record<string, string> = {
   'pj-1': '/assets/aistudio/Cover_program_DYP_2_98dbc711.jpg',
   'pj-2': '/assets/aistudio/cover_program_Hidupkan_Ahlul_Quran_81d56127.jpg',
   'pj-3': '/assets/aistudio/BBQ_c1f5aa5f.jpg',
+  'pj-5': '/assets/aistudio/Cover_kolak_ramadhan_745550a1.jpg',
   'pj-6': '/assets/aistudio/cover_program_Donasi_Palestina_de014dfe.jpg',
   'pj-12': '/assets/aistudio/Cover_Jurnalistik_a8ede013.jpg',
 };
@@ -234,7 +235,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       id: 'pj-5',
       programName: 'Kolak Ramadhan',
       categoryTag: 'Program Ramadhan',
-      coverImage: '',
+      coverImage: DEFAULT_PROGRAM_COVERS['pj-5'],
       description: 'Gerakan berbagi keberkahan dan solidaritas Ramadhan bersama masyarakat Kota Tangerang.',
       contacts: [
         { name: 'Nancy Pangeran', whatsapp: '+62 878-6295-8978' },
@@ -597,18 +598,28 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       isDummy: false,
     });
   }
+  const wakafOrbitCoverImg = '/assets/aistudio/cover_program_Wakaf_Orbit_19346166.jpg';
   const yordaniaImg =
     '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg';
   const yordaniaCaption =
     'Penyaluran bantuan HHR Wakaf Orbit untuk anak-anak Palestina di pengungsian Palestina Yordania, 2025';
-  if (
-    parsed.wakafOrbit &&
-    parsed.wakafOrbit.heroImage === '/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg'
-  ) {
-    parsed.wakafOrbit.heroImage = yordaniaImg;
+  if (parsed.wakafOrbit) {
+    if (
+      parsed.wakafOrbit.heroImage === '/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg' ||
+      parsed.wakafOrbit.heroImage === yordaniaImg
+    ) {
+      parsed.wakafOrbit.heroImage = wakafOrbitCoverImg;
+    }
+    const aiWakafImages = new Set([
+      '/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg',
+      '/src/assets/images/program_ota_alquran_1796451599790.jpg',
+    ]);
+    const cleanedGallery = (parsed.wakafOrbit.galleryImages || []).filter(
+      (img) => !aiWakafImages.has(img) && img !== wakafOrbitCoverImg
+    );
     parsed.wakafOrbit.galleryImages = [
       yordaniaImg,
-      ...(parsed.wakafOrbit.galleryImages || []).filter((img) => img !== yordaniaImg),
+      ...cleanedGallery.filter((img) => img !== yordaniaImg),
     ];
   }
   if (
@@ -1029,6 +1040,55 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       isDummy: false,
     });
   }
+  const plaqueImg =
+    '/assets/aistudio/DONASI_TERBANYAK_KETIGA_DARI_DELAPAN_BELAS_KOMUNITAS_28d51cd2.jfif';
+  if (
+    Array.isArray(parsed.awards) &&
+    !parsed.awards.some((a) => a.id === 'award-jejaring-kemitraan-terkuat')
+  ) {
+    parsed.awards.push({
+      id: 'award-jejaring-kemitraan-terkuat',
+      title: 'Terkuat dalam Jejaring dan Kemitraan Strategis (Donasi Terbanyak Ke-3 dari 18 Komunitas)',
+      issuer: 'Adara Relief International',
+      year: '2025',
+      description:
+        'Penghargaan atas dedikasi serta kontribusi luar biasa dalam membersamai perjuangan Ibu dan Anak Palestina.',
+      imageUrl: plaqueImg,
+      isDummy: false,
+    });
+  }
+  const subsidiKonfImg = '/assets/aistudio/WhatsApp_Image_2026-12-16_at_06.41.16_f60e502f.jpeg';
+  if (
+    Array.isArray(parsed.awards) &&
+    !parsed.awards.some((a) => a.id === 'award-apresiasi-subsidi-konferensi-2026')
+  ) {
+    parsed.awards.push({
+      id: 'award-apresiasi-subsidi-konferensi-2026',
+      title: 'Apresiasi untuk Komunitas · Dukungan Subsidi Perjalanan Konferensi Rp 10.000.000',
+      issuer: 'Adara Relief International',
+      year: '2026',
+      description:
+        'Dukungan subsidi perjalanan konferensi senilai Rp 10.000.000 untuk Komunitas Pecinta Al Aqsha Kota Tangerang (berlaku hingga 31 Desember 2026).',
+      imageUrl: subsidiKonfImg,
+      isDummy: false,
+    });
+  }
+  const programTerbanyakImg = '/assets/aistudio/Apresiasi_Program_Terbanyak_a3b7fee0.jpeg';
+  if (
+    Array.isArray(parsed.awards) &&
+    !parsed.awards.some((a) => a.id === 'award-program-terbanyak')
+  ) {
+    parsed.awards.push({
+      id: 'award-program-terbanyak',
+      title: 'Penghargaan Komunitas: Program Terbanyak',
+      issuer: 'Adara Relief International',
+      year: '2025',
+      description:
+        'Penghargaan Komunitas Program Terbanyak kepada Komunitas Pecinta Al-Aqsa oleh Hj. Nurjanah Hulwani, S.Ag., M.E.',
+      imageUrl: programTerbanyakImg,
+      isDummy: false,
+    });
+  }
   if (Array.isArray(parsed.awards)) {
     const removedPreviewAwardIds = new Set(['award-1', 'award-2']);
     parsed.awards = parsed.awards.filter((a) => !removedPreviewAwardIds.has(a.id));
@@ -1341,9 +1401,9 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         location: 'Tangerang Raya',
         coverImage: '/src/assets/images/success_story_impact_1796451599292.jpg',
         summary:
-          '[Data Contoh Preview] Sinergi KPA Kota Tangerang bersama Adara Relief International dalam menggalang kecintaan publik untuk perlindungan perempuan dan anak di Palestina.',
+          'Sinergi KPA Kota Tangerang bersama Adara Relief International dalam menggalang kecintaan publik untuk perlindungan perempuan dan anak di Palestina.',
         content:
-          '[Data Contoh Preview] Melalui jejaring Komunitas Sahabat Adara, KPA Kota Tangerang memfasilitasi penyaluran bantuan terverifikasi yang berfokus pada kebutuhan dasar keluarga, pendidikan anak yatim, dan layanan kesehatan darurat di Palestina.',
+          'Melalui jejaring Komunitas Sahabat Adara, KPA Kota Tangerang memfasilitasi penyaluran bantuan terverifikasi yang berfokus pada kebutuhan dasar keluarga, pendidikan anak yatim, dan layanan kesehatan darurat di Palestina.',
         galleryImages: ['/src/assets/images/success_story_impact_1796451599292.jpg'],
         externalUrl: 'https://adararelief.com',
         isDummy: true,
@@ -1356,9 +1416,9 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         location: 'Jakarta & Kota Tangerang',
         coverImage: '/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg',
         summary:
-          '[Data Contoh Preview] Forum penyelarasan standar pelaporan, transparansi donasi, serta komunikasi kemanusiaan antara KPA daerah dan tim Adara.',
+          'Forum penyelarasan standar pelaporan, transparansi donasi, serta komunikasi kemanusiaan antara KPA daerah dan tim Adara.',
         content:
-          '[Data Contoh Preview] Pertemuan strategis ini memastikan setiap program yang digulirkan di tingkat kota memiliki alur pertanggungjawaban yang rapi dan dokumentasi yang mudah diakses masyarakat.',
+          'Pertemuan strategis ini memastikan setiap program yang digulirkan di tingkat kota memiliki alur pertanggungjawaban yang rapi dan dokumentasi yang mudah diakses masyarakat.',
         galleryImages: ['/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg'],
         externalUrl: 'https://adararelief.com',
         isDummy: true,
@@ -1372,7 +1432,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         summary:
           'Penyaluran sembako keluarga, air bersih layak minum, dan perlengkapan medis esensial bagi warga terdampak krisis kemanusiaan.',
         description:
-          '[Data Contoh Preview] Program prioritas KPA Kota Tangerang untuk memudahkan masyarakat mengirimkan bantuan pangan darurat dan obat-obatan. Seluruh donasi dicatat dalam sistem dan disalurkan melalui jalur kemanusiaan resmi.',
+          'Program prioritas KPA Kota Tangerang untuk memudahkan masyarakat mengirimkan bantuan pangan darurat dan obat-obatan. Seluruh donasi dicatat dalam sistem dan disalurkan melalui jalur kemanusiaan resmi.',
         coverImage: '/src/assets/images/success_story_impact_1796451599292.jpg',
         targetAmount: 250000000,
         collectedAmount: 162500000,
@@ -1389,7 +1449,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         summary:
           'Program pendampingan berkelanjutan bagi anak yatim dan pelajar penghafal Al-Quran serta pemenuhan kebutuhan hidup dasar.',
         description:
-          '[Data Contoh Preview] Menghubungkan kecintaan keluarga di Tangerang dengan kebutuhan pendidikan dan nafkah anak-anak Palestina melalui skema donasi berkala yang terukur.',
+          'Menghubungkan kecintaan keluarga di Tangerang dengan kebutuhan pendidikan dan nafkah anak-anak Palestina melalui skema donasi berkala yang terukur.',
         coverImage: '/assets/aistudio/Cover_program_DYP_2_98dbc711.jpg',
         targetAmount: 150000000,
         collectedAmount: 114000000,
@@ -1406,7 +1466,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         summary:
           'Penyediaan akses air bersih permanen melalui pembangunan sumur bor di titik krisis air, termasuk penyaluran Aceh Tamiang.',
         description:
-          '[Data Contoh Preview] Menghadirkan solusi air bersih jangka panjang bagi komunitas yang kesulitan air layak konsumsi dan sanitasi.',
+          'Menghadirkan solusi air bersih jangka panjang bagi komunitas yang kesulitan air layak konsumsi dan sanitasi.',
         coverImage: '/src/assets/images/kegiatan_sumur_bor_1796451597603.jpg',
         targetAmount: 120000000,
         collectedAmount: 120000000,
@@ -1437,6 +1497,39 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         imageUrl: '/assets/aistudio/sertifikat_2_b25dacd0.jpeg',
         isDummy: false,
       },
+      {
+        id: 'award-jejaring-kemitraan-terkuat',
+        title:
+          'Terkuat dalam Jejaring dan Kemitraan Strategis (Donasi Terbanyak Ke-3 dari 18 Komunitas)',
+        issuer: 'Adara Relief International',
+        year: '2025',
+        description:
+          'Penghargaan atas dedikasi serta kontribusi luar biasa dalam membersamai perjuangan Ibu dan Anak Palestina.',
+        imageUrl:
+          '/assets/aistudio/DONASI_TERBANYAK_KETIGA_DARI_DELAPAN_BELAS_KOMUNITAS_28d51cd2.jfif',
+        isDummy: false,
+      },
+      {
+        id: 'award-apresiasi-subsidi-konferensi-2026',
+        title:
+          'Apresiasi untuk Komunitas · Dukungan Subsidi Perjalanan Konferensi Rp 10.000.000',
+        issuer: 'Adara Relief International',
+        year: '2026',
+        description:
+          'Dukungan subsidi perjalanan konferensi senilai Rp 10.000.000 untuk Komunitas Pecinta Al Aqsha Kota Tangerang (berlaku hingga 31 Desember 2026).',
+        imageUrl: '/assets/aistudio/WhatsApp_Image_2026-12-16_at_06.41.16_f60e502f.jpeg',
+        isDummy: false,
+      },
+      {
+        id: 'award-program-terbanyak',
+        title: 'Penghargaan Komunitas: Program Terbanyak',
+        issuer: 'Adara Relief International',
+        year: '2025',
+        description:
+          'Penghargaan Komunitas Program Terbanyak kepada Komunitas Pecinta Al-Aqsa oleh Hj. Nurjanah Hulwani, S.Ag., M.E.',
+        imageUrl: '/assets/aistudio/Apresiasi_Program_Terbanyak_a3b7fee0.jpeg',
+        isDummy: false,
+      },
     ],
     donors: [
       {
@@ -1450,7 +1543,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         totalAmount: 25000000,
         joinedDate: '2025-02-10',
         publicConsent: true,
-        notes: '[Data Contoh Preview]',
+        notes: '',
         isDummy: true,
       },
       {
@@ -1464,7 +1557,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         totalAmount: 18500000,
         joinedDate: '2025-04-05',
         publicConsent: true,
-        notes: '[Data Contoh Preview]',
+        notes: '',
         isDummy: true,
       },
       {
@@ -1478,7 +1571,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         totalAmount: 15000000,
         joinedDate: '2025-07-19',
         publicConsent: false,
-        notes: '[Data Contoh Preview — Tidak dipublikasikan ke umum]',
+        notes: 'Tidak dipublikasikan ke umum',
         isDummy: true,
       },
     ],
@@ -1490,7 +1583,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         email: 'relawan-preview@example.com',
         domicile: 'Pinang, Kota Tangerang',
         contributionType: 'Relawan Kegiatan',
-        reason: '[Data Contoh Preview] Ingin berkontribusi aktif dalam kegiatan edukasi dan penyaluran KPA.',
+        reason: 'Ingin berkontribusi aktif dalam kegiatan edukasi dan penyaluran KPA.',
         orgExperience: 'Aktif di organisasi pemuda masjid',
         privacyConsent: true,
         status: 'Aktif',
@@ -1503,7 +1596,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
       subheadline:
         'Mengubah Kecintaan Menjadi Keberkahan Produktif dan Berkelanjutan untuk Palestina.',
       description:
-        '[Data Contoh Preview] Sinergi Wakaf Orbit KPA adalah inisiatif kolaborasi wakaf produktif dan pemberdayaan ekonomi umat yang hasilnya dialirkan secara berkelanjutan untuk menopang operasional dakwah Al-Aqsha, edukasi masyarakat, serta bantuan kemanusiaan Palestina.',
+        'Sinergi Wakaf Orbit KPA adalah inisiatif kolaborasi wakaf produktif dan pemberdayaan ekonomi umat yang hasilnya dialirkan secara berkelanjutan untuk menopang operasional dakwah Al-Aqsha, edukasi masyarakat, serta bantuan kemanusiaan Palestina.',
       objectives: [
         'Membangun kemandirian dukungan program kemanusiaan melalui aset wakaf yang produktif.',
         'Memudahkan masyarakat Kota Tangerang berpartisipasi dalam amal jariyah yang terkelola profesional.',
@@ -1534,12 +1627,9 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
             'Dana wakaf dikelola dalam program sinergi dan laporan perkembangan dibagikan kepada para wakif.',
         },
       ],
-      heroImage:
-        '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg',
+      heroImage: '/assets/aistudio/cover_program_Wakaf_Orbit_19346166.jpg',
       galleryImages: [
         '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg',
-        '/src/assets/images/sinergi_wakaf_orbit_1796451598769.jpg',
-        '/src/assets/images/program_ota_alquran_1796451599790.jpg',
       ],
       whatsappConsultMessage:
         'Halo PJ Wakaf Orbit KPA Kota Tangerang, saya ingin berkonsultasi mengenai program Sinergi Wakaf Orbit KPA.',
@@ -1698,7 +1788,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         fileUrl: '/api/public/sample-pdf/internal-raker',
         thumbnailUrl: '',
         description:
-          '[Data Contoh Preview] Dokumen internal organisasi yang hanya dapat diakses melalui Dashboard Admin.',
+          'Dokumen internal organisasi yang hanya dapat diakses melalui Dashboard Admin.',
         isPublic: false,
         allowDownload: false,
         uploadedAt: '2025-08-25',

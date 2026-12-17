@@ -2,6 +2,7 @@ import { Award as AwardIcon, CheckCircle2, ShieldCheck } from 'lucide-react';
 import type { OrgMember, PublicSitePayload } from '../types.ts';
 import { MediaFrame } from '../components/MediaFrame.tsx';
 import { ProgramCoordinatorCard } from '../components/ProgramCoordinatorCard.tsx';
+import { LogoPhilosophySection } from '../components/LogoPhilosophySection.tsx';
 
 interface AboutPageProps {
   data: PublicSitePayload;
@@ -84,6 +85,9 @@ export function AboutPage({ data, onNavigate }: AboutPageProps) {
           </div>
         </div>
       </section>
+
+      {/* Filosofi Logo KPA Kota Tangerang */}
+      <LogoPhilosophySection surfaceClass="bg-neutral-50 border-b border-neutral-200" />
 
       {/* Misi & Nilai Organisasi */}
       <section className="py-16 bg-neutral-50 border-b border-neutral-200">
@@ -191,7 +195,6 @@ export function AboutPage({ data, onNavigate }: AboutPageProps) {
                                     <span className="font-semibold text-[#171717]">
                                       {node.division}
                                     </span>
-                                    {node.isDummy && <span>Preview</span>}
                                   </div>
                                   <h4 className="text-sm font-bold text-[#171717]">
                                     {node.name}
@@ -212,7 +215,6 @@ export function AboutPage({ data, onNavigate }: AboutPageProps) {
                                     <div className="bg-white rounded-xl border border-neutral-200 p-4 space-y-1.5">
                                       <p className="text-[11px] font-semibold text-neutral-500">
                                         {sub.roleTitle}
-                                        {sub.isDummy ? ' · Preview' : ''}
                                       </p>
                                       <h5 className="text-sm font-bold text-[#171717]">
                                         {sub.name}
@@ -303,12 +305,6 @@ export function AboutPage({ data, onNavigate }: AboutPageProps) {
                     <span>{award.issuer}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono">{award.year}</span>
-                    {award.isDummy && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>Preview</span>
-                      </>
-                    )}
                   </div>
                   <h3 className="text-base font-bold text-[#171717]">{award.title}</h3>
                   {award.description && award.description !== award.title && (

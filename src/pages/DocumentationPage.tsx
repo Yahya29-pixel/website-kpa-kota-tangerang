@@ -1,170 +1,971 @@
 import { useMemo, useState } from 'react';
-import { FileText, Film, Image as ImageIcon, Lock } from 'lucide-react';
-import type { DocumentCategory, PublicSitePayload } from '../types.ts';
+import {
+  ExternalLink,
+  Facebook,
+  FileText,
+  Film,
+  Image as ImageIcon,
+  Instagram,
+  Lock,
+  Newspaper,
+  Play,
+  Search,
+  X,
+  Youtube,
+} from 'lucide-react';
+import type { DocumentItem, NewsArticle, PublicSitePayload } from '../types.ts';
 import { MediaFrame } from '../components/MediaFrame.tsx';
-import { formatDateId } from '../lib/format.ts';
+import { NewsArticleModal } from '../components/NewsArticleModal.tsx';
+import {
+  formatDateId,
+  getYouTubeEmbedUrl,
+  getYouTubeThumbnailUrl,
+  getYouTubeVideoId,
+  sanitizeExternalUrl,
+} from '../lib/format.ts';
 
 interface DocumentationPageProps {
   data: PublicSitePayload;
   onNavigate: (path: string) => void;
 }
 
-const DOC_CATEGORIES: DocumentCategory[] = [
-  'Galeri Foto',
-  'Galeri Video',
-  'Materi PDF',
-  'Laporan Pertanggungjawaban',
-];
+type DocTab = 'Semua' | 'Video & YouTube' | 'Foto' | 'Berita & Liputan' | 'Dokumen & LPJ';
+
+interface UnifiedVideoItem {
+  id: string;
+  title: string;
+  sourceLabel: string;
+  date: string;
+  year: number;
+  videoUrl: string;
+  thumbnailUrl: string;
+  description: string;
+  isYouTube: boolean;
+  linkedNewsArticle?: NewsArticle;
+}
+
+interface UnifiedPhotoItem {
+  id: string;
+  title: string;
+  categoryLabel: string;
+  date: string;
+  year: number;
+  imageUrl: string;
+  description: string;
+}
+
+const OFFICIAL_PROFILE_YOUTUBE_URL = 'https://youtu.be/Qh7fD6W9niE';
+
+function extractYear(dateStr: string | undefined, fallbackYear = 2025): number {
+  if (!dateStr) return fallbackYear;
+  const match = /^(\d{4})/.exec(dateStr.trim());
+  if (match) return Number(match[1]);
+  const parsed = new Date(dateStr);
+  return Number.isNaN(parsed.getTime()) ? fallbackYear : parsed.getFullYear();
+}
 
 export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) {
-  const [selectedCat, setSelectedCat] = useState<string>('Semua');
+  const [selectedTab, setSelectedTab] = useState<DocTab>('Semua');
   const [selectedYear, setSelectedYear] = useState<string>('Semua');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [activeVideo, setActiveVideo] = useState<UnifiedVideoItem | null>(null);
+  const [activePhoto, setActivePhoto] = useState<UnifiedPhotoItem | null>(null);
+  const [selectedNews, setSelectedNews] = useState<NewsArticle | null>(null);
 
-  const years = useMemo(() => {
-    const uniq = Array.from(new Set(data.documents.map((d) => String(d.year)))).sort(
-      (a, b) => Number(b) - Number(a)
-    );
-    return ['Semua', ...uniq];
-  }, [data.documents]);
+  const publicDocs = useMemo(
+    () => (data.documents || []).filter((doc) => doc.isPublic !== false),
+    [data.documents]
+  );
 
-  const filtered = useMemo(() => {
-    return data.documents.filter((doc) => {
-      const catOk = selectedCat === 'Semua' || doc.category === selectedCat;
-      const yrOk = selectedYear === 'Semua' || String(doc.year) === selectedYear;
-      return catOk && yrOk;
+  // 1. Collect all Videos & YouTube links
+  const allVideos = useMemo<UnifiedVideoItem[]>(() => {
+    const items: UnifiedVideoItem[] = [];
+    const seenKeys = new Set<string>();
+
+    const addVideo = (item: UnifiedVideoItem) => {
+      const cleanUrl = sanitizeExternalUrl(item.videoUrl);
+      if (cleanUrl === '#') return;
+      const ytId = getYouTubeVideoId(cleanUrl);
+      const dedupeKey = ytId ? `yt:${ytId}` : cleanUrl;
+      if (seenKeys.has(dedupeKey)) return;
+      seenKeys.add(dedupeKey);
+      items.push({
+        ...item,
+        videoUrl: cleanUrl,
+        isYouTube: Boolean(ytId),
+        thumbnailUrl:
+          item.thumbnailUrl ||
+          (ytId ? getYouTubeThumbnailUrl(cleanUrl) || '' : ''),
+      });
+    };
+
+    // Official KPA Profile Video on YouTube
+    addVideo({
+      id: 'yt-profil-kpa',
+      title: 'Mengenal Lebih Dekat KPA Kota Tangerang (Video Profil Resmi)',
+      sourceLabel: 'YouTube Resmi KPA',
+      date: '2025-11-26',
+      year: 2025,
+      videoUrl: OFFICIAL_PROFILE_YOUTUBE_URL,
+      thumbnailUrl: getYouTubeThumbnailUrl(OFFICIAL_PROFILE_YOUTUBE_URL) || '',
+      description:
+        'Video profil singkat Komunitas Pecinta Al Aqsha (KPA) Kota Tangerang dalam menggerakkan edukasi publik, kolaborasi komunitas, dan aksi kemanusiaan untuk Palestina.',
+      isYouTube: true,
     });
-  }, [data.documents, selectedCat, selectedYear]);
+
+    // News articles with YouTube / video links
+    for (const article of data.newsArticles || []) {
+      const ytId = getYouTubeVideoId(article.articleUrl);
+      if (ytId) {
+        addVideo({
+          id: `video-${article.id}`,
+          title: article.title,
+          sourceLabel: `${article.sourceName} · YouTube`,
+          date: article.publishedAt,
+          year: extractYear(article.publishedAt, 2026),
+          videoUrl: article.articleUrl,
+          thumbnailUrl: article.coverImage || getYouTubeThumbnailUrl(article.articleUrl) || '',
+          description: article.summary,
+          isYouTube: true,
+          linkedNewsArticle: article,
+        });
+      }
+    }
+
+    // Uploaded video documents
+    for (const doc of publicDocs) {
+      if (doc.category === 'Galeri Video' && doc.fileUrl) {
+        addVideo({
+          id: `doc-vid-${doc.id}`,
+          title: doc.title,
+          sourceLabel: doc.subCategory || 'Video Dokumentasi',
+          date: doc.uploadedAt,
+          year: doc.year || extractYear(doc.uploadedAt),
+          videoUrl: doc.fileUrl,
+          thumbnailUrl: doc.thumbnailUrl || getYouTubeThumbnailUrl(doc.fileUrl) || '',
+          description: doc.description,
+          isYouTube: Boolean(getYouTubeVideoId(doc.fileUrl)),
+        });
+      }
+    }
+
+    // Uploaded activity videos
+    for (const act of data.activities || []) {
+      if (act.videoUrl?.trim()) {
+        addVideo({
+          id: `act-vid-${act.id}`,
+          title: act.title,
+          sourceLabel: `Video Kegiatan · ${act.category}`,
+          date: act.date,
+          year: act.year || extractYear(act.date),
+          videoUrl: act.videoUrl,
+          thumbnailUrl: getYouTubeThumbnailUrl(act.videoUrl) || act.coverImage || '',
+          description: act.description || act.objective,
+          isYouTube: Boolean(getYouTubeVideoId(act.videoUrl)),
+        });
+      }
+    }
+
+    // Non-dummy uploaded social videos
+    for (const post of data.instagramPosts || []) {
+      if (!post.isDummy && (post.mediaType === 'video' || post.mediaType === 'reels')) {
+        addVideo({
+          id: `ig-vid-${post.id}`,
+          title: post.caption.slice(0, 90) || 'Video Instagram KPA',
+          sourceLabel: 'Instagram KPA',
+          date: post.postedAt,
+          year: extractYear(post.postedAt),
+          videoUrl: post.mediaUrl || post.postUrl,
+          thumbnailUrl: '',
+          description: post.caption,
+          isYouTube: false,
+        });
+      }
+    }
+
+    for (const post of data.facebookPosts || []) {
+      if (!post.isDummy && post.mediaType === 'video') {
+        addVideo({
+          id: `fb-vid-${post.id}`,
+          title: post.caption.slice(0, 90) || 'Video Facebook KPA',
+          sourceLabel: 'Facebook Fanpage KPA',
+          date: post.postedAt,
+          year: extractYear(post.postedAt),
+          videoUrl: post.mediaUrl || post.postUrl,
+          thumbnailUrl: '',
+          description: post.caption,
+          isYouTube: false,
+        });
+      }
+    }
+
+    return items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  }, [data.activities, data.facebookPosts, data.instagramPosts, data.newsArticles, publicDocs]);
+
+  // 2. Collect all Uploaded Photos across Documents, Activities, Adara & Awards (deduplicated)
+  const allPhotos = useMemo<UnifiedPhotoItem[]>(() => {
+    const items: UnifiedPhotoItem[] = [];
+    const seenUrls = new Set<string>();
+
+    const addPhoto = (item: UnifiedPhotoItem) => {
+      const url = (item.imageUrl || '').trim();
+      if (!url || seenUrls.has(url)) return;
+      seenUrls.add(url);
+      items.push({ ...item, imageUrl: url });
+    };
+
+    // Documents: Galeri Foto
+    for (const doc of publicDocs) {
+      if (doc.category === 'Galeri Foto') {
+        addPhoto({
+          id: `photo-doc-${doc.id}`,
+          title: doc.title,
+          categoryLabel: doc.subCategory || 'Galeri Foto',
+          date: doc.uploadedAt,
+          year: doc.year || extractYear(doc.uploadedAt),
+          imageUrl: doc.thumbnailUrl || doc.fileUrl,
+          description: doc.description,
+        });
+      }
+    }
+
+    // Activities: coverImage & galleryImages
+    for (const act of data.activities || []) {
+      const actImages = [act.coverImage, ...(act.galleryImages || [])].filter(Boolean);
+      actImages.forEach((imgUrl, idx) => {
+        addPhoto({
+          id: `photo-act-${act.id}-${idx}`,
+          title: act.title,
+          categoryLabel: act.category || 'Foto Kegiatan',
+          date: act.date,
+          year: act.year || extractYear(act.date),
+          imageUrl: imgUrl,
+          description: act.description || act.impact || act.objective,
+        });
+      });
+    }
+
+    // Non-dummy Adara collaborative photos
+    for (const adara of data.adaraActivities || []) {
+      if (!adara.isDummy) {
+        const imgs = [adara.coverImage, ...(adara.galleryImages || [])].filter(Boolean);
+        imgs.forEach((imgUrl, idx) => {
+          addPhoto({
+            id: `photo-adara-${adara.id}-${idx}`,
+            title: adara.title,
+            categoryLabel: adara.category || 'Kolaborasi Adara',
+            date: adara.date,
+            year: extractYear(adara.date),
+            imageUrl: imgUrl,
+            description: adara.summary,
+          });
+        });
+      }
+    }
+
+    // Awards photos (non-dummy uploaded certificate/appreciation images)
+    for (const award of data.awards || []) {
+      if (!award.isDummy && award.imageUrl) {
+        const yrNum = Number(award.year) || 2025;
+        addPhoto({
+          id: `photo-award-${award.id}`,
+          title: award.title,
+          categoryLabel: `Penghargaan · ${award.issuer}`,
+          date: `${yrNum}-01-01`,
+          year: yrNum,
+          imageUrl: award.imageUrl,
+          description: award.description,
+        });
+      }
+    }
+
+    // Non-dummy Instagram & Facebook photo uploads
+    for (const post of data.instagramPosts || []) {
+      if (!post.isDummy && post.mediaType === 'photo' && post.mediaUrl) {
+        addPhoto({
+          id: `photo-ig-${post.id}`,
+          title: post.caption.slice(0, 80) || 'Dokumentasi Instagram KPA',
+          categoryLabel: 'Instagram KPA',
+          date: post.postedAt,
+          year: extractYear(post.postedAt),
+          imageUrl: post.mediaUrl,
+          description: post.caption,
+        });
+      }
+    }
+
+    for (const post of data.facebookPosts || []) {
+      if (!post.isDummy && post.mediaType === 'photo' && post.mediaUrl) {
+        addPhoto({
+          id: `photo-fb-${post.id}`,
+          title: post.caption.slice(0, 80) || 'Dokumentasi Facebook KPA',
+          categoryLabel: 'Facebook Fanpage KPA',
+          date: post.postedAt,
+          year: extractYear(post.postedAt),
+          imageUrl: post.mediaUrl,
+          description: post.caption,
+        });
+      }
+    }
+
+    return items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  }, [data.activities, data.adaraActivities, data.awards, data.facebookPosts, data.instagramPosts, publicDocs]);
+
+  // 3. News Articles
+  const allNews = useMemo(
+    () =>
+      [...(data.newsArticles || [])].sort((a, b) =>
+        (b.publishedAt || '').localeCompare(a.publishedAt || '')
+      ),
+    [data.newsArticles]
+  );
+
+  // 4. PDF & LPJ Documents
+  const pdfDocuments = useMemo<DocumentItem[]>(
+    () =>
+      publicDocs
+        .filter(
+          (doc) =>
+            doc.category === 'Materi PDF' ||
+            doc.category === 'Laporan Pertanggungjawaban'
+        )
+        .sort((a, b) => (b.uploadedAt || '').localeCompare(a.uploadedAt || '')),
+    [publicDocs]
+  );
+
+  // Years list across all items
+  const years = useMemo(() => {
+    const yearSet = new Set<number>();
+    allVideos.forEach((v) => yearSet.add(v.year));
+    allPhotos.forEach((p) => yearSet.add(p.year));
+    allNews.forEach((n) => yearSet.add(extractYear(n.publishedAt)));
+    pdfDocuments.forEach((d) => yearSet.add(d.year || extractYear(d.uploadedAt)));
+    const sorted = Array.from(yearSet)
+      .filter((y) => y > 2000)
+      .sort((a, b) => b - a)
+      .map(String);
+    return ['Semua', ...sorted];
+  }, [allNews, allPhotos, allVideos, pdfDocuments]);
+
+  const query = searchQuery.trim().toLowerCase();
+
+  const filteredVideos = useMemo(
+    () =>
+      allVideos.filter((v) => {
+        const yrOk = selectedYear === 'Semua' || String(v.year) === selectedYear;
+        const qOk =
+          !query ||
+          v.title.toLowerCase().includes(query) ||
+          v.description.toLowerCase().includes(query) ||
+          v.sourceLabel.toLowerCase().includes(query);
+        return yrOk && qOk;
+      }),
+    [allVideos, query, selectedYear]
+  );
+
+  const filteredPhotos = useMemo(
+    () =>
+      allPhotos.filter((p) => {
+        const yrOk = selectedYear === 'Semua' || String(p.year) === selectedYear;
+        const qOk =
+          !query ||
+          p.title.toLowerCase().includes(query) ||
+          p.description.toLowerCase().includes(query) ||
+          p.categoryLabel.toLowerCase().includes(query);
+        return yrOk && qOk;
+      }),
+    [allPhotos, query, selectedYear]
+  );
+
+  const filteredNews = useMemo(
+    () =>
+      allNews.filter((n) => {
+        const yrOk =
+          selectedYear === 'Semua' ||
+          String(extractYear(n.publishedAt)) === selectedYear;
+        const qOk =
+          !query ||
+          n.title.toLowerCase().includes(query) ||
+          n.summary.toLowerCase().includes(query) ||
+          n.sourceName.toLowerCase().includes(query);
+        return yrOk && qOk;
+      }),
+    [allNews, query, selectedYear]
+  );
+
+  const filteredPdfs = useMemo(
+    () =>
+      pdfDocuments.filter((d) => {
+        const yrOk =
+          selectedYear === 'Semua' ||
+          String(d.year || extractYear(d.uploadedAt)) === selectedYear;
+        const qOk =
+          !query ||
+          d.title.toLowerCase().includes(query) ||
+          d.description.toLowerCase().includes(query) ||
+          d.subCategory.toLowerCase().includes(query);
+        return yrOk && qOk;
+      }),
+    [pdfDocuments, query, selectedYear]
+  );
+
+  const totalCount =
+    filteredVideos.length +
+    filteredPhotos.length +
+    filteredNews.length +
+    filteredPdfs.length;
+
+  const tabs: Array<{ id: DocTab; label: string; count: number }> = [
+    { id: 'Semua', label: 'Semua Dokumentasi', count: totalCount },
+    { id: 'Video & YouTube', label: 'Video & YouTube', count: filteredVideos.length },
+    { id: 'Foto', label: 'Foto Kegiatan', count: filteredPhotos.length },
+    { id: 'Berita & Liputan', label: 'Berita & Liputan', count: filteredNews.length },
+    { id: 'Dokumen & LPJ', label: 'Materi PDF & LPJ', count: filteredPdfs.length },
+  ];
+
+  const showVideos =
+    (selectedTab === 'Semua' || selectedTab === 'Video & YouTube') &&
+    filteredVideos.length > 0;
+  const showPhotos =
+    (selectedTab === 'Semua' || selectedTab === 'Foto') &&
+    filteredPhotos.length > 0;
+  const showNews =
+    (selectedTab === 'Semua' || selectedTab === 'Berita & Liputan') &&
+    filteredNews.length > 0;
+  const showPdfs =
+    (selectedTab === 'Semua' || selectedTab === 'Dokumen & LPJ') &&
+    filteredPdfs.length > 0;
+
+  const visibleCountForTab =
+    selectedTab === 'Semua'
+      ? totalCount
+      : selectedTab === 'Video & YouTube'
+        ? filteredVideos.length
+        : selectedTab === 'Foto'
+          ? filteredPhotos.length
+          : selectedTab === 'Berita & Liputan'
+            ? filteredNews.length
+            : filteredPdfs.length;
+
+  const igUrl = sanitizeExternalUrl(
+    data.profile.instagramUrl || 'https://www.instagram.com/kpakotatangerang/'
+  );
+  const fbUrl = sanitizeExternalUrl(
+    data.profile.facebookUrl || 'https://www.facebook.com/KPAKotaTangerang'
+  );
+  const adaraNewsUrl = sanitizeExternalUrl(
+    data.profile.adaraWebsiteUrl || 'https://adararelief.com'
+  );
+
+  const activeVideoEmbedUrl = activeVideo ? getYouTubeEmbedUrl(activeVideo.videoUrl) : null;
 
   return (
     <div className="bg-white min-h-screen">
+      {/* Header */}
       <section className="bg-[#171717] text-white py-14 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
-          <p className="text-xs font-semibold tracking-widest uppercase text-[#F9C928]">
-            Arsip & Transparansi Publik
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Pusat Dokumentasi Digital KPA
-          </h1>
-          <p className="text-sm sm:text-base text-neutral-300 max-w-2xl">
-            Akses galeri foto kegiatan, video dokumentasi, materi edukasi Al-Aqsha, serta
-            Laporan Pertanggungjawaban (LPJ) KPA Kota Tangerang.
-          </p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="space-y-3">
+            <p className="text-xs font-semibold tracking-widest uppercase text-[#F9C928]">
+              Arsip &amp; Transparansi Publik
+            </p>
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Pusat Dokumentasi Digital KPA
+            </h1>
+            <p className="text-sm sm:text-base text-neutral-300 max-w-2xl leading-relaxed">
+              Seluruh dokumentasi foto kegiatan, video dan tautan YouTube resmi, berita serta
+              liputan media, hingga materi edukasi dan Laporan Pertanggungjawaban KPA Kota
+              Tangerang.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <a
+              href={OFFICIAL_PROFILE_YOUTUBE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3.5 py-2 rounded-md bg-[#E5242B] hover:bg-[#c81e24] text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+            >
+              <Youtube className="w-4 h-4" />
+              <span>Video Profil YouTube</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href={igUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3.5 py-2 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+            >
+              <Instagram className="w-4 h-4" />
+              <span>Instagram KPA</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href={fbUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3.5 py-2 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+            >
+              <Facebook className="w-4 h-4" />
+              <span>Facebook KPA</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href={adaraNewsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3.5 py-2 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
+            >
+              <Newspaper className="w-4 h-4" />
+              <span>Portal Berita Adara</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
       </section>
 
-      {/* Filter Bar */}
+      {/* Filter & Search Bar */}
       <section className="border-b border-neutral-200 bg-neutral-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSelectedCat('Semua')}
-              className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                selectedCat === 'Semua'
-                  ? 'bg-[#171717] text-white'
-                  : 'bg-white border border-neutral-200 text-neutral-700 hover:border-neutral-400'
-              }`}
-            >
-              Semua Kategori
-            </button>
-            {DOC_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCat(cat)}
-                className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                  selectedCat === cat
-                    ? 'bg-[#171717] text-white'
-                    : 'bg-white border border-neutral-200 text-neutral-700 hover:border-neutral-400'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <label htmlFor="doc-year-select" className="text-xs font-semibold text-neutral-600">
-              Tahun:
-            </label>
-            <select
-              id="doc-year-select"
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(e.target.value)}
-              className="px-3 py-2 text-xs font-medium bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#171717]"
-            >
-              {years.map((yr) => (
-                <option key={yr} value={yr}>
-                  {yr === 'Semua' ? 'Semua Tahun' : yr}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </section>
-
-      {/* Documents Grid */}
-      <section className="py-12 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          {filtered.length === 0 ? (
-            <div className="p-12 rounded-xl border border-neutral-200 text-center space-y-2">
-              <p className="text-sm font-semibold text-[#171717]">
-                Tidak ada dokumentasi publik untuk filter yang dipilih.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filtered.map((doc) => {
-                const isPdf =
-                  doc.category === 'Materi PDF' ||
-                  doc.category === 'Laporan Pertanggungjawaban';
-                const isVideo = doc.category === 'Galeri Video';
-
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {tabs.map((tab) => {
+                if (tab.id === 'Dokumen & LPJ' && pdfDocuments.length === 0 && !query) {
+                  return null;
+                }
+                const active = selectedTab === tab.id;
                 return (
-                  <article
-                    key={doc.id}
-                    className="rounded-xl border border-neutral-200 bg-white overflow-hidden flex flex-col justify-between"
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setSelectedTab(tab.id)}
+                    className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                      active
+                        ? 'bg-[#171717] text-white'
+                        : 'bg-white border border-neutral-200 text-neutral-700 hover:border-neutral-400'
+                    }`}
                   >
-                    <div>
-                      <div className="relative">
-                        <MediaFrame
-                          src={doc.thumbnailUrl || (isPdf ? '' : doc.fileUrl)}
-                          alt={doc.title}
-                          fallbackTitle={doc.category}
-                          className="h-48 w-full"
-                        />
-                        <div className="p-5 space-y-2">
-                          <div className="flex items-center gap-2 text-xs text-neutral-500">
-                            {isPdf ? (
-                              <FileText className="w-3.5 h-3.5 text-[#E5242B]" />
-                            ) : isVideo ? (
-                              <Film className="w-3.5 h-3.5 text-[#009B50]" />
-                            ) : (
-                              <ImageIcon className="w-3.5 h-3.5 text-[#171717]" />
-                            )}
-                            <span className="font-semibold text-[#171717]">{doc.category}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{doc.subCategory}</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-mono">{doc.year}</span>
-                          </div>
-                          <h2 className="text-base font-bold text-[#171717] leading-snug">
-                            {doc.title}
-                          </h2>
-                          <p className="text-xs text-neutral-600 leading-relaxed line-clamp-2">
-                            {doc.description}
-                          </p>
-                          <p className="text-[11px] text-neutral-400">
-                            Diunggah {formatDateId(doc.uploadedAt)}
-                            {doc.isDummy ? ' · Contoh Preview' : ''}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
+                    <span>{tab.label}</span>
+                    <span
+                      className={`text-[11px] font-mono ${
+                        active ? 'text-[#F9C928]' : 'text-neutral-400'
+                      }`}
+                    >
+                      ({tab.count})
+                    </span>
+                  </button>
                 );
               })}
             </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Cari dokumentasi..."
+                  aria-label="Cari dokumentasi"
+                  className="pl-8 pr-3 py-2 text-xs bg-white border border-neutral-300 rounded-md w-52 sm:w-60 focus:outline-none focus:ring-2 focus:ring-[#171717]"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <label htmlFor="doc-year-select" className="text-xs font-semibold text-neutral-600">
+                  Tahun:
+                </label>
+                <select
+                  id="doc-year-select"
+                  value={selectedYear}
+                  onChange={(e) => setSelectedYear(e.target.value)}
+                  className="px-3 py-2 text-xs font-medium bg-white border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#171717]"
+                >
+                  {years.map((yr) => (
+                    <option key={yr} value={yr}>
+                      {yr === 'Semua' ? 'Semua Tahun' : yr}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <section className="py-12 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          {visibleCountForTab === 0 ? (
+            <div className="p-12 rounded-xl border border-neutral-200 text-center space-y-3">
+              <p className="text-sm font-semibold text-[#171717]">
+                Tidak ada dokumentasi publik untuk filter atau pencarian yang dipilih.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedTab('Semua');
+                  setSelectedYear('Semua');
+                  setSearchQuery('');
+                }}
+                className="px-4 py-2 rounded-md border border-neutral-300 hover:border-[#171717] text-xs font-semibold text-[#171717] cursor-pointer"
+              >
+                Reset Filter
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* 1. VIDEO & YOUTUBE LINKS */}
+              {showVideos && (
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neutral-200 pb-4">
+                    <div>
+                      <p className="text-xs font-semibold tracking-widest uppercase text-[#E5242B]">
+                        Video &amp; Tautan YouTube Resmi
+                      </p>
+                      <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#171717] mt-1">
+                        Video Dokumentasi &amp; Liputan YouTube ({filteredVideos.length})
+                      </h2>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filteredVideos.map((vid) => (
+                      <article
+                        key={vid.id}
+                        className="rounded-xl border border-neutral-200 bg-white overflow-hidden flex flex-col justify-between hover:border-[#171717] transition-colors"
+                      >
+                        <div>
+                          <div className="relative">
+                            <MediaFrame
+                              src={vid.thumbnailUrl}
+                              alt={vid.title}
+                              fallbackTitle="Video Dokumentasi"
+                              className="aspect-video w-full"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (vid.linkedNewsArticle) {
+                                  setSelectedNews(vid.linkedNewsArticle);
+                                } else {
+                                  setActiveVideo(vid);
+                                }
+                              }}
+                              aria-label={`Putar video ${vid.title}`}
+                              className="absolute inset-0 bg-black/25 hover:bg-black/35 flex items-center justify-center transition-colors cursor-pointer"
+                            >
+                              <span className="w-12 h-12 rounded-full bg-[#E5242B] text-white flex items-center justify-center shadow-lg">
+                                <Play className="w-5 h-5 fill-current ml-0.5" />
+                              </span>
+                            </button>
+                          </div>
+
+                          <div className="p-5 space-y-2">
+                            <div className="flex items-center gap-2 text-xs text-neutral-500">
+                              {vid.isYouTube ? (
+                                <Youtube className="w-3.5 h-3.5 text-[#E5242B] shrink-0" />
+                              ) : (
+                                <Film className="w-3.5 h-3.5 text-[#009B50] shrink-0" />
+                              )}
+                              <span className="font-semibold text-[#171717]">{vid.sourceLabel}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono">{vid.year}</span>
+                            </div>
+                            <h3 className="text-base font-bold text-[#171717] leading-snug line-clamp-2">
+                              {vid.title}
+                            </h3>
+                            <p className="text-xs text-neutral-600 leading-relaxed line-clamp-3">
+                              {vid.description}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="px-5 pb-4 pt-3 border-t border-neutral-100 flex items-center justify-between gap-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (vid.linkedNewsArticle) {
+                                setSelectedNews(vid.linkedNewsArticle);
+                              } else {
+                                setActiveVideo(vid);
+                              }
+                            }}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E5242B] hover:text-[#b81b21] transition-colors cursor-pointer"
+                          >
+                            <Play className="w-3.5 h-3.5 fill-current" />
+                            <span>Putar Video</span>
+                          </button>
+                          <a
+                            href={vid.videoUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-600 hover:text-[#171717] transition-colors"
+                          >
+                            <span>{vid.isYouTube ? 'Buka di YouTube' : 'Tautan Video'}</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 2. FOTO DOKUMENTASI */}
+              {showPhotos && (
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neutral-200 pb-4">
+                    <div>
+                      <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
+                        Galeri Visual Lapangan
+                      </p>
+                      <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#171717] mt-1">
+                        Foto Dokumentasi &amp; Kegiatan ({filteredPhotos.length})
+                      </h2>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filteredPhotos.map((photo) => (
+                      <article
+                        key={photo.id}
+                        className="rounded-xl border border-neutral-200 bg-white overflow-hidden flex flex-col justify-between hover:border-[#171717] transition-colors"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setActivePhoto(photo)}
+                          className="text-left group w-full cursor-pointer"
+                        >
+                          <MediaFrame
+                            src={photo.imageUrl}
+                            alt={photo.title}
+                            fallbackTitle="Foto Dokumentasi"
+                            className="aspect-[16/10] w-full"
+                            imgClassName="w-full h-full object-cover object-[center_25%] transition-transform duration-200 group-hover:scale-[1.02]"
+                          />
+                          <div className="p-5 space-y-2">
+                            <div className="flex items-center gap-2 text-xs text-neutral-500 flex-wrap">
+                              <ImageIcon className="w-3.5 h-3.5 text-[#171717] shrink-0" />
+                              <span className="font-semibold text-[#171717]">
+                                {photo.categoryLabel}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono">{photo.year}</span>
+                            </div>
+                            <h3 className="text-base font-bold text-[#171717] leading-snug line-clamp-2 group-hover:text-[#E5242B] transition-colors">
+                              {photo.title}
+                            </h3>
+                            <p className="text-xs text-neutral-600 leading-relaxed line-clamp-2">
+                              {photo.description}
+                            </p>
+                            <p className="text-[11px] text-neutral-400">
+                              {formatDateId(photo.date)}
+                            </p>
+                          </div>
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 3. BERITA & LIPUTAN MEDIA */}
+              {showNews && (
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neutral-200 pb-4">
+                    <div>
+                      <p className="text-xs font-semibold tracking-widest uppercase text-[#00A9B5]">
+                        Publikasi Media Nasional &amp; Adara Relief
+                      </p>
+                      <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#171717] mt-1">
+                        Berita &amp; Liputan Media ({filteredNews.length})
+                      </h2>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filteredNews.map((item) => {
+                      const ytEmbed = getYouTubeEmbedUrl(item.articleUrl);
+                      const isVideoOrRich = Boolean(ytEmbed) || item.summary.includes('\n');
+                      const extHref = sanitizeExternalUrl(item.articleUrl);
+
+                      return (
+                        <article
+                          key={item.id}
+                          className="rounded-xl border border-neutral-200 bg-white overflow-hidden flex flex-col justify-between hover:border-[#171717] transition-colors"
+                        >
+                          <div>
+                            <div className="relative">
+                              <MediaFrame
+                                src={item.coverImage}
+                                alt={item.title}
+                                accent={item.sourceType === 'adara' ? 'adara' : 'kpa'}
+                                className="aspect-[16/10] w-full"
+                              />
+                              {ytEmbed && (
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedNews(item)}
+                                  aria-label={`Putar liputan ${item.title}`}
+                                  className="absolute inset-0 bg-black/20 hover:bg-black/30 flex items-center justify-center transition-colors cursor-pointer"
+                                >
+                                  <span className="w-12 h-12 rounded-full bg-[#E5242B] text-white flex items-center justify-center shadow-lg">
+                                    <Play className="w-5 h-5 fill-current ml-0.5" />
+                                  </span>
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="p-5 space-y-2">
+                              <p className="text-xs text-neutral-500">
+                                <span
+                                  className={`font-semibold ${
+                                    item.sourceType === 'adara'
+                                      ? 'text-[#00828b]'
+                                      : 'text-[#171717]'
+                                  }`}
+                                >
+                                  {item.sourceName}
+                                </span>
+                                <span aria-hidden="true"> · </span>
+                                <span>{formatDateId(item.publishedAt)}</span>
+                              </p>
+                              <h3 className="text-base font-bold text-[#171717] leading-snug line-clamp-2">
+                                {item.title}
+                              </h3>
+                              <p className="text-xs text-neutral-600 leading-relaxed whitespace-pre-line line-clamp-3">
+                                {item.summary}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="px-5 pb-4 pt-3 border-t border-neutral-100 flex items-center justify-between gap-3">
+                            {isVideoOrRich ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedNews(item)}
+                                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E5242B] hover:text-[#b81b21] transition-colors cursor-pointer"
+                                >
+                                  <Play className="w-3.5 h-3.5 fill-current" />
+                                  <span>{ytEmbed ? 'Tonton & Baca Liputan' : 'Baca Liputan'}</span>
+                                </button>
+                                {extHref !== '#' && (
+                                  <a
+                                    href={extHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500 hover:text-[#171717] transition-colors"
+                                  >
+                                    <span>{ytEmbed ? 'YouTube' : 'Sumber'}</span>
+                                    <ExternalLink className="w-3 h-3" />
+                                  </a>
+                                )}
+                              </>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedNews(item)}
+                                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] hover:text-[#E5242B] transition-colors cursor-pointer"
+                                >
+                                  <Newspaper className="w-3.5 h-3.5" />
+                                  <span>Ringkasan Berita</span>
+                                </button>
+                                {extHref !== '#' && (
+                                  <a
+                                    href={extHref}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className={`inline-flex items-center gap-1 text-xs font-semibold transition-colors ${
+                                      item.sourceType === 'adara'
+                                        ? 'text-[#00828b] hover:text-[#006168]'
+                                        : 'text-neutral-600 hover:text-[#171717]'
+                                    }`}
+                                  >
+                                    <span>Buka Sumber</span>
+                                    <ExternalLink className="w-3 h-3" />
+                                  </a>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* 4. MATERI PDF & LPJ */}
+              {showPdfs && (
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neutral-200 pb-4">
+                    <div>
+                      <p className="text-xs font-semibold tracking-widest uppercase text-[#171717]">
+                        Dokumen Edukasi &amp; Transparansi
+                      </p>
+                      <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#171717] mt-1">
+                        Materi PDF &amp; Laporan Pertanggungjawaban ({filteredPdfs.length})
+                      </h2>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filteredPdfs.map((doc) => {
+                      const fileHref = sanitizeExternalUrl(doc.fileUrl);
+                      return (
+                        <article
+                          key={doc.id}
+                          className="rounded-xl border border-neutral-200 bg-white overflow-hidden flex flex-col justify-between"
+                        >
+                          <div>
+                            <MediaFrame
+                              src={doc.thumbnailUrl}
+                              alt={doc.title}
+                              fallbackTitle={doc.category}
+                              className="h-44 w-full"
+                            />
+                            <div className="p-5 space-y-2">
+                              <div className="flex items-center gap-2 text-xs text-neutral-500">
+                                <FileText className="w-3.5 h-3.5 text-[#E5242B] shrink-0" />
+                                <span className="font-semibold text-[#171717]">{doc.category}</span>
+                                <span aria-hidden="true">·</span>
+                                <span className="font-mono">{doc.year}</span>
+                              </div>
+                              <h3 className="text-base font-bold text-[#171717] leading-snug">
+                                {doc.title}
+                              </h3>
+                              <p className="text-xs text-neutral-600 leading-relaxed line-clamp-2">
+                                {doc.description}
+                              </p>
+                              <p className="text-[11px] text-neutral-400">
+                                Diunggah {formatDateId(doc.uploadedAt)}
+                              </p>
+                            </div>
+                          </div>
+
+                          {doc.allowDownload !== false && fileHref !== '#' && (
+                            <div className="px-5 pb-4 pt-3 border-t border-neutral-100">
+                              <a
+                                href={fileHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] hover:text-[#E5242B] transition-colors"
+                              >
+                                <FileText className="w-3.5 h-3.5" />
+                                <span>Buka / Unduh Dokumen</span>
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            </div>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           {/* Internal documents notice */}
@@ -191,6 +992,141 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
           </div>
         </div>
       </section>
+
+      {/* Photo Lightbox Modal */}
+      {activePhoto && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="photo-modal-title"
+          onClick={() => setActivePhoto(null)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-neutral-200 max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-xs border-b border-neutral-100 px-6 py-4 flex items-center justify-between gap-4">
+              <p className="text-xs text-neutral-500">
+                <span className="font-semibold text-[#171717]">{activePhoto.categoryLabel}</span>
+                <span aria-hidden="true"> · </span>
+                <span>{formatDateId(activePhoto.date)}</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => setActivePhoto(null)}
+                aria-label="Tutup foto"
+                className="w-8 h-8 rounded-full border border-neutral-200 hover:bg-neutral-100 text-neutral-600 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-6 space-y-4">
+              <div className="rounded-xl overflow-hidden bg-neutral-100 border border-neutral-200">
+                <img
+                  src={activePhoto.imageUrl}
+                  alt={activePhoto.title}
+                  className="w-full max-h-[65vh] object-contain mx-auto"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <h3 id="photo-modal-title" className="text-lg font-bold text-[#171717]">
+                  {activePhoto.title}
+                </h3>
+                <p className="text-sm text-neutral-600 leading-relaxed">
+                  {activePhoto.description}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Video Player Modal */}
+      {activeVideo && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="video-modal-title"
+          onClick={() => setActiveVideo(null)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-neutral-200 max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-xs border-b border-neutral-100 px-6 py-4 flex items-center justify-between gap-4">
+              <p className="text-xs text-neutral-500">
+                <span className="font-semibold text-[#E5242B]">{activeVideo.sourceLabel}</span>
+                <span aria-hidden="true"> · </span>
+                <span>{formatDateId(activeVideo.date)}</span>
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveVideo(null)}
+                aria-label="Tutup video"
+                className="w-8 h-8 rounded-full border border-neutral-200 hover:bg-neutral-100 text-neutral-600 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-6 space-y-4">
+              {activeVideoEmbedUrl ? (
+                <div className="aspect-video w-full rounded-xl overflow-hidden bg-[#171717] border border-neutral-200">
+                  <iframe
+                    src={activeVideoEmbedUrl}
+                    title={activeVideo.title}
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <div className="aspect-video w-full rounded-xl overflow-hidden bg-[#171717] border border-neutral-200">
+                  <video
+                    src={activeVideo.videoUrl}
+                    controls
+                    playsInline
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <h3 id="video-modal-title" className="text-lg sm:text-xl font-bold text-[#171717]">
+                  {activeVideo.title}
+                </h3>
+                <p className="text-sm text-neutral-600 leading-relaxed whitespace-pre-line">
+                  {activeVideo.description}
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-neutral-100 flex items-center justify-between gap-3">
+                <a
+                  href={activeVideo.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2.5 rounded-md bg-[#E5242B] hover:bg-[#c81e24] text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors"
+                >
+                  <span>{activeVideo.isYouTube ? 'Tonton di YouTube' : 'Buka Tautan Video'}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setActiveVideo(null)}
+                  className="px-4 py-2.5 rounded-md border border-neutral-300 hover:bg-neutral-100 text-[#171717] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Tutup
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* News Article & YouTube Coverage Modal */}
+      <NewsArticleModal article={selectedNews} onClose={() => setSelectedNews(null)} />
     </div>
   );
 }

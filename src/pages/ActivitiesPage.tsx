@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Calendar, MapPin, MessageCircle, Search, X, Target, Sparkles } from 'lucide-react';
+import { Calendar, Image as ImageIcon, MapPin, MessageCircle, Search, Sparkles, Target, X, ZoomIn } from 'lucide-react';
 import { ACTIVITY_CATEGORIES, type Activity, type PublicSitePayload } from '../types.ts';
 import { MediaFrame } from '../components/MediaFrame.tsx';
 import { buildWhatsAppUrl, formatDateId, sanitizeExternalUrl } from '../lib/format.ts';
@@ -8,11 +8,64 @@ interface ActivitiesPageProps {
   data: PublicSitePayload;
 }
 
+interface GalleryPhotoItem {
+  id: string;
+  title: string;
+  subCategory: string;
+  date: string;
+  imageUrl: string;
+}
+
 export function ActivitiesPage({ data }: ActivitiesPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
   const [selectedYear, setSelectedYear] = useState<string>('Semua');
   const [searchTerm, setSearchTerm] = useState('');
   const [activeActivity, setActiveActivity] = useState<Activity | null>(null);
+  const [previewPhoto, setPreviewPhoto] = useState<GalleryPhotoItem | null>(null);
+
+  const uploadedGalleryPhotos = useMemo(() => {
+    const items: GalleryPhotoItem[] = [];
+    const seen = new Set<string>();
+
+    const sortedDocs = [...(data.documents || [])]
+      .filter((doc) => doc.category === 'Galeri Foto' && (doc.fileUrl || doc.thumbnailUrl))
+      .sort((a, b) => (b.uploadedAt || '').localeCompare(a.uploadedAt || ''));
+
+    for (const doc of sortedDocs) {
+      const url = doc.fileUrl || doc.thumbnailUrl;
+      if (url && !seen.has(url)) {
+        seen.add(url);
+        items.push({
+          id: doc.id,
+          title: doc.title,
+          subCategory: doc.subCategory || 'Galeri Foto',
+          date: doc.uploadedAt,
+          imageUrl: url,
+        });
+      }
+    }
+
+    const sortedActs = [...(data.activities || [])].sort((a, b) =>
+      (b.date || '').localeCompare(a.date || '')
+    );
+    for (const act of sortedActs) {
+      const candidates = [act.coverImage, ...(act.galleryImages || [])];
+      candidates.forEach((url, idx) => {
+        if (url && !seen.has(url)) {
+          seen.add(url);
+          items.push({
+            id: `${act.id}-img-${idx}`,
+            title: act.title,
+            subCategory: act.category,
+            date: act.date,
+            imageUrl: url,
+          });
+        }
+      });
+    }
+
+    return items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  }, [data.documents, data.activities]);
 
   const years = useMemo(() => {
     const unique = Array.from(new Set(data.activities.map((a) => String(a.year)))).sort(
@@ -155,12 +208,6 @@ export function ActivitiesPage({ data }: ActivitiesPageProps) {
                         <span className="font-semibold text-[#009B50]">{act.category}</span>
                         <span aria-hidden="true">·</span>
                         <span>{formatDateId(act.date)}</span>
-                        {act.isDummy && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span>Preview</span>
-                          </>
-                        )}
                       </div>
                       <h2 className="text-lg font-bold text-[#171717] leading-snug">
                         {act.title}
@@ -189,6 +236,101 @@ export function ActivitiesPage({ data }: ActivitiesPageProps) {
           )}
         </div>
       </section>
+
+      {/* Galeri Seluruh Foto Kegiatan yang Diunggah */}
+      {uploadedGalleryPhotos.length > 0 && (
+        <section className="py-12 sm:py-16 bg-neutral-50 border-t border-neutral-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div className="space-y-1.5">
+                <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
+                  Arsip Visual KPA Kota Tangerang
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
+                  Galeri Foto Kegiatan Terunggah
+                </h2>
+              </div>
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600 tabular-nums">
+                <ImageIcon className="w-4 h-4 text-[#E5242B]" />
+                <span>{uploadedGalleryPhotos.length} Foto Dokumentasi</span>
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {uploadedGalleryPhotos.map((photo) => (
+                <button
+                  key={photo.id}
+                  type="button"
+                  onClick={() => setPreviewPhoto(photo)}
+                  className="group text-left bg-white rounded-xl border border-neutral-200 overflow-hidden flex flex-col justify-between hover:border-[#171717] transition-colors cursor-pointer"
+                >
+                  <div className="relative">
+                    <MediaFrame
+                      src={photo.imageUrl}
+                      alt={photo.title}
+                      className="aspect-[4/3] w-full"
+                      imgClassName="w-full h-full object-cover object-[center_22%] transition-transform duration-200 group-hover:scale-[1.02]"
+                    />
+                    <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#171717]/80 text-white text-[11px] font-medium">
+                      <ZoomIn className="w-3 h-3" />
+                      <span>Perbesar</span>
+                    </span>
+                  </div>
+                  <div className="p-4 sm:p-5 space-y-1.5">
+                    <p className="text-xs text-neutral-500">
+                      <span className="font-semibold text-[#009B50]">{photo.subCategory}</span>
+                      <span aria-hidden="true"> · </span>
+                      <span>{formatDateId(photo.date)}</span>
+                    </p>
+                    <h3 className="text-sm sm:text-base font-bold text-[#171717] leading-snug group-hover:text-[#E5242B] transition-colors">
+                      {photo.title}
+                    </h3>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Lightbox Modal untuk Foto Galeri */}
+      {previewPhoto && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+          onClick={() => setPreviewPhoto(null)}
+        >
+          <div
+            className="bg-white rounded-xl max-w-3xl w-full overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-xs text-neutral-500">
+                  {previewPhoto.subCategory} · {formatDateId(previewPhoto.date)}
+                </p>
+                <h3 className="text-sm sm:text-base font-bold text-[#171717] truncate">
+                  {previewPhoto.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewPhoto(null)}
+                aria-label="Tutup foto"
+                className="p-2 rounded-md text-neutral-500 hover:text-[#171717] hover:bg-neutral-100 cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="bg-neutral-100 p-3 sm:p-4 flex items-center justify-center max-h-[80vh]">
+              <img
+                src={previewPhoto.imageUrl}
+                alt={previewPhoto.title}
+                className="max-h-[72vh] w-auto object-contain rounded"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Activity Detail Modal */}
       {activeActivity && (

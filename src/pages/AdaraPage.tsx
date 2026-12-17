@@ -146,9 +146,6 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
                     <span>Kunjungi Website Adara</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
-                  {item.isDummy && (
-                    <span className="text-xs text-neutral-400">Preview</span>
-                  )}
                 </div>
               </article>
             ))}

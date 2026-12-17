@@ -56,7 +56,7 @@ export function sanitizeExternalUrl(raw: string): string {
   return '#';
 }
 
-export function getYouTubeEmbedUrl(rawUrl: string): string | null {
+export function getYouTubeVideoId(rawUrl: string): string | null {
   if (!rawUrl) return null;
   try {
     const parsed = new URL(rawUrl.trim());
@@ -74,8 +74,18 @@ export function getYouTubeEmbedUrl(rawUrl: string): string | null {
       }
     }
     if (!/^[A-Za-z0-9_-]{6,20}$/.test(videoId)) return null;
-    return `https://www.youtube.com/embed/${videoId}?rel=0`;
+    return videoId;
   } catch {
     return null;
   }
+}
+
+export function getYouTubeEmbedUrl(rawUrl: string): string | null {
+  const videoId = getYouTubeVideoId(rawUrl);
+  return videoId ? `https://www.youtube.com/embed/${videoId}?rel=0` : null;
+}
+
+export function getYouTubeThumbnailUrl(rawUrl: string): string | null {
+  const videoId = getYouTubeVideoId(rawUrl);
+  return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
 }

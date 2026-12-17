@@ -150,13 +150,19 @@ export function WakafOrbitPage({ data }: WakafOrbitPageProps) {
       {/* Dokumentasi & Kontak */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div
+            className={`lg:col-span-7 grid grid-cols-1 ${
+              wakafOrbit.galleryImages.length > 1 ? 'sm:grid-cols-2' : ''
+            } gap-4`}
+          >
             {wakafOrbit.galleryImages.map((img, i) => (
               <MediaFrame
                 key={i}
                 src={img}
                 alt={`Dokumentasi Sinergi Wakaf Orbit ${i + 1}`}
-                className="h-56 rounded-xl border border-neutral-200"
+                className={`${
+                  wakafOrbit.galleryImages.length === 1 ? 'h-64 sm:h-80' : 'h-56'
+                } rounded-xl border border-neutral-200`}
               />
             ))}
           </div>
