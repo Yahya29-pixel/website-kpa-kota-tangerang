@@ -1,8 +1,13 @@
-import { Award as AwardIcon, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Award as AwardIcon, CheckCircle2, ShieldCheck, X, ZoomIn, ZoomOut } from 'lucide-react';
 import type { OrgMember, PublicSitePayload } from '../types.ts';
 import { MediaFrame } from '../components/MediaFrame.tsx';
 import { ProgramCoordinatorCard } from '../components/ProgramCoordinatorCard.tsx';
 import { LogoPhilosophySection } from '../components/LogoPhilosophySection.tsx';
+
+const KPA_SYSTEM_IMAGE_URL = '/assets/aistudio/KPA_SYSTEM_7d1da4ac.jpg';
+const ZOOM_WIDTH_CLASSES = ['w-full', 'w-[140%]', 'w-[185%]', 'w-[230%]'] as const;
+const ZOOM_PERCENT_LABELS = ['100%', '140%', '185%', '230%'] as const;
 
 interface AboutPageProps {
   data: PublicSitePayload;
@@ -11,6 +16,24 @@ interface AboutPageProps {
 
 export function AboutPage({ data, onNavigate }: AboutPageProps) {
   const { profile, orgMembers, programCoordinators = [], awards } = data;
+  const [kpaSystemOpen, setKpaSystemOpen] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(0);
+
+  useEffect(() => {
+    if (!kpaSystemOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setKpaSystemOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [kpaSystemOpen]);
+
+  const openKpaSystem = () => {
+    setZoomLevel(0);
+    setKpaSystemOpen(true);
+  };
 
   const topLeaders = orgMembers.filter((m) => !m.parentId);
   const getChildren = (parentId: string): OrgMember[] =>
@@ -81,6 +104,38 @@ export function AboutPage({ data, onNavigate }: AboutPageProps) {
               <p className="text-xs text-neutral-500 pt-1">
                 WhatsApp: {profile.whatsappNumber} · Email: {profile.email}
               </p>
+            </div>
+
+            <div className="p-4 sm:p-5 rounded-xl bg-white border border-neutral-200 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                  Alur Kerja · KPA&apos;s System
+                </p>
+                <button
+                  type="button"
+                  onClick={openKpaSystem}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#009B50] hover:text-[#007a3f] cursor-pointer"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                  <span>Perbesar</span>
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={openKpaSystem}
+                aria-label="Perbesar gambar Alur Kerja KPA's System"
+                className="group relative block w-full rounded-lg overflow-hidden border border-neutral-200 bg-neutral-50 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171717]"
+              >
+                <img
+                  src={KPA_SYSTEM_IMAGE_URL}
+                  alt="Alur Kerja KPA's System — Bersama, Bergerak untuk Palestina"
+                  className="w-full h-auto object-contain transition-transform duration-200 group-hover:scale-[1.01]"
+                />
+                <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#171717]/85 text-white text-[11px] font-medium opacity-95 group-hover:opacity-100">
+                  <ZoomIn className="w-3.5 h-3.5" />
+                  <span>Klik untuk perbesar</span>
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -318,6 +373,83 @@ export function AboutPage({ data, onNavigate }: AboutPageProps) {
           </div>
         </div>
       </section>
+
+      {/* Lightbox Modal KPA's System */}
+      {kpaSystemOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="kpa-system-modal-title"
+          onClick={() => setKpaSystemOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-neutral-200 max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 sm:px-6 py-3.5 border-b border-neutral-200 flex items-center justify-between gap-3 bg-white shrink-0">
+              <h3
+                id="kpa-system-modal-title"
+                className="text-sm sm:text-base font-bold text-[#171717] truncate"
+              >
+                Alur Kerja · KPA&apos;s System
+              </h3>
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setZoomLevel((z) => Math.max(0, z - 1))}
+                  disabled={zoomLevel === 0}
+                  aria-label="Perkecil gambar"
+                  className="w-8 h-8 rounded-md border border-neutral-200 hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed text-[#171717] flex items-center justify-center cursor-pointer"
+                >
+                  <ZoomOut className="w-4 h-4" />
+                </button>
+                <span className="text-xs font-mono font-semibold text-neutral-700 w-11 text-center tabular-nums">
+                  {ZOOM_PERCENT_LABELS[zoomLevel]}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setZoomLevel((z) => Math.min(ZOOM_WIDTH_CLASSES.length - 1, z + 1))
+                  }
+                  disabled={zoomLevel === ZOOM_WIDTH_CLASSES.length - 1}
+                  aria-label="Perbesar gambar"
+                  className="w-8 h-8 rounded-md border border-neutral-200 hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed text-[#171717] flex items-center justify-center cursor-pointer"
+                >
+                  <ZoomIn className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setKpaSystemOpen(false)}
+                  aria-label="Tutup tampilan gambar"
+                  className="ml-1 w-8 h-8 rounded-full border border-neutral-200 hover:bg-neutral-100 text-neutral-700 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-auto bg-neutral-100 p-3 sm:p-5">
+              <div className={`${ZOOM_WIDTH_CLASSES[zoomLevel]} mx-auto max-w-none transition-all duration-200`}>
+                <img
+                  src={KPA_SYSTEM_IMAGE_URL}
+                  alt="Alur Kerja KPA's System — Bersama, Bergerak untuk Palestina"
+                  onClick={() =>
+                    setZoomLevel((z) =>
+                      z >= ZOOM_WIDTH_CLASSES.length - 1 ? 0 : z + 1
+                    )
+                  }
+                  className={`w-full h-auto block rounded-lg shadow-sm bg-white ${
+                    zoomLevel >= ZOOM_WIDTH_CLASSES.length - 1
+                      ? 'cursor-zoom-out'
+                      : 'cursor-zoom-in'
+                  }`}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -352,6 +352,98 @@ function registerRoutes(app: express.Express) {
     }
   });
 
+  const KPA_YT_CHANNEL_ID = 'UCjKE_p4xdC2blJ1LL7kLB2A';
+  const KPA_YT_CHANNEL_URL = 'https://www.youtube.com/@kpakotatangerang';
+  const decodeXmlText = (raw: string): string =>
+    raw
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&#(\d+);/g, (_m, code) => String.fromCharCode(Number(code)))
+      .trim();
+
+  let cachedYtVideos: Array<{
+    videoId: string;
+    title: string;
+    publishedAt: string;
+    thumbnailUrl: string;
+    link: string;
+    isShort: boolean;
+  }> = [];
+  let cachedYtAt = 0;
+
+  app.get('/api/public/youtube-channel', async (_req, res) => {
+    const now = Date.now();
+    if (cachedYtVideos.length > 0 && now - cachedYtAt < 15 * 60 * 1000) {
+      res.json({
+        channelUrl: KPA_YT_CHANNEL_URL,
+        channelTitle: 'KPA Kota Tangerang',
+        videos: cachedYtVideos,
+      });
+      return;
+    }
+
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000);
+      const ytRes = await fetch(
+        `https://www.youtube.com/feeds/videos.xml?channel_id=${KPA_YT_CHANNEL_ID}`,
+        { signal: controller.signal }
+      );
+      clearTimeout(timeout);
+
+      if (!ytRes.ok) {
+        res.status(cachedYtVideos.length > 0 ? 200 : 502).json({
+          channelUrl: KPA_YT_CHANNEL_URL,
+          channelTitle: 'KPA Kota Tangerang',
+          videos: cachedYtVideos,
+        });
+        return;
+      }
+
+      const xml = await ytRes.text();
+      const parsed = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
+        .map((m) => {
+          const entry = m[1] || '';
+          const videoId = (entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/) || [])[1]?.trim() || '';
+          const titleRaw = (entry.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '';
+          const publishedAt =
+            (entry.match(/<published>([^<]+)<\/published>/) || [])[1]?.trim() || '';
+          const link =
+            (entry.match(/<link rel="alternate" href="([^"]+)"/) || [])[1]?.trim() ||
+            `https://www.youtube.com/watch?v=${videoId}`;
+          return {
+            videoId,
+            title: decodeXmlText(titleRaw),
+            publishedAt,
+            thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+            link,
+            isShort: link.includes('/shorts/'),
+          };
+        })
+        .filter((v) => /^[A-Za-z0-9_-]{6,20}$/.test(v.videoId));
+
+      if (parsed.length > 0) {
+        cachedYtVideos = parsed;
+        cachedYtAt = now;
+      }
+
+      res.json({
+        channelUrl: KPA_YT_CHANNEL_URL,
+        channelTitle: 'KPA Kota Tangerang',
+        videos: cachedYtVideos,
+      });
+    } catch {
+      res.json({
+        channelUrl: KPA_YT_CHANNEL_URL,
+        channelTitle: 'KPA Kota Tangerang',
+        videos: cachedYtVideos,
+      });
+    }
+  });
+
   app.get('/api/public/sample-pdf/:slug', (req, res) => {
     const slug = req.params.slug;
     if (slug === 'materi-edukasi') {

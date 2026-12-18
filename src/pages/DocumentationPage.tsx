@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ExternalLink,
   Facebook,
@@ -13,7 +13,12 @@ import {
   X,
   Youtube,
 } from 'lucide-react';
-import type { DocumentItem, NewsArticle, PublicSitePayload } from '../types.ts';
+import type {
+  DocumentItem,
+  NewsArticle,
+  PublicSitePayload,
+  YouTubeChannelVideo,
+} from '../types.ts';
 import { MediaFrame } from '../components/MediaFrame.tsx';
 import { NewsArticleModal } from '../components/NewsArticleModal.tsx';
 import {
@@ -23,6 +28,11 @@ import {
   getYouTubeVideoId,
   sanitizeExternalUrl,
 } from '../lib/format.ts';
+import {
+  FALLBACK_KPA_CHANNEL_VIDEOS,
+  fetchKpaYouTubeChannelVideos,
+  KPA_YOUTUBE_CHANNEL_URL,
+} from '../lib/youtubeChannel.ts';
 
 interface DocumentationPageProps {
   data: PublicSitePayload;
@@ -71,6 +81,21 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
   const [activeVideo, setActiveVideo] = useState<UnifiedVideoItem | null>(null);
   const [activePhoto, setActivePhoto] = useState<UnifiedPhotoItem | null>(null);
   const [selectedNews, setSelectedNews] = useState<NewsArticle | null>(null);
+  const [channelVideos, setChannelVideos] = useState<YouTubeChannelVideo[]>(
+    FALLBACK_KPA_CHANNEL_VIDEOS
+  );
+
+  useEffect(() => {
+    let mounted = true;
+    fetchKpaYouTubeChannelVideos().then((list) => {
+      if (mounted && list.length > 0) {
+        setChannelVideos(list);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const publicDocs = useMemo(
     () => (data.documents || []).filter((doc) => doc.isPublic !== false),
@@ -199,8 +224,34 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
       }
     }
 
+    // Official @kpakotatangerang YouTube channel feed (videos & Shorts)
+    for (const cv of channelVideos) {
+      addVideo({
+        id: `yt-ch-${cv.videoId}`,
+        title: cv.title,
+        sourceLabel: cv.isShort
+          ? 'YouTube Shorts · @kpakotatangerang'
+          : 'YouTube · @kpakotatangerang',
+        date: cv.publishedAt.slice(0, 10),
+        year: extractYear(cv.publishedAt, 2026),
+        videoUrl: cv.link,
+        thumbnailUrl: cv.thumbnailUrl,
+        description: cv.isShort
+          ? 'Video pendek dari channel YouTube resmi KPA Kota Tangerang (@kpakotatangerang).'
+          : 'Video dari channel YouTube resmi KPA Kota Tangerang (@kpakotatangerang).',
+        isYouTube: true,
+      });
+    }
+
     return items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  }, [data.activities, data.facebookPosts, data.instagramPosts, data.newsArticles, publicDocs]);
+  }, [
+    channelVideos,
+    data.activities,
+    data.facebookPosts,
+    data.instagramPosts,
+    data.newsArticles,
+    publicDocs,
+  ]);
 
   // 2. Collect all Uploaded Photos across Documents, Activities, Adara & Awards (deduplicated)
   const allPhotos = useMemo<UnifiedPhotoItem[]>(() => {
@@ -480,13 +531,13 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <a
-              href={OFFICIAL_PROFILE_YOUTUBE_URL}
+              href={KPA_YOUTUBE_CHANNEL_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="px-3.5 py-2 rounded-md bg-[#E5242B] hover:bg-[#c81e24] text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
             >
               <Youtube className="w-4 h-4" />
-              <span>Video Profil YouTube</span>
+              <span>Channel YouTube @kpakotatangerang</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <a

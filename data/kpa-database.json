@@ -400,6 +400,23 @@
       "isDummy": false
     },
     {
+      "id": "act-ruwad-xii-2021",
+      "title": "Delegasi KPA di acara Ruwad XII September 2021 di Turki",
+      "category": "Ruwad",
+      "date": "2021-09-01",
+      "year": 2021,
+      "location": "Turki",
+      "coverImage": "/assets/aistudio/Delegasi_KPA_di_acara_Ruwad_XII_September_2021_di_Turki_dbd1dfe5.jpeg",
+      "description": "Delegasi KPA di acara Ruwad XII September 2021 di Turki",
+      "objective": "Menghadiri forum internasional Ruwad XII di Turki untuk memperkuat kiprah, wawasan, dan jejaring solidaritas Al-Quds serta Palestina.",
+      "impact": "Keterwakilan delegasi KPA dalam kolaborasi dan penguatan gerakan kepalestinaan lintas negara.",
+      "galleryImages": [
+        "/assets/aistudio/Delegasi_KPA_di_acara_Ruwad_XII_September_2021_di_Turki_dbd1dfe5.jpeg"
+      ],
+      "videoUrl": "",
+      "isDummy": false
+    },
+    {
       "id": "act-aceh-tamiang-2026",
       "title": "Penyaluran Bantuan Bencana Aceh Tamiang",
       "category": "Penyaluran Langsung Sumur Bor Aceh Tamiang",
@@ -767,6 +784,20 @@
       "isPublic": true,
       "allowDownload": true,
       "uploadedAt": "2024-05-20",
+      "isDummy": false
+    },
+    {
+      "id": "doc-ruwad-xii-2021",
+      "title": "Delegasi KPA di acara Ruwad XII September 2021 di Turki",
+      "category": "Galeri Foto",
+      "subCategory": "Foto Kegiatan",
+      "year": 2021,
+      "fileUrl": "/assets/aistudio/Delegasi_KPA_di_acara_Ruwad_XII_September_2021_di_Turki_dbd1dfe5.jpeg",
+      "thumbnailUrl": "/assets/aistudio/Delegasi_KPA_di_acara_Ruwad_XII_September_2021_di_Turki_dbd1dfe5.jpeg",
+      "description": "Delegasi KPA di acara Ruwad XII September 2021 di Turki",
+      "isPublic": true,
+      "allowDownload": true,
+      "uploadedAt": "2021-09-01",
       "isDummy": false
     },
     {

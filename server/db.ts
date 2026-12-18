@@ -598,6 +598,50 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       isDummy: false,
     });
   }
+  const ruwadXiiImg =
+    '/assets/aistudio/Delegasi_KPA_di_acara_Ruwad_XII_September_2021_di_Turki_dbd1dfe5.jpeg';
+  const ruwadXiiCaption = 'Delegasi KPA di acara Ruwad XII September 2021 di Turki';
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-ruwad-xii-2021')
+  ) {
+    parsed.activities.push({
+      id: 'act-ruwad-xii-2021',
+      title: ruwadXiiCaption,
+      category: 'Ruwad',
+      date: '2021-09-01',
+      year: 2021,
+      location: 'Turki',
+      coverImage: ruwadXiiImg,
+      description: ruwadXiiCaption,
+      objective:
+        'Menghadiri forum internasional Ruwad XII di Turki untuk memperkuat kiprah, wawasan, dan jejaring solidaritas Al-Quds serta Palestina.',
+      impact:
+        'Keterwakilan delegasi KPA dalam kolaborasi dan penguatan gerakan kepalestinaan lintas negara.',
+      galleryImages: [ruwadXiiImg],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-ruwad-xii-2021')
+  ) {
+    parsed.documents.push({
+      id: 'doc-ruwad-xii-2021',
+      title: ruwadXiiCaption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Kegiatan',
+      year: 2021,
+      fileUrl: ruwadXiiImg,
+      thumbnailUrl: ruwadXiiImg,
+      description: ruwadXiiCaption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2021-09-01',
+      isDummy: false,
+    });
+  }
   const wakafOrbitCoverImg = '/assets/aistudio/cover_program_Wakaf_Orbit_19346166.jpg';
   const yordaniaImg =
     '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg';
@@ -1266,6 +1310,26 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         isDummy: false,
       },
       {
+        id: 'act-ruwad-xii-2021',
+        title: 'Delegasi KPA di acara Ruwad XII September 2021 di Turki',
+        category: 'Ruwad',
+        date: '2021-09-01',
+        year: 2021,
+        location: 'Turki',
+        coverImage:
+          '/assets/aistudio/Delegasi_KPA_di_acara_Ruwad_XII_September_2021_di_Turki_dbd1dfe5.jpeg',
+        description: 'Delegasi KPA di acara Ruwad XII September 2021 di Turki',
+        objective:
+          'Menghadiri forum internasional Ruwad XII di Turki untuk memperkuat kiprah, wawasan, dan jejaring solidaritas Al-Quds serta Palestina.',
+        impact:
+          'Keterwakilan delegasi KPA dalam kolaborasi dan penguatan gerakan kepalestinaan lintas negara.',
+        galleryImages: [
+          '/assets/aistudio/Delegasi_KPA_di_acara_Ruwad_XII_September_2021_di_Turki_dbd1dfe5.jpeg',
+        ],
+        videoUrl: '',
+        isDummy: false,
+      },
+      {
         id: 'act-aceh-tamiang-2026',
         title: 'Penyaluran Bantuan Bencana Aceh Tamiang',
         category: 'Penyaluran Langsung Sumur Bor Aceh Tamiang',
@@ -1687,6 +1751,22 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         isPublic: true,
         allowDownload: true,
         uploadedAt: '2024-05-20',
+        isDummy: false,
+      },
+      {
+        id: 'doc-ruwad-xii-2021',
+        title: 'Delegasi KPA di acara Ruwad XII September 2021 di Turki',
+        category: 'Galeri Foto',
+        subCategory: 'Foto Kegiatan',
+        year: 2021,
+        fileUrl:
+          '/assets/aistudio/Delegasi_KPA_di_acara_Ruwad_XII_September_2021_di_Turki_dbd1dfe5.jpeg',
+        thumbnailUrl:
+          '/assets/aistudio/Delegasi_KPA_di_acara_Ruwad_XII_September_2021_di_Turki_dbd1dfe5.jpeg',
+        description: 'Delegasi KPA di acara Ruwad XII September 2021 di Turki',
+        isPublic: true,
+        allowDownload: true,
+        uploadedAt: '2021-09-01',
         isDummy: false,
       },
       {

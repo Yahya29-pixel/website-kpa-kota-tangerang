@@ -16,6 +16,7 @@ import { BsiLogo } from '../components/BsiLogo.tsx';
 import { MediaFrame } from '../components/MediaFrame.tsx';
 import { NewsArticleModal } from '../components/NewsArticleModal.tsx';
 import { ProgramCoordinatorCard } from '../components/ProgramCoordinatorCard.tsx';
+import { VideoChannelSection } from '../components/VideoChannelSection.tsx';
 import {
   buildWhatsAppUrl,
   formatDateId,
@@ -756,6 +757,9 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
           </div>
         </div>
       </section>
+
+      {/* VIDEO CHANNEL YOUTUBE RESMI @kpakotatangerang */}
+      <VideoChannelSection />
 
       {/* H. BERITA & LIPUTAN MEDIA KPA KOTA TANGERANG */}
       {featuredNews.length > 0 && (

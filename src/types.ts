@@ -297,6 +297,15 @@ export interface NewsArticle {
   isDummy: boolean;
 }
 
+export interface YouTubeChannelVideo {
+  videoId: string;
+  title: string;
+  publishedAt: string;
+  thumbnailUrl: string;
+  link: string;
+  isShort: boolean;
+}
+
 export interface AdminUserRecord {
   id: string;
   name: string;
