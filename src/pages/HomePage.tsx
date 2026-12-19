@@ -10,6 +10,7 @@ import {
   Network,
   Newspaper,
   Play,
+  Quote,
 } from 'lucide-react';
 import type { NewsArticle, PublicSitePayload } from '../types.ts';
 import { BsiLogo } from '../components/BsiLogo.tsx';
@@ -1005,6 +1006,52 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* I2. TESTIMONI TOKOH */}
+      <section className="relative py-16 sm:py-24 bg-[#171717] text-white border-t border-neutral-800 overflow-hidden">
+        <div
+          className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#009B50]/10 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-[#F9C928]/10 blur-3xl"
+          aria-hidden="true"
+        />
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold tracking-widest uppercase text-[#F9C928]">
+              Testimoni
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              Kesaksian &amp; Apresiasi Tokoh
+            </h2>
+          </div>
+
+          <figure className="space-y-6">
+            <div className="w-12 h-12 rounded-full bg-white/10 border border-white/15 flex items-center justify-center mx-auto">
+              <Quote className="w-5 h-5 text-[#F9C928]" aria-hidden="true" />
+            </div>
+
+            <blockquote className="text-lg sm:text-2xl font-medium text-neutral-100 leading-relaxed sm:leading-loose tracking-tight">
+              “Aktifitas ibu-ibu Komunitas Pecinta Al-Aqsha (KPA) mulai dari memupuk pemahaman,
+              berjibaku menghimpun bantuan, ikut serta dalam penyaluran, dan berjumpa dengan para
+              pejuang adalah hari-hari yang tidak akan dilupakan dalam sejarah perjuangan kaum
+              Muslimin.”
+            </blockquote>
+
+            <div className="w-12 h-0.5 bg-[#009B50] mx-auto" aria-hidden="true" />
+
+            <figcaption className="space-y-1">
+              <p className="text-base sm:text-lg font-bold text-white">
+                Abdi Sumaithi (Abu Ridha)
+              </p>
+              <p className="text-xs sm:text-sm font-medium uppercase tracking-widest text-neutral-400">
+                Tokoh Internasional
+              </p>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
