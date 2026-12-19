@@ -312,6 +312,9 @@ function registerRoutes(app: express.Express) {
           );
           let added = 0;
           for (const item of candidates) {
+            if (item.title.toLowerCase().includes('adara tempuh jalur diplomasi demi palestina')) {
+              continue;
+            }
             const norm = item.articleUrl.replace(/\/+$/, '').toLowerCase();
             if (existingUrls.has(norm)) continue;
             db.newsArticles.push({

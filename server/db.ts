@@ -522,8 +522,15 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
   }
   if (!Array.isArray(parsed.newsArticles)) {
     parsed.newsArticles = createDefaultNewsArticles();
-  } else if (!parsed.newsArticles.some((n) => n.id === 'news-indiva-tv-kpa')) {
-    parsed.newsArticles.unshift(createDefaultNewsArticles()[0]);
+  } else {
+    parsed.newsArticles = parsed.newsArticles.filter(
+      (n) =>
+        n.id !== 'news-7d97db04' &&
+        !n.title.toLowerCase().includes('adara tempuh jalur diplomasi demi palestina')
+    );
+    if (!parsed.newsArticles.some((n) => n.id === 'news-indiva-tv-kpa')) {
+      parsed.newsArticles.unshift(createDefaultNewsArticles()[0]);
+    }
   }
   if (!Array.isArray(parsed.programCoordinators) || parsed.programCoordinators.length === 0) {
     parsed.programCoordinators = createDefaultProgramCoordinators();

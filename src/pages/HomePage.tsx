@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   Copy,
   ExternalLink,
@@ -107,6 +109,11 @@ const COLLABORATION_PARTNERS_ROW_1: CollaborationPartner[] = [
     logoUrl: '/assets/aistudio/ia_aqiqah_clean.png',
     bgClass: 'bg-white border border-neutral-100',
   },
+  {
+    name: 'Khadeejah',
+    logoUrl: '/assets/aistudio/khadeejah_6f6b3d0c.jpg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
 ];
 
 const COLLABORATION_PARTNERS_ROW_2: CollaborationPartner[] = [
@@ -180,10 +187,41 @@ const COLLABORATION_PARTNERS_ROW_2: CollaborationPartner[] = [
     logoUrl: '/assets/aistudio/tiga_putra_nabawi_56c24a29.jpg',
     bgClass: 'bg-white border border-neutral-100',
   },
+  {
+    name: 'Buana Herbal SR12',
+    logoUrl: '/assets/aistudio/buana_herbal_80db904a.jpg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'TPA Uswatun Hasanah PGP',
+    logoUrl: '/assets/aistudio/USWATUN_37d9abc6.jpg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
 ];
 
 const PARTNER_TRACK_1 = COLLABORATION_PARTNERS_ROW_1;
 const PARTNER_TRACK_2 = COLLABORATION_PARTNERS_ROW_2;
+
+interface TestimonialItem {
+  quote: string;
+  author: string;
+  role: string;
+}
+
+const TESTIMONIALS: TestimonialItem[] = [
+  {
+    quote:
+      'Aktifitas ibu-ibu Komunitas Pecinta Al-Aqsha (KPA) mulai dari memupuk pemahaman, berjibaku menghimpun bantuan, ikut serta dalam penyaluran, dan berjumpa dengan para pejuang adalah hari-hari yang tidak akan dilupakan dalam sejarah perjuangan kaum Muslimin.',
+    author: 'Abdi Sumaithi (Abu Ridha)',
+    role: 'Tokoh Internasional',
+  },
+  {
+    quote:
+      'KPA sahabat perjuangan Palestina. Terus bergerak. Bertemu dengan kelebihannya. Soliditas merupakan kunci keberhasilan dalam bergerak. Baarokallah fiikum...',
+    author: 'Dr. Nurjanah Hulwani, S.Ag., M.E.',
+    role: "President Global Women's Coalition for Al-Quds and Palestine (GWCQP)",
+  },
+];
 
 interface HomePageProps {
   data: PublicSitePayload;
@@ -202,6 +240,26 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
 
   const [copiedRek, setCopiedRek] = useState(false);
   const [selectedNews, setSelectedNews] = useState<NewsArticle | null>(null);
+  const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
+  const [isTestimonialPaused, setIsTestimonialPaused] = useState(false);
+
+  useEffect(() => {
+    if (isTestimonialPaused || TESTIMONIALS.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveTestimonialIndex((prev) => (prev + 1) % TESTIMONIALS.length);
+    }, 7000);
+    return () => window.clearInterval(timer);
+  }, [isTestimonialPaused]);
+
+  const handlePrevTestimonial = () => {
+    setActiveTestimonialIndex(
+      (prev) => (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length
+    );
+  };
+
+  const handleNextTestimonial = () => {
+    setActiveTestimonialIndex((prev) => (prev + 1) % TESTIMONIALS.length);
+  };
 
   const waUrl = buildWhatsAppUrl(
     profile.whatsappNumber,
@@ -794,6 +852,28 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
         </div>
       </section>
 
+      {/* BANNER KPA STORE */}
+      <section className="py-10 sm:py-14 bg-white border-b border-neutral-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <a
+            href="/store"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/store');
+            }}
+            aria-label="Kunjungi KPA Store - Bersama Mendukung Palestina"
+            className="block rounded-2xl overflow-hidden border border-neutral-200 shadow-sm hover:shadow-lg transition-all duration-300 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009B50] focus-visible:ring-offset-2"
+          >
+            <img
+              src="/assets/aistudio/BANNER_b1590461.png"
+              alt="KPA Store - Bersama Mendukung Palestina"
+              className="w-full h-auto block group-hover:scale-[1.01] transition-transform duration-300"
+              loading="lazy"
+            />
+          </a>
+        </div>
+      </section>
+
       {/* VIDEO CHANNEL YOUTUBE RESMI @kpakotatangerang */}
       <VideoChannelSection />
 
@@ -1010,7 +1090,14 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
       </section>
 
       {/* I2. TESTIMONI TOKOH */}
-      <section className="relative py-16 sm:py-24 bg-[#171717] text-white border-t border-neutral-800 overflow-hidden">
+      <section
+        className="relative py-16 sm:py-24 bg-[#171717] text-white border-t border-neutral-800 overflow-hidden"
+        onMouseEnter={() => setIsTestimonialPaused(true)}
+        onMouseLeave={() => setIsTestimonialPaused(false)}
+        onFocus={() => setIsTestimonialPaused(true)}
+        onBlur={() => setIsTestimonialPaused(false)}
+        aria-label="Testimoni"
+      >
         <div
           className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#009B50]/10 blur-3xl"
           aria-hidden="true"
@@ -1020,38 +1107,82 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
           aria-hidden="true"
         />
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          <div className="space-y-2">
-            <p className="text-xs font-semibold tracking-widest uppercase text-[#F9C928]">
-              Testimoni
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Kesaksian &amp; Apresiasi Tokoh
-            </h2>
+          <h2 className="text-xs font-semibold tracking-widest uppercase text-[#F9C928]">
+            Testimoni
+          </h2>
+
+          <div className="w-12 h-12 rounded-full bg-white/10 border border-white/15 flex items-center justify-center mx-auto">
+            <Quote className="w-5 h-5 text-[#F9C928]" aria-hidden="true" />
           </div>
 
-          <figure className="space-y-6">
-            <div className="w-12 h-12 rounded-full bg-white/10 border border-white/15 flex items-center justify-center mx-auto">
-              <Quote className="w-5 h-5 text-[#F9C928]" aria-hidden="true" />
+          <div className="relative grid" aria-live="polite">
+            {TESTIMONIALS.map((item, idx) => {
+              const isActive = idx === activeTestimonialIndex;
+              return (
+                <figure
+                  key={item.author}
+                  aria-hidden={!isActive}
+                  className={`col-start-1 row-start-1 flex flex-col justify-center space-y-6 transition-all duration-700 ease-in-out ${
+                    isActive
+                      ? 'opacity-100 translate-y-0 pointer-events-auto'
+                      : 'opacity-0 translate-y-2 pointer-events-none'
+                  }`}
+                >
+                  <blockquote className="text-lg sm:text-2xl font-medium text-neutral-100 leading-relaxed sm:leading-loose tracking-tight">
+                    “{item.quote}”
+                  </blockquote>
+
+                  <div className="w-12 h-0.5 bg-[#009B50] mx-auto" aria-hidden="true" />
+
+                  <figcaption className="space-y-1">
+                    <p className="text-base sm:text-lg font-bold text-white">{item.author}</p>
+                    <p className="text-xs sm:text-sm font-medium uppercase tracking-widest text-neutral-400">
+                      {item.role}
+                    </p>
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-center gap-4 pt-2">
+            <button
+              type="button"
+              onClick={handlePrevTestimonial}
+              aria-label="Testimoni sebelumnya"
+              className="w-9 h-9 rounded-full border border-white/20 text-neutral-300 hover:text-white hover:border-[#F9C928] flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-center gap-2" role="tablist" aria-label="Pilih testimoni">
+              {TESTIMONIALS.map((item, idx) => {
+                const isActive = idx === activeTestimonialIndex;
+                return (
+                  <button
+                    key={`dot-${item.author}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-label={`Tampilkan testimoni ${idx + 1}: ${item.author}`}
+                    onClick={() => setActiveTestimonialIndex(idx)}
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                      isActive ? 'w-7 bg-[#F9C928]' : 'w-2 bg-white/30 hover:bg-white/60'
+                    }`}
+                  />
+                );
+              })}
             </div>
 
-            <blockquote className="text-lg sm:text-2xl font-medium text-neutral-100 leading-relaxed sm:leading-loose tracking-tight">
-              “Aktifitas ibu-ibu Komunitas Pecinta Al-Aqsha (KPA) mulai dari memupuk pemahaman,
-              berjibaku menghimpun bantuan, ikut serta dalam penyaluran, dan berjumpa dengan para
-              pejuang adalah hari-hari yang tidak akan dilupakan dalam sejarah perjuangan kaum
-              Muslimin.”
-            </blockquote>
-
-            <div className="w-12 h-0.5 bg-[#009B50] mx-auto" aria-hidden="true" />
-
-            <figcaption className="space-y-1">
-              <p className="text-base sm:text-lg font-bold text-white">
-                Abdi Sumaithi (Abu Ridha)
-              </p>
-              <p className="text-xs sm:text-sm font-medium uppercase tracking-widest text-neutral-400">
-                Tokoh Internasional
-              </p>
-            </figcaption>
-          </figure>
+            <button
+              type="button"
+              onClick={handleNextTestimonial}
+              aria-label="Testimoni berikutnya"
+              className="w-9 h-9 rounded-full border border-white/20 text-neutral-300 hover:text-white hover:border-[#F9C928] flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </section>
 
