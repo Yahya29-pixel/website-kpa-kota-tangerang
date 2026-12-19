@@ -192,6 +192,7 @@ const DEFAULT_PROGRAM_COVERS: Record<string, string> = {
   'pj-3': '/assets/aistudio/BBQ_c1f5aa5f.jpg',
   'pj-5': '/assets/aistudio/Cover_kolak_ramadhan_745550a1.jpg',
   'pj-6': '/assets/aistudio/cover_program_Donasi_Palestina_de014dfe.jpg',
+  'pj-sumur-bor': '/assets/aistudio/cover_sumur_bor_af6a08b9.jpg',
   'pj-12': '/assets/aistudio/Cover_Jurnalistik_a8ede013.jpg',
 };
 
@@ -252,6 +253,15 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       description: 'Layanan informasi, konfirmasi transfer, dan penyaluran donasi kemanusiaan Palestina.',
       contacts: [{ name: 'Restukanti Utami', whatsapp: '+62 815-1328-1245' }],
       order: 6,
+    },
+    {
+      id: 'pj-sumur-bor',
+      programName: 'Sumur Bor',
+      categoryTag: 'Infrastruktur Air Bersih',
+      coverImage: DEFAULT_PROGRAM_COVERS['pj-sumur-bor'],
+      description: 'Mengalirkan air, menghidupkan harapan. Program penyediaan sumur bor air bersih bagi masyarakat Palestina dan titik krisis air.',
+      contacts: [{ name: 'Restukanti Utami', whatsapp: '+62 815-1328-1245' }],
+      order: 7,
     },
     {
       id: 'pj-12',
@@ -507,6 +517,9 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       caption: post.caption.replace(/^\[Contoh Feed IG\]\s*/i, ''),
     }));
   }
+  if (parsed.profile?.email === 'sekretariat@kpakotatangerang.org') {
+    parsed.profile.email = 'kpakotatangerang@gmail.com';
+  }
   if (!Array.isArray(parsed.newsArticles)) {
     parsed.newsArticles = createDefaultNewsArticles();
   } else if (!parsed.newsArticles.some((n) => n.id === 'news-indiva-tv-kpa')) {
@@ -530,6 +543,12 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
           coverImage: p.coverImage || DEFAULT_PROGRAM_COVERS[p.id] || '',
         };
       });
+    if (!parsed.programCoordinators.some((p) => p.id === 'pj-sumur-bor')) {
+      const sumurBorDefault = createDefaultProgramCoordinators().find((p) => p.id === 'pj-sumur-bor');
+      if (sumurBorDefault) {
+        parsed.programCoordinators.push(sumurBorDefault);
+      }
+    }
   }
   if (
     Array.isArray(parsed.orgMembers) &&
@@ -1225,7 +1244,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
       facebookUrl: 'https://www.facebook.com/KPAKotaTangerang',
       wakafOrbitUrl: 'https://wakaforbit.org/',
       adaraWebsiteUrl: 'https://adararelief.com',
-      email: 'sekretariat@kpakotatangerang.org',
+      email: 'kpakotatangerang@gmail.com',
       paymentInfo: {
         bankName: 'BSI (Bank Syariah Indonesia)',
         accountNumber: '7239764082',
@@ -1531,7 +1550,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
           'Penyediaan akses air bersih permanen melalui pembangunan sumur bor di titik krisis air, termasuk penyaluran Aceh Tamiang.',
         description:
           'Menghadirkan solusi air bersih jangka panjang bagi komunitas yang kesulitan air layak konsumsi dan sanitasi.',
-        coverImage: '/src/assets/images/kegiatan_sumur_bor_1796451597603.jpg',
+        coverImage: '/assets/aistudio/cover_sumur_bor_af6a08b9.jpg',
         targetAmount: 120000000,
         collectedAmount: 120000000,
         status: 'Tercapai',

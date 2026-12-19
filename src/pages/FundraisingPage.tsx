@@ -50,6 +50,9 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
     if (titleLower.includes('ota') || titleLower.includes('orang tua asuh')) {
       matchedKeywords.unshift('ota dyp', 'ota haq');
     }
+    if (titleLower.includes('sumur bor') || titleLower.includes('air bersih')) {
+      matchedKeywords.unshift('sumur bor');
+    }
     if (titleLower.includes('qurban') || titleLower.includes('bbq')) {
       matchedKeywords.unshift('bbq');
     }

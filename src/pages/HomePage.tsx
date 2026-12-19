@@ -91,6 +91,21 @@ const COLLABORATION_PARTNERS_ROW_1: CollaborationPartner[] = [
     logoUrl: '/assets/aistudio/rt_nurul_iman_c1767be3.jpeg',
     bgClass: 'bg-white border border-neutral-100',
   },
+  {
+    name: 'DKM Masjid Al-Jannah',
+    logoUrl: '/assets/aistudio/DKM_AL_JANNAH_84aa8ce9.jpg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'Naura Aqiqah & Catering',
+    logoUrl: '/assets/aistudio/naura_aqiqah_07f59c0c.jpg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'IA Inti Aqiqah',
+    logoUrl: '/assets/aistudio/ia_aqiqah_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
 ];
 
 const COLLABORATION_PARTNERS_ROW_2: CollaborationPartner[] = [
@@ -154,6 +169,16 @@ const COLLABORATION_PARTNERS_ROW_2: CollaborationPartner[] = [
     logoUrl: '/assets/aistudio/dandelion_publishing_clean.png',
     bgClass: 'bg-white border border-neutral-100',
   },
+  {
+    name: 'Rumah Ngemil',
+    logoUrl: '/assets/aistudio/rumah_ngemil_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'Tiga Putra Nabawi Bakery',
+    logoUrl: '/assets/aistudio/tiga_putra_nabawi_56c24a29.jpg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
 ];
 
 const PARTNER_TRACK_1 = COLLABORATION_PARTNERS_ROW_1;
@@ -197,31 +222,41 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
   );
   const recentActivities = sortedActivities.slice(0, 3);
   const galleryPhotos = [...documents]
-    .filter((doc) => doc.category === 'Galeri Foto' || doc.category === 'Galeri Video')
+    .filter((doc) => doc.isPublic !== false && doc.category === 'Galeri Foto')
     .sort((a, b) => (b.uploadedAt || '').localeCompare(a.uploadedAt || ''));
 
   const homeActivityPhotos = (() => {
-    const items: Array<{ id: string; title: string; image: string }> = [];
+    const items: Array<{ id: string; title: string; image: string; date: string }> = [];
     const seenImgs = new Set<string>();
 
+    const addPhoto = (id: string, title: string, image: string | undefined, date: string) => {
+      const cleanImg = (image || '').trim();
+      if (!cleanImg || seenImgs.has(cleanImg)) return;
+      seenImgs.add(cleanImg);
+      items.push({ id, title, image: cleanImg, date: date || '' });
+    };
+
     for (const act of sortedActivities) {
-      if (items.length >= 9) break;
-      if (act.coverImage && !seenImgs.has(act.coverImage)) {
-        seenImgs.add(act.coverImage);
-        items.push({ id: act.id, title: act.title, image: act.coverImage });
+      addPhoto(act.id, act.title, act.coverImage, act.date);
+      for (const [idx, gImg] of (act.galleryImages || []).entries()) {
+        addPhoto(`${act.id}-g-${idx}`, act.title, gImg, act.date);
       }
     }
 
     for (const doc of galleryPhotos) {
-      if (items.length >= 9) break;
-      const img = doc.thumbnailUrl || doc.fileUrl;
-      if (img && !seenImgs.has(img)) {
-        seenImgs.add(img);
-        items.push({ id: doc.id, title: doc.title, image: img });
+      addPhoto(doc.id, doc.title, doc.thumbnailUrl || doc.fileUrl, doc.uploadedAt);
+    }
+
+    for (const adara of data.adaraActivities || []) {
+      if (!adara.isDummy) {
+        addPhoto(adara.id, adara.title, adara.coverImage, adara.date);
+        for (const [idx, gImg] of (adara.galleryImages || []).entries()) {
+          addPhoto(`${adara.id}-g-${idx}`, adara.title, gImg, adara.date);
+        }
       }
     }
 
-    return items;
+    return items.sort((a, b) => b.date.localeCompare(a.date));
   })();
 
   const featuredNews = newsArticles.slice(0, 3);

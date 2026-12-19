@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, MapPin, Phone, Instagram, Facebook, ExternalLink, Lock } from 'lucide-react';
+import { Check, Copy, MapPin, Phone, Mail, Instagram, Facebook, ExternalLink, Lock } from 'lucide-react';
 import type { OrganizationProfile } from '../types.ts';
 import { BsiLogo } from './BsiLogo.tsx';
 import { buildWhatsAppUrl, sanitizeExternalUrl } from '../lib/format.ts';
@@ -202,6 +202,15 @@ export function Footer({ profile, onNavigate }: FooterProps) {
                   className="hover:text-[#F9C928] transition-colors tabular-nums"
                 >
                   WhatsApp: {profile.whatsappNumber}
+                </a>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Mail className="w-4 h-4 text-[#5ad9e2] shrink-0" />
+                <a
+                  href={`mailto:${profile.email || 'kpakotatangerang@gmail.com'}`}
+                  className="hover:text-[#F9C928] transition-colors break-all"
+                >
+                  {profile.email || 'kpakotatangerang@gmail.com'}
                 </a>
               </div>
               <div className="flex items-center gap-2.5">

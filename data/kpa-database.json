@@ -40,7 +40,7 @@
     "facebookUrl": "https://www.facebook.com/KPAKotaTangerang",
     "wakafOrbitUrl": "https://wakaforbit.org/",
     "adaraWebsiteUrl": "https://adararelief.com",
-    "email": "sekretariat@kpakotatangerang.org",
+    "email": "kpakotatangerang@gmail.com",
     "paymentInfo": {
       "bankName": "BSI (Bank Syariah Indonesia)",
       "accountNumber": "7239764082",
@@ -586,7 +586,7 @@
       "slug": "sumur-bor-air-bersih",
       "summary": "Penyediaan akses air bersih permanen melalui pembangunan sumur bor di titik krisis air, termasuk penyaluran Aceh Tamiang.",
       "description": "Menghadirkan solusi air bersih jangka panjang bagi komunitas yang kesulitan air layak konsumsi dan sanitasi.",
-      "coverImage": "/src/assets/images/kegiatan_sumur_bor_1796451597603.jpg",
+      "coverImage": "/assets/aistudio/cover_sumur_bor_af6a08b9.jpg",
       "targetAmount": 120000000,
       "collectedAmount": 120000000,
       "status": "Tercapai",
@@ -989,6 +989,18 @@
       "isDummy": false
     },
     {
+      "id": "news-7d97db04",
+      "title": "Adara Tempuh Jalur Diplomasi Demi Palestina",
+      "sourceName": "Adara Relief International",
+      "sourceDomain": "news.google.com",
+      "sourceType": "adara",
+      "articleUrl": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBVVFFuV2NCT1RORTVTQmFxcTBQdEoyRlJOSi1jeTBXQll6bmhpNE9taFQwS05oa2w2dzI0NTYzak5LRC1VTVlOeHFoQjAwNUx1TzRMc1pIZFFrMVYtOTNrekJyVHZuWW5XQzk2U0lkdlRjb2YzMTR3?oc=5",
+      "coverImage": "/assets/aistudio/Adara_Logo-01_702d103f.png",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMid0FVX3lxTFBVVFFuV2NCT1RORTVTQmFxcTBQdEoyRlJOSi1jeTBXQll6bmhpNE9taFQwS05oa2w2dzI0NTYzak5LRC1VTVlOeHFoQjAwNUx1TzRMc1pIZFFrMVYtOTNrekJyVHZuWW5XQzk2U0lkdlRjb2YzMTR3?oc=5\" target=\"_blank\">Adara Tempuh Jalur Diplomasi Demi Palestina</a> <font color=\"#6f6f6f\">Adara Relief International</font>",
+      "publishedAt": "2024-06-05",
+      "isDummy": false
+    },
+    {
       "id": "news-1",
       "title": "Adara Relief Berpartisipasi dalam Konferensi Internasional untuk Palestina di Malaysia",
       "sourceName": "Adara Relief International",
@@ -1022,6 +1034,18 @@
       "coverImage": "https://adararelief.com/wp-content/uploads/2018/12/raker.jpeg",
       "summary": "Komunitas Pecinta Al-Aqsa (KPA) Kota Tangerang mengadakan Rapat Kerja bersama pimpinan Adara Relief untuk menyelaraskan agenda edukasi publik dan penguatan gerak relawan di wilayah Tangerang.",
       "publishedAt": "2018-12-25",
+      "isDummy": false
+    },
+    {
+      "id": "news-a7f8875c",
+      "title": "Peresmian Komunitas Peduli Al Aqsa (KPA) Tangerang",
+      "sourceName": "Adara Relief International",
+      "sourceDomain": "news.google.com",
+      "sourceType": "adara",
+      "articleUrl": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBRYU43c2N2NmNOdTV1R19rWnJFS2JvUWZjV19WbTNuS2U5MEcyMVNScXVPb21TNklFQ29pUlZlYjJTVjRTanlPNk0tb0VuQ1MxSVF1THk1S2dNQzhGQVlWTGtnQnZ5aU9iQk1YdUd2SS1XR055N1pZT0xsaU5Kdw?oc=5",
+      "coverImage": "/assets/aistudio/Adara_Logo-01_702d103f.png",
+      "summary": "<a href=\"https://news.google.com/rss/articles/CBMifkFVX3lxTFBRYU43c2N2NmNOdTV1R19rWnJFS2JvUWZjV19WbTNuS2U5MEcyMVNScXVPb21TNklFQ29pUlZlYjJTVjRTanlPNk0tb0VuQ1MxSVF1THk1S2dNQzhGQVlWTGtnQnZ5aU9iQk1YdUd2SS1XR055N1pZT0xsaU5Kdw?oc=5\" target=\"_blank\">Peresmian Komunitas Peduli Al Aqsa (KPA) Tangerang</a> <font color=\"#6f6f6f\">Adara Relief International</font>",
+      "publishedAt": "2018-08-06",
       "isDummy": false
     }
   ],
@@ -1116,6 +1140,20 @@
         }
       ],
       "order": 6
+    },
+    {
+      "id": "pj-sumur-bor",
+      "programName": "Sumur Bor",
+      "categoryTag": "Infrastruktur Air Bersih",
+      "coverImage": "/assets/aistudio/cover_sumur_bor_af6a08b9.jpg",
+      "description": "Mengalirkan air, menghidupkan harapan. Program penyediaan sumur bor air bersih bagi masyarakat Palestina dan titik krisis air.",
+      "contacts": [
+        {
+          "name": "Restukanti Utami",
+          "whatsapp": "+62 815-1328-1245"
+        }
+      ],
+      "order": 7
     },
     {
       "id": "pj-12",
