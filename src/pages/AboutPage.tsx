@@ -226,7 +226,17 @@ export function AboutPage({ data, onNavigate }: AboutPageProps) {
               return (
                 <div key={leader.id} className="flex flex-col items-center">
                   {/* Top Node */}
-                  <div className="w-full max-w-md bg-white rounded-xl border border-[#171717] p-5 shadow-sm text-center">
+                  <div className="w-full max-w-md bg-white rounded-xl border border-[#171717] p-5 shadow-sm text-center space-y-3">
+                    {leader.photoUrl && (
+                      <div className="w-24 aspect-[3/4] mx-auto rounded-lg overflow-hidden border border-neutral-200 bg-neutral-100">
+                        <img
+                          src={leader.photoUrl}
+                          alt={leader.name}
+                          className="w-full h-full object-cover object-top"
+                          referrerPolicy="no-referrer"
+                        />
+                      </div>
+                    )}
                     <div className="min-w-0 space-y-1">
                       <p className="text-xs font-semibold text-[#009B50]">{leader.division}</p>
                       <h3 className="text-base font-bold text-[#171717]">
@@ -246,6 +256,16 @@ export function AboutPage({ data, onNavigate }: AboutPageProps) {
                             return (
                               <div key={node.id} className="space-y-4">
                                 <div className="bg-white rounded-xl border border-neutral-200 p-5 space-y-2.5">
+                                  {node.photoUrl && (
+                                    <div className="w-20 aspect-[3/4] rounded-lg overflow-hidden border border-neutral-200 bg-neutral-100">
+                                      <img
+                                        src={node.photoUrl}
+                                        alt={node.name}
+                                        className="w-full h-full object-cover object-top"
+                                        referrerPolicy="no-referrer"
+                                      />
+                                    </div>
+                                  )}
                                   <div className="flex items-center justify-between text-xs text-neutral-500">
                                     <span className="font-semibold text-[#171717]">
                                       {node.division}
@@ -267,13 +287,25 @@ export function AboutPage({ data, onNavigate }: AboutPageProps) {
                                     key={sub.id}
                                     className="ml-4 pl-3.5 border-l border-neutral-300"
                                   >
-                                    <div className="bg-white rounded-xl border border-neutral-200 p-4 space-y-1.5">
-                                      <p className="text-[11px] font-semibold text-neutral-500">
-                                        {sub.roleTitle}
-                                      </p>
-                                      <h5 className="text-sm font-bold text-[#171717]">
-                                        {sub.name}
-                                      </h5>
+                                    <div className="bg-white rounded-xl border border-neutral-200 p-4 flex items-center gap-3.5">
+                                      {sub.photoUrl && (
+                                        <div className="w-16 aspect-[3/4] shrink-0 rounded-lg overflow-hidden border border-neutral-200 bg-neutral-100">
+                                          <img
+                                            src={sub.photoUrl}
+                                            alt={sub.name}
+                                            className="w-full h-full object-cover object-top"
+                                            referrerPolicy="no-referrer"
+                                          />
+                                        </div>
+                                      )}
+                                      <div className="min-w-0 space-y-1">
+                                        <p className="text-[11px] font-semibold text-neutral-500">
+                                          {sub.roleTitle}
+                                        </p>
+                                        <h5 className="text-sm font-bold text-[#171717] leading-snug">
+                                          {sub.name}
+                                        </h5>
+                                      </div>
                                     </div>
                                   </div>
                                 ))}

@@ -111,7 +111,12 @@ const COLLABORATION_PARTNERS_ROW_1: CollaborationPartner[] = [
   },
   {
     name: 'Khadeejah',
-    logoUrl: '/assets/aistudio/khadeejah_6f6b3d0c.jpg',
+    logoUrl: '/assets/aistudio/khadeejah_946fd421.jpeg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
+  {
+    name: 'LTQ Al-Ikhlas',
+    logoUrl: '/assets/aistudio/LTQ_AL_IKHLAS_9be89f74.jpeg',
     bgClass: 'bg-white border border-neutral-100',
   },
 ];
@@ -453,8 +458,8 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                   Luaskan Jaringan
                 </h3>
                 <p className="text-sm text-neutral-600 leading-relaxed">
-                  Memperluas kolaborasi kebaikan dan sinergi dengan berbagai komunitas,
-                  lembaga, mitra, dan masyarakat luas.
+                  Memperluas kolaborasi kebaikan dan sinergi dengan pemerintahan, berbagai
+                  komunitas, lembaga, mitra, dan masyarakat luas.
                 </p>
               </div>
             </div>
@@ -631,22 +636,16 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               </h2>
             </div>
             <p className="text-xs text-neutral-400 max-w-sm">
-              Seluruh angka dihitung langsung dari data kegiatan, relawan, donatur, mitra,
-              dan program yang tercatat di sistem admin.
+              Seluruh angka mencerminkan capaian kegiatan, donatur, dan mitra kolaborasi
+              KPA Kota Tangerang.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 border-t border-neutral-800 pt-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-neutral-800 pt-8">
             {[
-              { label: 'Jumlah Kegiatan', value: stats.totalActivities, unit: 'Agenda' },
-              { label: 'Jumlah Relawan', value: stats.totalVolunteers, unit: 'Personel' },
-              { label: 'Jumlah Donatur', value: stats.totalDonors, unit: 'Tercatat' },
-              { label: 'Jumlah Mitra', value: stats.totalPartners, unit: 'Kolaborator' },
-              {
-                label: 'Program Terlaksana',
-                value: stats.totalProgramsCompleted,
-                unit: 'Selesai/Tercapai',
-              },
+              { label: 'Jumlah Kegiatan', value: '150', unit: 'Agenda' },
+              { label: 'Jumlah Donatur', value: '500+', unit: 'Tercatat' },
+              { label: 'Jumlah Mitra', value: '50', unit: 'Kolaborator' },
             ].map((item) => (
               <div key={item.label} className="space-y-1">
                 <p className="font-mono text-3xl sm:text-4xl font-semibold text-[#F9C928] tabular-nums">

@@ -403,7 +403,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Anggota Divisi Public Relation',
       division: 'Divisi Public Relation',
       parentId: 'org-4',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/akhdarena_portrait.jpg',
       bio: 'Mendukung bidang media, komunikasi publik, dan dokumentasi program KPA Kota Tangerang.',
       order: 11,
       isDummy: false,
@@ -415,7 +415,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Anggota Divisi Public Relation',
       division: 'Divisi Public Relation',
       parentId: 'org-4',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/dian_purwani_portrait.jpg',
       bio: 'Mendukung bidang literasi, publikasi edukatif, dan pengembangan jejaring Public Relation KPA.',
       order: 12,
       isDummy: false,
@@ -520,6 +520,27 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
   if (parsed.profile?.email === 'sekretariat@kpakotatangerang.org') {
     parsed.profile.email = 'kpakotatangerang@gmail.com';
   }
+  if (Array.isArray(parsed.profile?.mission)) {
+    parsed.profile.mission = parsed.profile.mission.map((m) =>
+      m ===
+      'Membangun jejaring kolaborasi lintas komunitas, masjid, sekolah, lembaga, dan mitra kemanusiaan di Kota Tangerang dan sekitarnya.'
+        ? 'Membangun jejaring kolaborasi lintas pemerintahan, pengusaha, DKM, MT, sekolah/kampus, komunitas, lembaga, dan mitra kemanusiaan di Kota Tangerang dan sekitarnya.'
+        : m
+    );
+  }
+  if (Array.isArray(parsed.profile?.values)) {
+    parsed.profile.values = parsed.profile.values.map((v) =>
+      v.title === 'Kolaboratif' &&
+      v.description ===
+        'Memperluas jaringan bersama komunitas, DKM masjid, sekolah, lembaga sosial, dan mitra kemanusiaan.'
+        ? {
+            ...v,
+            description:
+              'Memperluas jaringan bersama Pemerintahan, Pengusaha, DKM, MT, Sekolah/Kampus, Komunitas, lembaga sosial, dan mitra kemanusiaan.',
+          }
+        : v
+    );
+  }
   if (!Array.isArray(parsed.newsArticles)) {
     parsed.newsArticles = createDefaultNewsArticles();
   } else {
@@ -565,11 +586,18 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
     parsed.orgMembers = createDefaultOrgMembers();
   }
   if (Array.isArray(parsed.orgMembers)) {
-    parsed.orgMembers = parsed.orgMembers.map((m) =>
-      m.id === 'org-1' && m.photoUrl === '/assets/aistudio/bunda_nancy_kpa_67e2a1ab.jpeg'
-        ? { ...m, photoUrl: '' }
-        : m
-    );
+    parsed.orgMembers = parsed.orgMembers.map((m) => {
+      if (m.id === 'org-1' && m.photoUrl === '/assets/aistudio/bunda_nancy_kpa_67e2a1ab.jpeg') {
+        return { ...m, photoUrl: '' };
+      }
+      if (m.id === 'org-11' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/akhdarena_portrait.jpg' };
+      }
+      if (m.id === 'org-12' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/dian_purwani_portrait.jpg' };
+      }
+      return m;
+    });
   }
   if (
     parsed.wakafOrbit &&
@@ -665,6 +693,95 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       isPublic: true,
       allowDownload: true,
       uploadedAt: '2021-09-01',
+      isDummy: false,
+    });
+  }
+  const aksiMonasImg =
+    '/assets/aistudio/Aksi_Solidaritas_Palestina_bersama_warga_Buana_Gardenia_sekitarnya_di_Monas_25_Agustus_2024_c12d1de7.jpeg';
+  const aksiMonasCaption =
+    'Aksi Solidaritas Palestina bersama warga Buana Gardenia sekitarnya di Monas, 25 Agustus 2024';
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-aksi-monas-2024')
+  ) {
+    parsed.activities.push({
+      id: 'act-aksi-monas-2024',
+      title: aksiMonasCaption,
+      category: 'Aksi Solidaritas Palestina',
+      date: '2024-08-25',
+      year: 2024,
+      location: 'Monas, Jakarta Pusat',
+      coverImage: aksiMonasImg,
+      description: aksiMonasCaption,
+      objective:
+        'Menggerakkan solidaritas kemanusiaan dan menyuarakan dukungan bagi rakyat Palestina bersama warga Buana Gardenia dan sekitarnya.',
+      impact:
+        'Terbangunnya kebersamaan lintas warga serta penguatan kepedulian publik terhadap perjuangan Palestina.',
+      galleryImages: [aksiMonasImg],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-aksi-monas-2024')
+  ) {
+    parsed.documents.push({
+      id: 'doc-aksi-monas-2024',
+      title: aksiMonasCaption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Kegiatan',
+      year: 2024,
+      fileUrl: aksiMonasImg,
+      thumbnailUrl: aksiMonasImg,
+      description: aksiMonasCaption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2024-08-25',
+      isDummy: false,
+    });
+  }
+  const bbqYordaniaImg =
+    '/assets/aistudio/Penyaluran_BBQ_di_Camp_Gaza_Yordania_16_Juli_2025.jpg';
+  const bbqYordaniaCaption = 'Penyaluran BBQ di Camp Gaza Yordania, 16 Juli 2025';
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-bbq-yordania-2025')
+  ) {
+    parsed.activities.push({
+      id: 'act-bbq-yordania-2025',
+      title: bbqYordaniaCaption,
+      category: 'BBQ',
+      date: '2025-07-16',
+      year: 2025,
+      location: 'Camp Gaza, Yordania',
+      coverImage: bbqYordaniaImg,
+      description: bbqYordaniaCaption,
+      objective:
+        'Menyalurkan amanah program Bagi-Bagi Qurban (BBQ) secara langsung kepada keluarga pengungsi Palestina di Camp Gaza, Yordania.',
+      impact:
+        'Menghadirkan kebahagiaan dan manfaat pangan bergizi bagi para penerima manfaat qurban kemanusiaan.',
+      galleryImages: [bbqYordaniaImg],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-bbq-yordania-2025')
+  ) {
+    parsed.documents.push({
+      id: 'doc-bbq-yordania-2025',
+      title: bbqYordaniaCaption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Penyaluran Bantuan',
+      year: 2025,
+      fileUrl: bbqYordaniaImg,
+      thumbnailUrl: bbqYordaniaImg,
+      description: bbqYordaniaCaption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2025-07-16',
       isDummy: false,
     });
   }
@@ -1172,7 +1289,7 @@ export function createSeedDatabase(): KpaDatabaseSchema {
       name: 'KPA (Komunitas Pecinta Al Aqsha) Kota Tangerang',
       vision: OFFICIAL_VISION,
       mission: [
-        'Membangun jejaring kolaborasi lintas komunitas, masjid, sekolah, lembaga, dan mitra kemanusiaan di Kota Tangerang dan sekitarnya.',
+        'Membangun jejaring kolaborasi lintas pemerintahan, pengusaha, DKM, MT, sekolah/kampus, komunitas, lembaga, dan mitra kemanusiaan di Kota Tangerang dan sekitarnya.',
         'Menyelenggarakan program edukasi sejarah Al-Aqsha, kajian kemanusiaan, dan aksi solidaritas Palestina secara terstruktur serta berkelanjutan.',
         'Memfasilitasi penyaluran amanah donasi masyarakat secara transparan, akuntabel, dan mudah diakses melalui kanal digital resmi.',
         'Membina relawan dan Duta KPA yang berkarakter amanah, komunikatif, dan berdedikasi bagi gerakan kecintaan kemanusiaan.',
@@ -1231,7 +1348,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         {
           title: 'Kolaboratif',
           description:
-            'Memperluas jaringan bersama komunitas, DKM masjid, sekolah, lembaga sosial, dan mitra kemanusiaan.',
+            'Memperluas jaringan bersama Pemerintahan, Pengusaha, DKM, MT, Sekolah/Kampus, Komunitas, lembaga sosial, dan mitra kemanusiaan.',
         },
         {
           title: 'Responsif & Berkelanjutan',
@@ -1351,6 +1468,48 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
           'Keterwakilan delegasi KPA dalam kolaborasi dan penguatan gerakan kepalestinaan lintas negara.',
         galleryImages: [
           '/assets/aistudio/Delegasi_KPA_di_acara_Ruwad_XII_September_2021_di_Turki_dbd1dfe5.jpeg',
+        ],
+        videoUrl: '',
+        isDummy: false,
+      },
+      {
+        id: 'act-aksi-monas-2024',
+        title:
+          'Aksi Solidaritas Palestina bersama warga Buana Gardenia sekitarnya di Monas, 25 Agustus 2024',
+        category: 'Aksi Solidaritas Palestina',
+        date: '2024-08-25',
+        year: 2024,
+        location: 'Monas, Jakarta Pusat',
+        coverImage:
+          '/assets/aistudio/Aksi_Solidaritas_Palestina_bersama_warga_Buana_Gardenia_sekitarnya_di_Monas_25_Agustus_2024_c12d1de7.jpeg',
+        description:
+          'Aksi Solidaritas Palestina bersama warga Buana Gardenia sekitarnya di Monas, 25 Agustus 2024',
+        objective:
+          'Menggerakkan solidaritas kemanusiaan dan menyuarakan dukungan bagi rakyat Palestina bersama warga Buana Gardenia dan sekitarnya.',
+        impact:
+          'Terbangunnya kebersamaan lintas warga serta penguatan kepedulian publik terhadap perjuangan Palestina.',
+        galleryImages: [
+          '/assets/aistudio/Aksi_Solidaritas_Palestina_bersama_warga_Buana_Gardenia_sekitarnya_di_Monas_25_Agustus_2024_c12d1de7.jpeg',
+        ],
+        videoUrl: '',
+        isDummy: false,
+      },
+      {
+        id: 'act-bbq-yordania-2025',
+        title: 'Penyaluran BBQ di Camp Gaza Yordania, 16 Juli 2025',
+        category: 'BBQ',
+        date: '2025-07-16',
+        year: 2025,
+        location: 'Camp Gaza, Yordania',
+        coverImage:
+          '/assets/aistudio/Penyaluran_BBQ_di_Camp_Gaza_Yordania_16_Juli_2025.jpg',
+        description: 'Penyaluran BBQ di Camp Gaza Yordania, 16 Juli 2025',
+        objective:
+          'Menyalurkan amanah program Bagi-Bagi Qurban (BBQ) secara langsung kepada keluarga pengungsi Palestina di Camp Gaza, Yordania.',
+        impact:
+          'Menghadirkan kebahagiaan dan manfaat pangan bergizi bagi para penerima manfaat qurban kemanusiaan.',
+        galleryImages: [
+          '/assets/aistudio/Penyaluran_BBQ_di_Camp_Gaza_Yordania_16_Juli_2025.jpg',
         ],
         videoUrl: '',
         isDummy: false,
@@ -1793,6 +1952,40 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         isPublic: true,
         allowDownload: true,
         uploadedAt: '2021-09-01',
+        isDummy: false,
+      },
+      {
+        id: 'doc-aksi-monas-2024',
+        title:
+          'Aksi Solidaritas Palestina bersama warga Buana Gardenia sekitarnya di Monas, 25 Agustus 2024',
+        category: 'Galeri Foto',
+        subCategory: 'Foto Kegiatan',
+        year: 2024,
+        fileUrl:
+          '/assets/aistudio/Aksi_Solidaritas_Palestina_bersama_warga_Buana_Gardenia_sekitarnya_di_Monas_25_Agustus_2024_c12d1de7.jpeg',
+        thumbnailUrl:
+          '/assets/aistudio/Aksi_Solidaritas_Palestina_bersama_warga_Buana_Gardenia_sekitarnya_di_Monas_25_Agustus_2024_c12d1de7.jpeg',
+        description:
+          'Aksi Solidaritas Palestina bersama warga Buana Gardenia sekitarnya di Monas, 25 Agustus 2024',
+        isPublic: true,
+        allowDownload: true,
+        uploadedAt: '2024-08-25',
+        isDummy: false,
+      },
+      {
+        id: 'doc-bbq-yordania-2025',
+        title: 'Penyaluran BBQ di Camp Gaza Yordania, 16 Juli 2025',
+        category: 'Galeri Foto',
+        subCategory: 'Foto Penyaluran Bantuan',
+        year: 2025,
+        fileUrl:
+          '/assets/aistudio/Penyaluran_BBQ_di_Camp_Gaza_Yordania_16_Juli_2025.jpg',
+        thumbnailUrl:
+          '/assets/aistudio/Penyaluran_BBQ_di_Camp_Gaza_Yordania_16_Juli_2025.jpg',
+        description: 'Penyaluran BBQ di Camp Gaza Yordania, 16 Juli 2025',
+        isPublic: true,
+        allowDownload: true,
+        uploadedAt: '2025-07-16',
         isDummy: false,
       },
       {
