@@ -367,7 +367,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Anggota Divisi Public Relation',
       division: 'Divisi Public Relation',
       parentId: 'org-4',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/anik_setyowati_portrait.jpg',
       bio: 'Menguatkan jejaring komunikasi dan koordinasi komunitas Sahabat KPA Kota Tangerang.',
       order: 8,
       isDummy: false,
@@ -592,6 +592,9 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       }
       if (m.id === 'org-4' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/nancy_pangeran_portrait.jpg' };
+      }
+      if (m.id === 'org-8' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/anik_setyowati_portrait.jpg' };
       }
       if (m.id === 'org-10' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/rini_puji_portrait.jpg' };
