@@ -319,7 +319,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Ketua Divisi Public Relation',
       division: 'Divisi Public Relation',
       parentId: 'org-1',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/nancy_pangeran_portrait.jpg',
       bio: 'Mengkoordinasikan komunikasi publik, relasi media, literasi, serta kampanye edukasi Al-Aqsha dan Palestina.',
       order: 4,
       isDummy: false,
@@ -391,7 +391,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Anggota Divisi Public Relation',
       division: 'Divisi Public Relation',
       parentId: 'org-4',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/rini_puji_portrait.jpg',
       bio: 'Mendukung aktivitas publikasi media dan penyebaran informasi kegiatan KPA Kota Tangerang.',
       order: 10,
       isDummy: false,
@@ -589,6 +589,12 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
     parsed.orgMembers = parsed.orgMembers.map((m) => {
       if (m.id === 'org-1' && m.photoUrl === '/assets/aistudio/bunda_nancy_kpa_67e2a1ab.jpeg') {
         return { ...m, photoUrl: '' };
+      }
+      if (m.id === 'org-4' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/nancy_pangeran_portrait.jpg' };
+      }
+      if (m.id === 'org-10' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/rini_puji_portrait.jpg' };
       }
       if (m.id === 'org-11' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/akhdarena_portrait.jpg' };
