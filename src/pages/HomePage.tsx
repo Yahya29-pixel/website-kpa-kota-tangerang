@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -207,6 +207,33 @@ const COLLABORATION_PARTNERS_ROW_2: CollaborationPartner[] = [
 const PARTNER_TRACK_1 = COLLABORATION_PARTNERS_ROW_1;
 const PARTNER_TRACK_2 = COLLABORATION_PARTNERS_ROW_2;
 
+interface ProgramBannerItem {
+  id: string;
+  src: string;
+  alt: string;
+  waNumber: string;
+  waMessage: string;
+}
+
+const PROGRAM_BANNERS: ProgramBannerItem[] = [
+  {
+    id: 'dyp',
+    src: '/assets/aistudio/banner_dyp_horizontal_02bf8ccf.png',
+    alt: 'Program Dekap Yatim Palestina (DYP) — Daftar jadi Orang Tua Asuh',
+    waNumber: '+62 813-6825-2683',
+    waMessage:
+      "Assalamu'alaikum Bu Nurul Devanni, saya ingin mendaftar program Dekap Yatim Palestina (DYP) KPA Kota Tangerang.",
+  },
+  {
+    id: 'haq',
+    src: '/assets/aistudio/banner_haq_horizontal_89a9b71a.png',
+    alt: "Program Hidupkan Ahlul Qur'an (HAQ) — Daftar jadi Orang Tua Asuh",
+    waNumber: '+62 878-7144-0442',
+    waMessage:
+      "Assalamu'alaikum Bu Ratna Ahsanty, saya ingin mendaftar program Hidupkan Ahlul Qur'an (HAQ) KPA Kota Tangerang.",
+  },
+];
+
 interface TestimonialItem {
   quote: string;
   author: string;
@@ -245,8 +272,54 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
 
   const [copiedRek, setCopiedRek] = useState(false);
   const [selectedNews, setSelectedNews] = useState<NewsArticle | null>(null);
+  const [activeBannerIndex, setActiveBannerIndex] = useState(0);
+  const [isBannerPaused, setIsBannerPaused] = useState(false);
+  const bannerTouchStartXRef = useRef<number | null>(null);
+  const bannerDidSwipeRef = useRef(false);
+
   const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
   const [isTestimonialPaused, setIsTestimonialPaused] = useState(false);
+
+  useEffect(() => {
+    if (isBannerPaused || PROGRAM_BANNERS.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveBannerIndex((prev) => (prev + 1) % PROGRAM_BANNERS.length);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [isBannerPaused]);
+
+  const handlePrevBanner = () => {
+    setActiveBannerIndex(
+      (prev) => (prev - 1 + PROGRAM_BANNERS.length) % PROGRAM_BANNERS.length
+    );
+  };
+
+  const handleNextBanner = () => {
+    setActiveBannerIndex((prev) => (prev + 1) % PROGRAM_BANNERS.length);
+  };
+
+  const handleBannerTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    bannerTouchStartXRef.current = e.touches[0]?.clientX ?? null;
+    bannerDidSwipeRef.current = false;
+    setIsBannerPaused(true);
+  };
+
+  const handleBannerTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const startX = bannerTouchStartXRef.current;
+    const endX = e.changedTouches[0]?.clientX ?? null;
+    bannerTouchStartXRef.current = null;
+    setIsBannerPaused(false);
+    if (startX === null || endX === null) return;
+    const deltaX = endX - startX;
+    if (Math.abs(deltaX) > 40) {
+      bannerDidSwipeRef.current = true;
+      if (deltaX < 0) {
+        handleNextBanner();
+      } else {
+        handlePrevBanner();
+      }
+    }
+  };
 
   useEffect(() => {
     if (isTestimonialPaused || TESTIMONIALS.length <= 1) return;
@@ -428,6 +501,93 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                   allowFullScreen
                 />
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* BANNER SWIPE PROGRAM DYP & HAQ */}
+      <section className="py-8 sm:py-12 bg-white border-b border-neutral-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div
+            className="relative group"
+            onMouseEnter={() => setIsBannerPaused(true)}
+            onMouseLeave={() => setIsBannerPaused(false)}
+            onFocus={() => setIsBannerPaused(true)}
+            onBlur={() => setIsBannerPaused(false)}
+            onTouchStart={handleBannerTouchStart}
+            onTouchEnd={handleBannerTouchEnd}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Banner Program Dekap Yatim Palestina dan Hidupkan Ahlul Qur'an"
+          >
+            <div className="overflow-hidden rounded-2xl border border-neutral-200 shadow-sm bg-[#eaf6fc]">
+              <div
+                className={`flex transition-transform duration-700 ease-in-out ${
+                  activeBannerIndex === 0 ? 'translate-x-0' : '-translate-x-full'
+                }`}
+              >
+                {PROGRAM_BANNERS.map((banner, idx) => (
+                  <a
+                    key={banner.id}
+                    href={buildWhatsAppUrl(banner.waNumber, banner.waMessage)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={banner.alt}
+                    aria-hidden={activeBannerIndex !== idx}
+                    tabIndex={activeBannerIndex === idx ? 0 : -1}
+                    onClick={(e) => {
+                      if (bannerDidSwipeRef.current) {
+                        e.preventDefault();
+                        bannerDidSwipeRef.current = false;
+                      }
+                    }}
+                    className="w-full shrink-0 block focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#009B50]"
+                  >
+                    <img
+                      src={banner.src}
+                      alt={banner.alt}
+                      className="w-full aspect-[2048/768] object-cover block select-none"
+                      draggable={false}
+                    />
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handlePrevBanner}
+              aria-label="Banner sebelumnya"
+              className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#171717] shadow-md border border-neutral-200/80 absolute left-3 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={handleNextBanner}
+              aria-label="Banner berikutnya"
+              className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#171717] shadow-md border border-neutral-200/80 absolute right-3 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity cursor-pointer"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+
+            <div className="mt-4 flex items-center justify-center gap-2">
+              {PROGRAM_BANNERS.map((banner, idx) => {
+                const isActive = activeBannerIndex === idx;
+                return (
+                  <button
+                    key={banner.id}
+                    type="button"
+                    onClick={() => setActiveBannerIndex(idx)}
+                    aria-label={`Tampilkan banner ${banner.id.toUpperCase()}`}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                      isActive ? 'w-7 bg-[#009B50]' : 'w-2 bg-neutral-300 hover:bg-neutral-400'
+                    }`}
+                  />
+                );
+              })}
             </div>
           </div>
         </div>

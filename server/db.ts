@@ -196,6 +196,13 @@ const DEFAULT_PROGRAM_COVERS: Record<string, string> = {
   'pj-12': '/assets/aistudio/Cover_Jurnalistik_a8ede013.jpg',
 };
 
+const DEFAULT_PROGRAM_DESCRIPTIONS: Record<string, string> = {
+  'pj-1':
+    'Jumlah yatim di Gaza terus bertambah, tercatat lebih dari 65.279 yatim (Kementerian Pembangunan Sosial Gaza, 2026). Setelah 5 tahun membersamai program Dekap Yatim Palestina, kini saatnya memberikan dukungan yang lebih untuk mereka.\n\nSupport Yatim: Rp 950.000/bulan (atau Rp 11.400.000/tahun) — Khusus Pendaftar Baru.\n\nBenefit selama 1 tahun periode Orang Tua Asuh:\n1. Biodata anak asuh\n2. Sertifikat orang tua asuh\n3. Dokumentasi yatim secara umum\n4. Laporan penyaluran setiap bulan',
+  'pj-2':
+    'Program kafalah bulanan untuk penghafal Al-Qur\'an Palestina agar dapat menghidupkan kembali halaqah Al-Qur\'an.\n\n"Sesungguhnya Allah mempunyai keluarga di antara manusia..." Rasul menjawab, "Para ahli Al-Qur\'an. Merekalah keluarga Allah dan hamba pilihan-Nya." (HR. Ahmad dan Ibnu Majah).\n\nKafalah Penghafal Al-Qur\'an Palestina: Rp 450.000/bulan — Khusus Pendaftar Baru.\n\nBenefit Orang Tua Asuh dalam program HAQ:\n• Sertifikat orang tua asuh\n• Biodata anak penghafal Al-Qur\'an per-periode\n• Foto halaqah & aktivitas kelas Qur\'an secara umum\n• Laporan jumlah dan nilai hafalan Qur\'an per-periode\n• Laporan penyaluran secara umum setiap bulan',
+};
+
 function createDefaultProgramCoordinators(): ProgramCoordinator[] {
   return [
     {
@@ -203,7 +210,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       programName: 'OTA DYP (Dekap Yatim Palestina)',
       categoryTag: 'Pendidikan & Santunan',
       coverImage: DEFAULT_PROGRAM_COVERS['pj-1'],
-      description: 'Program Orang Tua Asuh Dekap Yatim Palestina untuk santunan dan pendampingan anak yatim Palestina.',
+      description: DEFAULT_PROGRAM_DESCRIPTIONS['pj-1'],
       contacts: [{ name: 'Nurul Devanni', whatsapp: '+62 813-6825-2683' }],
       order: 1,
     },
@@ -212,7 +219,7 @@ function createDefaultProgramCoordinators(): ProgramCoordinator[] {
       programName: "OTA HAQ (Hidupkan Ahlul Qur'an)",
       categoryTag: 'Pendidikan & Santunan',
       coverImage: DEFAULT_PROGRAM_COVERS['pj-2'],
-      description: 'Program Orang Tua Asuh Hidupkan Ahlul Qur’an dalam mendukung para penghafal Al-Qur’an di Palestina.',
+      description: DEFAULT_PROGRAM_DESCRIPTIONS['pj-2'],
       contacts: [
         { name: 'Ratna Ahsanty', whatsapp: '+62 878-7144-0442' },
         { name: 'Mariyati', whatsapp: '+62 878-8037-9141' },
@@ -283,7 +290,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Ketua KPA',
       division: 'BPH (Badan Pengurus Harian)',
       parentId: null,
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/nieke_pangeran_portrait.jpg',
       bio: 'Memimpin dan mengarahkan gerak organisasi, perluasan jejaring kolaborasi, serta amanah kemanusiaan KPA Kota Tangerang.',
       order: 1,
       isDummy: false,
@@ -295,7 +302,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Bendahara',
       division: 'BPH (Badan Pengurus Harian)',
       parentId: 'org-1',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/siti_masyita_portrait.jpg',
       bio: 'Mengelola tata kelola keuangan, pencatatan amanah donasi, dan pelaporan keuangan KPA Kota Tangerang.',
       order: 2,
       isDummy: false,
@@ -560,6 +567,38 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
     parsed.programCoordinators = parsed.programCoordinators
       .filter((p) => !removedProgramIds.has(p.id))
       .map((p) => {
+        if (p.id === 'pj-1') {
+          const needsCover =
+            !p.coverImage || p.coverImage === '/assets/aistudio/DYP_KPA_66ce5213.jpg';
+          const needsDesc =
+            !p.description ||
+            p.description ===
+              'Program Orang Tua Asuh Dekap Yatim Palestina untuk santunan dan pendampingan anak yatim Palestina.' ||
+            p.description.includes('s.id/DYPAdara');
+          if (needsCover || needsDesc) {
+            return {
+              ...p,
+              coverImage: needsCover ? DEFAULT_PROGRAM_COVERS['pj-1'] : p.coverImage,
+              description: needsDesc ? DEFAULT_PROGRAM_DESCRIPTIONS['pj-1'] : p.description,
+            };
+          }
+        }
+        if (p.id === 'pj-2') {
+          const needsCover =
+            !p.coverImage || p.coverImage === '/assets/aistudio/HAQ_KPA_6e268865.jpg';
+          const needsDesc =
+            !p.description ||
+            p.description ===
+              'Program Orang Tua Asuh Hidupkan Ahlul Qur’an dalam mendukung para penghafal Al-Qur’an di Palestina.' ||
+            p.description.includes('bit.ly/HidupkanAhlulQuran');
+          if (needsCover || needsDesc) {
+            return {
+              ...p,
+              coverImage: needsCover ? DEFAULT_PROGRAM_COVERS['pj-2'] : p.coverImage,
+              description: needsDesc ? DEFAULT_PROGRAM_DESCRIPTIONS['pj-2'] : p.description,
+            };
+          }
+        }
         if (
           p.id === 'pj-12' &&
           (!p.coverImage || p.coverImage === '/assets/aistudio/Workshop_Jurnalistik_KPA_2e515de9.jpg')
@@ -587,8 +626,14 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
   }
   if (Array.isArray(parsed.orgMembers)) {
     parsed.orgMembers = parsed.orgMembers.map((m) => {
-      if (m.id === 'org-1' && m.photoUrl === '/assets/aistudio/bunda_nancy_kpa_67e2a1ab.jpeg') {
-        return { ...m, photoUrl: '' };
+      if (
+        m.id === 'org-1' &&
+        (!m.photoUrl || m.photoUrl === '/assets/aistudio/bunda_nancy_kpa_67e2a1ab.jpeg')
+      ) {
+        return { ...m, photoUrl: '/assets/aistudio/nieke_pangeran_portrait.jpg' };
+      }
+      if (m.id === 'org-2' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/siti_masyita_portrait.jpg' };
       }
       if (m.id === 'org-4' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/nancy_pangeran_portrait.jpg' };
