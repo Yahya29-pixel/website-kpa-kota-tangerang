@@ -343,7 +343,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Anggota Divisi Public Relation',
       division: 'Divisi Public Relation',
       parentId: 'org-4',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/ratna_ahsanty_portrait.jpg',
       bio: 'Mendukung publikasi, edukasi komunitas, dan koordinasi program Public Relation KPA Kota Tangerang.',
       order: 6,
       isDummy: false,
@@ -355,7 +355,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Anggota Divisi Public Relation',
       division: 'Divisi Public Relation',
       parentId: 'org-4',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/mega_prihantini_portrait.jpg',
       bio: 'Mendukung pengelolaan tim media digital, desain publikasi, dan komunikasi publik KPA.',
       order: 7,
       isDummy: false,
@@ -379,7 +379,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Anggota Divisi Public Relation',
       division: 'Divisi Public Relation',
       parentId: 'org-4',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/sri_wulan_portrait.jpg',
       bio: 'Mendukung produksi konten publikasi dan dokumentasi media KPA Kota Tangerang.',
       order: 9,
       isDummy: false,
@@ -439,7 +439,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Anggota Divisi Fundraising',
       division: 'Divisi Fundraising',
       parentId: 'org-5',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/julfa_atikah_portrait.jpg',
       bio: 'Mendukung penggalangan dana program strategis, Wakaf Orbit, dan kemitraan donatur KPA.',
       order: 14,
       isDummy: false,
@@ -593,8 +593,17 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       if (m.id === 'org-4' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/nancy_pangeran_portrait.jpg' };
       }
+      if (m.id === 'org-6' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/ratna_ahsanty_portrait.jpg' };
+      }
+      if (m.id === 'org-7' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/mega_prihantini_portrait.jpg' };
+      }
       if (m.id === 'org-8' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/anik_setyowati_portrait.jpg' };
+      }
+      if (m.id === 'org-9' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/sri_wulan_portrait.jpg' };
       }
       if (m.id === 'org-10' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/rini_puji_portrait.jpg' };
@@ -604,6 +613,9 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       }
       if (m.id === 'org-12' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/dian_purwani_portrait.jpg' };
+      }
+      if (m.id === 'org-14' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/julfa_atikah_portrait.jpg' };
       }
       return m;
     });
