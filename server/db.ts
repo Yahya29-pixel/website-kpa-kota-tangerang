@@ -314,7 +314,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Sekretaris',
       division: 'BPH (Badan Pengurus Harian)',
       parentId: 'org-1',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/mutia_rusliana_portrait.jpg',
       bio: 'Mengelola administrasi organisasi, persuratan, dokumentasi agenda, dan koordinasi kesekretariatan KPA Kota Tangerang.',
       order: 3,
       isDummy: false,
@@ -634,6 +634,9 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       }
       if (m.id === 'org-2' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/siti_masyita_portrait.jpg' };
+      }
+      if (m.id === 'org-3' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/mutia_rusliana_portrait.jpg' };
       }
       if (m.id === 'org-4' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/nancy_pangeran_portrait.jpg' };
