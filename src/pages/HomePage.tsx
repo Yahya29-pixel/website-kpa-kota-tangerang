@@ -232,6 +232,14 @@ const PROGRAM_BANNERS: ProgramBannerItem[] = [
     waMessage:
       "Assalamu'alaikum Bu Ratna Ahsanty, saya ingin mendaftar program Hidupkan Ahlul Qur'an (HAQ) KPA Kota Tangerang.",
   },
+  {
+    id: 'taqur',
+    src: '/assets/aistudio/banner__taqur_horizontal_72acbf3f.png',
+    alt: 'Program Tabungan Qurban (Bagi-Bagi Qurban) KPA Kota Tangerang — Konfirmasi Bu Syita',
+    waNumber: '+62 812-1066-3691',
+    waMessage:
+      "Assalamu'alaikum Bu Siti Masyita, saya ingin konfirmasi program Tabungan Qurban (Bagi-Bagi Qurban) KPA Kota Tangerang.",
+  },
 ];
 
 interface TestimonialItem {
@@ -519,12 +527,16 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
             onTouchEnd={handleBannerTouchEnd}
             role="region"
             aria-roledescription="carousel"
-            aria-label="Banner Program Dekap Yatim Palestina dan Hidupkan Ahlul Qur'an"
+            aria-label="Banner Program Dekap Yatim Palestina, Hidupkan Ahlul Qur'an, dan Tabungan Qurban"
           >
             <div className="overflow-hidden rounded-2xl border border-neutral-200 shadow-sm bg-[#eaf6fc]">
               <div
                 className={`flex transition-transform duration-700 ease-in-out ${
-                  activeBannerIndex === 0 ? 'translate-x-0' : '-translate-x-full'
+                  activeBannerIndex === 0
+                    ? 'translate-x-0'
+                    : activeBannerIndex === 1
+                      ? '-translate-x-full'
+                      : '-translate-x-[200%]'
                 }`}
               >
                 {PROGRAM_BANNERS.map((banner, idx) => (

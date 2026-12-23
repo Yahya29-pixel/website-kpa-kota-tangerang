@@ -434,6 +434,23 @@
       "isDummy": false
     },
     {
+      "id": "act-aksi-kedutaan-as-2024",
+      "title": "Aksi Solidaritas Palestina di Kedutaan Amerika, 2024",
+      "category": "Aksi Solidaritas Palestina",
+      "date": "2024-06-01",
+      "year": 2024,
+      "location": "Kedutaan Besar Amerika Serikat, Jakarta Pusat",
+      "coverImage": "/assets/aistudio/Aksi_Solidaritas_Palestina_di_Kedutaan_Amerika__2024_bd180c3e.jpeg",
+      "description": "Aksi Solidaritas Palestina di Kedutaan Amerika, 2024",
+      "objective": "Menyuarakan solidaritas kemanusiaan dan dukungan bagi rakyat Palestina melalui aksi bersama di depan Kedutaan Besar Amerika Serikat.",
+      "impact": "Menguatkan barisan solidaritas pengurus dan relawan KPA Kota Tangerang dalam memperjuangkan kemerdekaan Palestina.",
+      "galleryImages": [
+        "/assets/aistudio/Aksi_Solidaritas_Palestina_di_Kedutaan_Amerika__2024_bd180c3e.jpeg"
+      ],
+      "videoUrl": "",
+      "isDummy": false
+    },
+    {
       "id": "act-bbq-yordania-2025",
       "title": "Penyaluran BBQ di Camp Gaza Yordania, 16 Juli 2025",
       "category": "BBQ",
@@ -846,6 +863,20 @@
       "isPublic": true,
       "allowDownload": true,
       "uploadedAt": "2024-08-25",
+      "isDummy": false
+    },
+    {
+      "id": "doc-aksi-kedutaan-as-2024",
+      "title": "Aksi Solidaritas Palestina di Kedutaan Amerika, 2024",
+      "category": "Galeri Foto",
+      "subCategory": "Foto Kegiatan",
+      "year": 2024,
+      "fileUrl": "/assets/aistudio/Aksi_Solidaritas_Palestina_di_Kedutaan_Amerika__2024_bd180c3e.jpeg",
+      "thumbnailUrl": "/assets/aistudio/Aksi_Solidaritas_Palestina_di_Kedutaan_Amerika__2024_bd180c3e.jpeg",
+      "description": "Aksi Solidaritas Palestina di Kedutaan Amerika, 2024",
+      "isPublic": true,
+      "allowDownload": true,
+      "uploadedAt": "2024-06-01",
       "isDummy": false
     },
     {
