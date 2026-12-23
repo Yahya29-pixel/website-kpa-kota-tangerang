@@ -434,7 +434,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Anggota Divisi Fundraising',
       division: 'Divisi Fundraising',
       parentId: 'org-5',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/nurul_devanni_portrait.jpg',
       bio: 'Mendukung penghimpunan amanah donatur dan pendampingan program Divisi Fundraising KPA.',
       order: 13,
       isDummy: false,
@@ -661,6 +661,9 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       }
       if (m.id === 'org-12' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/dian_purwani_portrait.jpg' };
+      }
+      if (m.id === 'org-13' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/nurul_devanni_portrait.jpg' };
       }
       if (m.id === 'org-14' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/julfa_atikah_portrait.jpg' };
