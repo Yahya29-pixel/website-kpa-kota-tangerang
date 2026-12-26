@@ -485,6 +485,23 @@
       "isDummy": false
     },
     {
+      "id": "act-milad-ke8-kpa-2026",
+      "title": "Milad ke8 KPA, Mesjid Nurul Iman Komplek Keuangan Karang Tengah, Ahad, 13 September 2026",
+      "category": "Milad KPA",
+      "date": "2026-09-13",
+      "year": 2026,
+      "location": "Masjid Nurul Iman, Komplek Keuangan, Karang Tengah, Kota Tangerang",
+      "coverImage": "/assets/aistudio/Milad_ke8_KPA_Mesjid_Nurul_Iman_13_September_2026.jpg",
+      "description": "Milad ke8 KPA, Mesjid Nurul Iman Komplek Keuangan Karang Tengah, Ahad, 13 September 2026",
+      "objective": "Memperingati Milad ke-8 KPA Kota Tangerang melalui Seminar Health for Gaza dan Training for Trainer (TFT) Kepalestinaan bertema Cinta Rasul, Cinta Al-Aqsha.",
+      "impact": "Menguatkan ruhiyah, meningkatkan kompetensi kepalestinaan, serta memperkokoh solidaritas untuk Al-Aqsha dan Gaza.",
+      "galleryImages": [
+        "/assets/aistudio/Milad_ke8_KPA_Mesjid_Nurul_Iman_13_September_2026.jpg"
+      ],
+      "videoUrl": "",
+      "isDummy": false
+    },
+    {
       "id": "act-aceh-tamiang-2026",
       "title": "Penyaluran Bantuan Bencana Aceh Tamiang",
       "category": "Penyaluran Langsung Sumur Bor Aceh Tamiang",
@@ -922,6 +939,20 @@
       "isPublic": true,
       "allowDownload": true,
       "uploadedAt": "2025-07-16",
+      "isDummy": false
+    },
+    {
+      "id": "doc-milad-ke8-kpa-2026",
+      "title": "Milad ke8 KPA, Mesjid Nurul Iman Komplek Keuangan Karang Tengah, Ahad, 13 September 2026",
+      "category": "Galeri Foto",
+      "subCategory": "Foto Kegiatan",
+      "year": 2026,
+      "fileUrl": "/assets/aistudio/Milad_ke8_KPA_Mesjid_Nurul_Iman_13_September_2026.jpg",
+      "thumbnailUrl": "/assets/aistudio/Milad_ke8_KPA_Mesjid_Nurul_Iman_13_September_2026.jpg",
+      "description": "Milad ke8 KPA, Mesjid Nurul Iman Komplek Keuangan Karang Tengah, Ahad, 13 September 2026",
+      "isPublic": true,
+      "allowDownload": true,
+      "uploadedAt": "2026-09-13",
       "isDummy": false
     },
     {

@@ -954,6 +954,50 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       isDummy: false,
     });
   }
+  const miladKe8Img = '/assets/aistudio/Milad_ke8_KPA_Mesjid_Nurul_Iman_13_September_2026.jpg';
+  const miladKe8Caption =
+    'Milad ke8 KPA, Mesjid Nurul Iman Komplek Keuangan Karang Tengah, Ahad, 13 September 2026';
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-milad-ke8-kpa-2026')
+  ) {
+    parsed.activities.push({
+      id: 'act-milad-ke8-kpa-2026',
+      title: miladKe8Caption,
+      category: 'Milad KPA',
+      date: '2026-09-13',
+      year: 2026,
+      location: 'Masjid Nurul Iman, Komplek Keuangan, Karang Tengah, Kota Tangerang',
+      coverImage: miladKe8Img,
+      description: miladKe8Caption,
+      objective:
+        'Memperingati Milad ke-8 KPA Kota Tangerang melalui Seminar Health for Gaza dan Training for Trainer (TFT) Kepalestinaan bertema Cinta Rasul, Cinta Al-Aqsha.',
+      impact:
+        'Menguatkan ruhiyah, meningkatkan kompetensi kepalestinaan, serta memperkokoh solidaritas untuk Al-Aqsha dan Gaza.',
+      galleryImages: [miladKe8Img],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-milad-ke8-kpa-2026')
+  ) {
+    parsed.documents.push({
+      id: 'doc-milad-ke8-kpa-2026',
+      title: miladKe8Caption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Kegiatan',
+      year: 2026,
+      fileUrl: miladKe8Img,
+      thumbnailUrl: miladKe8Img,
+      description: miladKe8Caption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2026-09-13',
+      isDummy: false,
+    });
+  }
   const wakafOrbitCoverImg = '/assets/aistudio/cover_program_Wakaf_Orbit_19346166.jpg';
   const yordaniaImg =
     '/assets/aistudio/Penyaluran_bantuan_HHR_Wakaf_Orbit_untuk_anak-anak_Palestina_di_pengungsian_Palestina_Yordania__2025_3_f354bb77.jpg';
@@ -1724,6 +1768,25 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         isDummy: false,
       },
       {
+        id: 'act-milad-ke8-kpa-2026',
+        title:
+          'Milad ke8 KPA, Mesjid Nurul Iman Komplek Keuangan Karang Tengah, Ahad, 13 September 2026',
+        category: 'Milad KPA',
+        date: '2026-09-13',
+        year: 2026,
+        location: 'Masjid Nurul Iman, Komplek Keuangan, Karang Tengah, Kota Tangerang',
+        coverImage: '/assets/aistudio/Milad_ke8_KPA_Mesjid_Nurul_Iman_13_September_2026.jpg',
+        description:
+          'Milad ke8 KPA, Mesjid Nurul Iman Komplek Keuangan Karang Tengah, Ahad, 13 September 2026',
+        objective:
+          'Memperingati Milad ke-8 KPA Kota Tangerang melalui Seminar Health for Gaza dan Training for Trainer (TFT) Kepalestinaan bertema Cinta Rasul, Cinta Al-Aqsha.',
+        impact:
+          'Menguatkan ruhiyah, meningkatkan kompetensi kepalestinaan, serta memperkokoh solidaritas untuk Al-Aqsha dan Gaza.',
+        galleryImages: ['/assets/aistudio/Milad_ke8_KPA_Mesjid_Nurul_Iman_13_September_2026.jpg'],
+        videoUrl: '',
+        isDummy: false,
+      },
+      {
         id: 'act-aceh-tamiang-2026',
         title: 'Penyaluran Bantuan Bencana Aceh Tamiang',
         category: 'Penyaluran Langsung Sumur Bor Aceh Tamiang',
@@ -2227,6 +2290,22 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         isPublic: true,
         allowDownload: true,
         uploadedAt: '2025-07-16',
+        isDummy: false,
+      },
+      {
+        id: 'doc-milad-ke8-kpa-2026',
+        title:
+          'Milad ke8 KPA, Mesjid Nurul Iman Komplek Keuangan Karang Tengah, Ahad, 13 September 2026',
+        category: 'Galeri Foto',
+        subCategory: 'Foto Kegiatan',
+        year: 2026,
+        fileUrl: '/assets/aistudio/Milad_ke8_KPA_Mesjid_Nurul_Iman_13_September_2026.jpg',
+        thumbnailUrl: '/assets/aistudio/Milad_ke8_KPA_Mesjid_Nurul_Iman_13_September_2026.jpg',
+        description:
+          'Milad ke8 KPA, Mesjid Nurul Iman Komplek Keuangan Karang Tengah, Ahad, 13 September 2026',
+        isPublic: true,
+        allowDownload: true,
+        uploadedAt: '2026-09-13',
         isDummy: false,
       },
       {
