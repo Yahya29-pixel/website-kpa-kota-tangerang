@@ -338,7 +338,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Ketua Divisi Fundraising',
       division: 'Divisi Fundraising',
       parentId: 'org-1',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/restukanti_utami_portrait.jpg',
       bio: 'Mengkoordinasikan penghimpunan dana kemanusiaan, program donasi, serta pengelolaan amanah donatur dan mitra.',
       order: 5,
       isDummy: false,
@@ -458,7 +458,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Anggota Divisi Fundraising',
       division: 'Divisi Fundraising',
       parentId: 'org-5',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/hesti_kurnia_portrait.jpg',
       bio: 'Mendukung operasional penggalangan dana dan layanan donatur Divisi Fundraising KPA.',
       order: 15,
       isDummy: false,
@@ -470,7 +470,7 @@ function createDefaultOrgMembers(): KpaDatabaseSchema['orgMembers'] {
       roleTitle: 'Anggota Divisi Fundraising',
       division: 'Divisi Fundraising',
       parentId: 'org-5',
-      photoUrl: '',
+      photoUrl: '/assets/aistudio/mariyati_portrait.jpg',
       bio: 'Mendukung program penghimpunan dan layanan orang tua asuh di Divisi Fundraising KPA.',
       order: 16,
       isDummy: false,
@@ -641,6 +641,9 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       if (m.id === 'org-4' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/nancy_pangeran_portrait.jpg' };
       }
+      if (m.id === 'org-5' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/restukanti_utami_portrait.jpg' };
+      }
       if (m.id === 'org-6' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/ratna_ahsanty_portrait.jpg' };
       }
@@ -667,6 +670,12 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       }
       if (m.id === 'org-14' && !m.photoUrl) {
         return { ...m, photoUrl: '/assets/aistudio/julfa_atikah_portrait.jpg' };
+      }
+      if (m.id === 'org-15' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/hesti_kurnia_portrait.jpg' };
+      }
+      if (m.id === 'org-16' && !m.photoUrl) {
+        return { ...m, photoUrl: '/assets/aistudio/mariyati_portrait.jpg' };
       }
       return m;
     });
@@ -854,6 +863,50 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       isPublic: true,
       allowDownload: true,
       uploadedAt: '2024-06-01',
+      isDummy: false,
+    });
+  }
+  const aksiRw04Img =
+    '/assets/aistudio/Aksi_Solidaritas_Palestina_KPA_bersama_warga_RW_04_Buana_Gardenia_ce7c5df3.jpeg';
+  const aksiRw04Caption = 'Aksi Solidaritas Palestina KPA bersama warga RW 04 Buana Gardenia';
+  if (
+    Array.isArray(parsed.activities) &&
+    !parsed.activities.some((a) => a.id === 'act-aksi-rw04-buana-gardenia')
+  ) {
+    parsed.activities.push({
+      id: 'act-aksi-rw04-buana-gardenia',
+      title: aksiRw04Caption,
+      category: 'Aksi Solidaritas Palestina',
+      date: '2024-08-01',
+      year: 2024,
+      location: 'RW 04 Buana Gardenia, Kota Tangerang',
+      coverImage: aksiRw04Img,
+      description: aksiRw04Caption,
+      objective:
+        'Mengedukasi masyarakat dan menumbuhkan kepedulian lintas generasi terhadap perjuangan kemanusiaan Palestina bersama warga RW 04 Buana Gardenia.',
+      impact:
+        'Menguatkan solidaritas warga serta menanamkan nilai kecintaan terhadap Palestina sejak usia dini.',
+      galleryImages: [aksiRw04Img],
+      videoUrl: '',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.documents) &&
+    !parsed.documents.some((d) => d.id === 'doc-aksi-rw04-buana-gardenia')
+  ) {
+    parsed.documents.push({
+      id: 'doc-aksi-rw04-buana-gardenia',
+      title: aksiRw04Caption,
+      category: 'Galeri Foto',
+      subCategory: 'Foto Kegiatan',
+      year: 2024,
+      fileUrl: aksiRw04Img,
+      thumbnailUrl: aksiRw04Img,
+      description: aksiRw04Caption,
+      isPublic: true,
+      allowDownload: true,
+      uploadedAt: '2024-08-01',
       isDummy: false,
     });
   }
@@ -1631,6 +1684,26 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         isDummy: false,
       },
       {
+        id: 'act-aksi-rw04-buana-gardenia',
+        title: 'Aksi Solidaritas Palestina KPA bersama warga RW 04 Buana Gardenia',
+        category: 'Aksi Solidaritas Palestina',
+        date: '2024-08-01',
+        year: 2024,
+        location: 'RW 04 Buana Gardenia, Kota Tangerang',
+        coverImage:
+          '/assets/aistudio/Aksi_Solidaritas_Palestina_KPA_bersama_warga_RW_04_Buana_Gardenia_ce7c5df3.jpeg',
+        description: 'Aksi Solidaritas Palestina KPA bersama warga RW 04 Buana Gardenia',
+        objective:
+          'Mengedukasi masyarakat dan menumbuhkan kepedulian lintas generasi terhadap perjuangan kemanusiaan Palestina bersama warga RW 04 Buana Gardenia.',
+        impact:
+          'Menguatkan solidaritas warga serta menanamkan nilai kecintaan terhadap Palestina sejak usia dini.',
+        galleryImages: [
+          '/assets/aistudio/Aksi_Solidaritas_Palestina_KPA_bersama_warga_RW_04_Buana_Gardenia_ce7c5df3.jpeg',
+        ],
+        videoUrl: '',
+        isDummy: false,
+      },
+      {
         id: 'act-bbq-yordania-2025',
         title: 'Penyaluran BBQ di Camp Gaza Yordania, 16 Juli 2025',
         category: 'BBQ',
@@ -2122,6 +2195,22 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
         isPublic: true,
         allowDownload: true,
         uploadedAt: '2024-06-01',
+        isDummy: false,
+      },
+      {
+        id: 'doc-aksi-rw04-buana-gardenia',
+        title: 'Aksi Solidaritas Palestina KPA bersama warga RW 04 Buana Gardenia',
+        category: 'Galeri Foto',
+        subCategory: 'Foto Kegiatan',
+        year: 2024,
+        fileUrl:
+          '/assets/aistudio/Aksi_Solidaritas_Palestina_KPA_bersama_warga_RW_04_Buana_Gardenia_ce7c5df3.jpeg',
+        thumbnailUrl:
+          '/assets/aistudio/Aksi_Solidaritas_Palestina_KPA_bersama_warga_RW_04_Buana_Gardenia_ce7c5df3.jpeg',
+        description: 'Aksi Solidaritas Palestina KPA bersama warga RW 04 Buana Gardenia',
+        isPublic: true,
+        allowDownload: true,
+        uploadedAt: '2024-08-01',
         isDummy: false,
       },
       {

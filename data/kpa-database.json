@@ -131,7 +131,7 @@
       "roleTitle": "Ketua Divisi Fundraising",
       "division": "Divisi Fundraising",
       "parentId": "org-1",
-      "photoUrl": "",
+      "photoUrl": "/assets/aistudio/restukanti_utami_portrait.jpg",
       "bio": "Mengkoordinasikan penghimpunan dana kemanusiaan, program donasi, serta pengelolaan amanah donatur dan mitra.",
       "order": 5,
       "isDummy": false,
@@ -301,7 +301,7 @@
       "roleTitle": "Anggota Divisi Fundraising",
       "division": "Divisi Fundraising",
       "parentId": "org-5",
-      "photoUrl": "",
+      "photoUrl": "/assets/aistudio/hesti_kurnia_portrait.jpg",
       "bio": "Mendukung operasional penggalangan dana dan layanan donatur Divisi Fundraising KPA.",
       "order": 15,
       "isDummy": false,
@@ -318,7 +318,7 @@
       "roleTitle": "Anggota Divisi Fundraising",
       "division": "Divisi Fundraising",
       "parentId": "org-5",
-      "photoUrl": "",
+      "photoUrl": "/assets/aistudio/mariyati_portrait.jpg",
       "bio": "Mendukung program penghimpunan dan layanan orang tua asuh di Divisi Fundraising KPA.",
       "order": 16,
       "isDummy": false,
@@ -446,6 +446,23 @@
       "impact": "Menguatkan barisan solidaritas pengurus dan relawan KPA Kota Tangerang dalam memperjuangkan kemerdekaan Palestina.",
       "galleryImages": [
         "/assets/aistudio/Aksi_Solidaritas_Palestina_di_Kedutaan_Amerika__2024_bd180c3e.jpeg"
+      ],
+      "videoUrl": "",
+      "isDummy": false
+    },
+    {
+      "id": "act-aksi-rw04-buana-gardenia",
+      "title": "Aksi Solidaritas Palestina KPA bersama warga RW 04 Buana Gardenia",
+      "category": "Aksi Solidaritas Palestina",
+      "date": "2024-08-01",
+      "year": 2024,
+      "location": "RW 04 Buana Gardenia, Kota Tangerang",
+      "coverImage": "/assets/aistudio/Aksi_Solidaritas_Palestina_KPA_bersama_warga_RW_04_Buana_Gardenia_ce7c5df3.jpeg",
+      "description": "Aksi Solidaritas Palestina KPA bersama warga RW 04 Buana Gardenia",
+      "objective": "Mengedukasi masyarakat dan menumbuhkan kepedulian lintas generasi terhadap perjuangan kemanusiaan Palestina bersama warga RW 04 Buana Gardenia.",
+      "impact": "Menguatkan solidaritas warga serta menanamkan nilai kecintaan terhadap Palestina sejak usia dini.",
+      "galleryImages": [
+        "/assets/aistudio/Aksi_Solidaritas_Palestina_KPA_bersama_warga_RW_04_Buana_Gardenia_ce7c5df3.jpeg"
       ],
       "videoUrl": "",
       "isDummy": false
@@ -877,6 +894,20 @@
       "isPublic": true,
       "allowDownload": true,
       "uploadedAt": "2024-06-01",
+      "isDummy": false
+    },
+    {
+      "id": "doc-aksi-rw04-buana-gardenia",
+      "title": "Aksi Solidaritas Palestina KPA bersama warga RW 04 Buana Gardenia",
+      "category": "Galeri Foto",
+      "subCategory": "Foto Kegiatan",
+      "year": 2024,
+      "fileUrl": "/assets/aistudio/Aksi_Solidaritas_Palestina_KPA_bersama_warga_RW_04_Buana_Gardenia_ce7c5df3.jpeg",
+      "thumbnailUrl": "/assets/aistudio/Aksi_Solidaritas_Palestina_KPA_bersama_warga_RW_04_Buana_Gardenia_ce7c5df3.jpeg",
+      "description": "Aksi Solidaritas Palestina KPA bersama warga RW 04 Buana Gardenia",
+      "isPublic": true,
+      "allowDownload": true,
+      "uploadedAt": "2024-08-01",
       "isDummy": false
     },
     {
