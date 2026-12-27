@@ -202,6 +202,11 @@ const COLLABORATION_PARTNERS_ROW_2: CollaborationPartner[] = [
     logoUrl: '/assets/aistudio/USWATUN_37d9abc6.jpg',
     bgClass: 'bg-white border border-neutral-100',
   },
+  {
+    name: 'Arridwan · Yayasan Tarbiyah Islamiyyah',
+    logoUrl: '/assets/aistudio/ar_ridwan_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
 ];
 
 const PARTNER_TRACK_1 = COLLABORATION_PARTNERS_ROW_1;
