@@ -2,6 +2,7 @@ import { MapPin, Phone, Mail, Instagram, Facebook, ExternalLink, Lock } from 'lu
 import type { OrganizationProfile } from '../types.ts';
 import { DonationAccountsCard } from './DonationAccountsCard.tsx';
 import { buildWhatsAppUrl, sanitizeExternalUrl } from '../lib/format.ts';
+import { useLanguage } from '../lib/i18n.tsx';
 
 interface FooterProps {
   profile: OrganizationProfile;
@@ -9,10 +10,8 @@ interface FooterProps {
 }
 
 export function Footer({ profile, onNavigate }: FooterProps) {
-  const waUrl = buildWhatsAppUrl(
-    profile.whatsappNumber,
-    'Halo Admin KPA Kota Tangerang, saya ingin mengetahui informasi lebih lanjut tentang program KPA.'
-  );
+  const { t, tx } = useLanguage();
+  const waUrl = buildWhatsAppUrl(profile.whatsappNumber, t('wa.msgDefault'));
 
   const hasBankInfo = Boolean(
     profile.paymentInfo &&
@@ -46,16 +45,15 @@ export function Footer({ profile, onNavigate }: FooterProps) {
             </div>
 
             <p className="text-sm leading-relaxed text-neutral-300 max-w-md">
-              Komunitas Pecinta Al Aqsha Kota Tangerang, bergerak memperluas jaringan,
-              mengoptimalkan gerak, dan memudahkan masyarakat membantu Palestina.
+              {t('footer.desc')}
             </p>
 
             <div className="pt-3 border-t border-neutral-800">
               <p className="text-xs font-semibold tracking-wider text-[#F9C928] uppercase mb-1.5">
-                Misi Kami
+                {t('footer.missionLabel')}
               </p>
               <p className="text-base font-semibold text-white leading-snug">
-                “{profile.vision}”
+                “{tx(profile.vision)}”
               </p>
             </div>
 
@@ -67,16 +65,16 @@ export function Footer({ profile, onNavigate }: FooterProps) {
           {/* Column 2: Navigation & Programs */}
           <div className="lg:col-span-2 space-y-3">
             <h3 className="text-xs font-semibold tracking-wider uppercase text-white">
-              Navigasi
+              {t('footer.navHeading')}
             </h3>
             <ul className="space-y-2 text-sm">
               {[
-                { label: 'Beranda', path: '/' },
-                { label: 'Tentang KPA', path: '/tentang' },
-                { label: 'Kegiatan KPA', path: '/kegiatan' },
-                { label: 'Kegiatan Adara', path: '/adara' },
-                { label: 'Penghargaan', path: '/penghargaan' },
-                { label: 'Bergabung Relawan', path: '/bergabung' },
+                { label: t('nav.home'), path: '/' },
+                { label: t('nav.about'), path: '/tentang' },
+                { label: t('footer.linkActivitiesKpa'), path: '/kegiatan' },
+                { label: t('nav.adara'), path: '/adara' },
+                { label: t('nav.awards'), path: '/penghargaan' },
+                { label: t('footer.linkJoinVolunteer'), path: '/bergabung' },
               ].map((link) => (
                 <li key={link.path}>
                   <a
@@ -97,15 +95,15 @@ export function Footer({ profile, onNavigate }: FooterProps) {
           {/* Column 3: Program & Dokumentasi */}
           <div className="lg:col-span-2 space-y-3">
             <h3 className="text-xs font-semibold tracking-wider uppercase text-white">
-              Program & Arsip
+              {t('footer.archiveHeading')}
             </h3>
             <ul className="space-y-2 text-sm">
               {[
-                { label: 'Program Unggulan', path: '/program' },
-                { label: 'Sinergi Wakaf Orbit', path: '/wakaf-orbit' },
-                { label: 'Galeri & Materi PDF', path: '/dokumentasi' },
-                { label: 'Store KPA', path: '/store' },
-                { label: 'Kontak Sekretariat', path: '/kontak' },
+                { label: t('footer.linkFeaturedPrograms'), path: '/program' },
+                { label: t('nav.wakafOrbit'), path: '/wakaf-orbit' },
+                { label: t('footer.linkGalleryPdf'), path: '/dokumentasi' },
+                { label: t('footer.linkStore'), path: '/store' },
+                { label: t('nav.contact'), path: '/kontak' },
               ].map((link) => (
                 <li key={link.path}>
                   <a
@@ -130,7 +128,7 @@ export function Footer({ profile, onNavigate }: FooterProps) {
                   className="inline-flex items-center gap-1.5 text-neutral-400 hover:text-white transition-colors pt-1"
                 >
                   <Lock className="w-3.5 h-3.5" />
-                  <span>Dashboard Admin</span>
+                  <span>{t('footer.linkAdmin')}</span>
                 </a>
               </li>
             </ul>
@@ -139,7 +137,7 @@ export function Footer({ profile, onNavigate }: FooterProps) {
           {/* Column 4: Sekretariat & Kontak Resmi */}
           <div className="lg:col-span-3 space-y-3.5">
             <h3 className="text-xs font-semibold tracking-wider uppercase text-white">
-              Sekretariat & Kontak
+              {t('footer.contactHeading')}
             </h3>
             <div className="space-y-3 text-sm text-neutral-300">
               <div className="flex items-start gap-2.5">
@@ -199,7 +197,7 @@ export function Footer({ profile, onNavigate }: FooterProps) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-between gap-2 px-3 py-1.5 rounded border border-[#F9C928]/40 text-xs font-medium text-[#F9C928] hover:bg-[#F9C928]/10 transition-colors"
                 >
-                  <span>Portal Wakaf: wakaforbit.org</span>
+                  <span>{t('footer.wakafPortal')}</span>
                   <ExternalLink className="w-3 h-3 shrink-0" />
                 </a>
                 <a
@@ -208,7 +206,7 @@ export function Footer({ profile, onNavigate }: FooterProps) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-between gap-2 px-3 py-1.5 rounded border border-[#00A9B5]/40 text-xs font-medium text-[#5ad9e2] hover:bg-[#00A9B5]/10 transition-colors"
                 >
-                  <span>Mitra Kolaborasi: Website Adara</span>
+                  <span>{t('footer.adaraPartner')}</span>
                   <ExternalLink className="w-3 h-3 shrink-0" />
                 </a>
               </div>
@@ -217,8 +215,8 @@ export function Footer({ profile, onNavigate }: FooterProps) {
         </div>
 
         <div className="mt-12 pt-6 border-t border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
-          <p>© KPA Kota Tangerang. All Rights Reserved.</p>
-          <p>Komunitas Pecinta Al Aqsha — Kota Tangerang, Banten</p>
+          <p>{t('footer.copyright')}</p>
+          <p>{t('footer.subtitle')}</p>
         </div>
       </div>
     </footer>

@@ -23,6 +23,10 @@
   h1, h2, h3 {
     text-wrap: balance;
   }
+
+  html[lang="ar"] {
+    font-family: "Noto Sans Arabic", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {

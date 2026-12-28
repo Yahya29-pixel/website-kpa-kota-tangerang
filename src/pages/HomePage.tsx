@@ -24,6 +24,7 @@ import {
   getYouTubeEmbedUrl,
   sanitizeExternalUrl,
 } from '../lib/format.ts';
+import { useLanguage } from '../lib/i18n.tsx';
 
 interface CollaborationPartner {
   name: string;
@@ -278,6 +279,7 @@ interface HomePageProps {
 }
 
 export function HomePage({ data, onNavigate }: HomePageProps) {
+  const { t, tx } = useLanguage();
   const {
     profile,
     programCoordinators = [],
@@ -425,16 +427,15 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-24 lg:py-32">
           <div className="max-w-3xl space-y-5 sm:space-y-6">
             <p className="text-xs sm:text-sm font-semibold tracking-widest uppercase text-[#F9C928]">
-              Komunitas Pecinta Al Aqsha · Kota Tangerang
+              {t('home.heroEyebrow')}
             </p>
 
             <h1 className="text-2xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.14] text-white">
-              {profile.vision}
+              {tx(profile.vision)}
             </h1>
 
             <p className="text-sm sm:text-lg text-neutral-200 leading-relaxed max-w-2xl">
-              KPA Kota Tangerang hadir sebagai ruang kolaborasi, edukasi, dan gerakan
-              kecintaan untuk memudahkan masyarakat berkontribusi nyata bagi Palestina.
+              {t('home.heroDesc')}
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-2.5 sm:gap-4">
@@ -443,8 +444,8 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                 onClick={() => onNavigate('/kontak')}
                 className="px-5 sm:px-6 py-3 sm:py-3.5 rounded-md bg-[#F9C928] hover:bg-[#e5b61f] text-[#171717] text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span>Dukung Gerakan KPA</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{t('home.heroCtaPrimary')}</span>
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </button>
 
               <button
@@ -452,7 +453,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                 onClick={() => onNavigate('/program')}
                 className="px-5 sm:px-6 py-3 sm:py-3.5 rounded-md border border-white/30 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
-                Lihat Program Kami
+                {t('home.heroCtaSecondary')}
               </button>
 
               <a
@@ -461,10 +462,10 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                   e.preventDefault();
                   onNavigate('/tentang');
                 }}
-                aria-label="Kenali KPA — Buka halaman Tentang KPA"
+                aria-label={t('home.heroCtaLink')}
                 className="px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold text-neutral-200 hover:text-[#F9C928] underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap"
               >
-                Kenali KPA
+                {t('home.heroCtaLink')}
               </a>
             </div>
           </div>
@@ -477,15 +478,13 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-5 space-y-4">
               <p className="text-xs font-semibold tracking-widest uppercase text-[#E5242B]">
-                Video Profil Resmi
+                {t('home.videoEyebrow')}
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
-                Mengenal Lebih Dekat KPA Kota Tangerang
+                {t('home.videoTitle')}
               </h2>
               <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
-                Saksikan profil singkat Komunitas Pecinta Al Aqsha (KPA) Kota Tangerang dalam
-                menggerakkan edukasi publik, kolaborasi komunitas, dan aksi kemanusiaan untuk
-                Palestina.
+                {t('home.videoDesc')}
               </p>
               <div className="pt-1 flex flex-wrap items-center gap-3">
                 <a
@@ -495,7 +494,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                   className="px-4 py-2.5 rounded-md bg-[#E5242B] hover:bg-[#c81e24] text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>Tonton di YouTube</span>
+                  <span>{t('home.videoCta')}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
@@ -532,7 +531,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
             aria-roledescription="carousel"
             aria-label="Banner Program Dekap Yatim Palestina, Hidupkan Ahlul Qur'an, dan Tabungan Qurban"
           >
-            <div className="overflow-hidden rounded-2xl border border-neutral-200 shadow-sm bg-[#eaf6fc]">
+            <div dir="ltr" className="overflow-hidden rounded-2xl border border-neutral-200 shadow-sm bg-[#eaf6fc]">
               <div
                 className={`flex transition-transform duration-700 ease-in-out ${
                   activeBannerIndex === 0
@@ -613,10 +612,10 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-12 space-y-2">
             <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
-              Misi Pergerakan KPA
+              {t('home.pillarsEyebrow')}
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
-              3 Pilar yang Menggerakkan Setiap Langkah Kami
+              {t('home.pillarsTitle')}
             </h2>
           </div>
 
@@ -630,11 +629,10 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               </div>
               <div className="space-y-2">
                 <h3 className="text-lg font-bold tracking-tight text-[#171717]">
-                  Luaskan Jaringan
+                  {t('home.pillar1Title')}
                 </h3>
                 <p className="text-sm text-neutral-600 leading-relaxed">
-                  Memperluas kolaborasi kebaikan dan sinergi dengan pemerintahan, berbagai
-                  komunitas, lembaga, mitra, dan masyarakat luas.
+                  {t('home.pillar1Desc')}
                 </p>
               </div>
             </div>
@@ -648,11 +646,10 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               </div>
               <div className="space-y-2">
                 <h3 className="text-lg font-bold tracking-tight text-[#171717]">
-                  Optimalkan Gerak
+                  {t('home.pillar2Title')}
                 </h3>
                 <p className="text-sm text-neutral-600 leading-relaxed">
-                  Mengoptimalkan potensi yang Allah titipkan kepada kita dalam membersamai
-                  perjuangan pembebasan Palestina.
+                  {t('home.pillar2Desc')}
                 </p>
               </div>
             </div>
@@ -666,11 +663,10 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               </div>
               <div className="space-y-2">
                 <h3 className="text-lg font-bold tracking-tight text-[#171717]">
-                  Mudahkan Masyarakat
+                  {t('home.pillar3Title')}
                 </h3>
                 <p className="text-sm text-neutral-600 leading-relaxed">
-                  Memudahkan Masyarakat dalam membantu Palestina dalam edukasi,
-                  sosialisasi, dan pengumpulan donasi.
+                  {t('home.pillar3Desc')}
                 </p>
               </div>
             </div>
@@ -691,10 +687,10 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                 />
                 <figcaption className="px-4 py-3.5 text-center space-y-1 bg-white border-t border-neutral-200">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#009B50]">
-                    Badan Pengurus Harian (BPH) KPA
+                    {t('home.bphLabel')}
                   </p>
                   <p className="text-xs sm:text-sm font-semibold text-[#171717] leading-relaxed">
-                    Siti Masyita (Bendahara), Nieke Pangeran, S.Kom (Ketua KPA), Mutia Rusliana, S.Pd (Sekretaris)
+                    {t('home.bphCaption')}
                   </p>
                 </figcaption>
               </figure>
@@ -703,7 +699,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
             <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
               <div className="space-y-4">
                 <p className="text-xs font-semibold tracking-widest uppercase text-[#E5242B]">
-                  Tentang KPA Kota Tangerang
+                  {t('home.aboutEyebrow')}
                 </p>
                 <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#171717] leading-tight">
                   {profile.aboutHeadline}
@@ -721,7 +717,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                     className="h-7 w-auto object-contain"
                   />
                   <span className="text-xs text-neutral-500">
-                    Komunitas ke-6 Adara Relief International
+                    {t('home.adaraBadge')}
                   </span>
                 </div>
 
@@ -731,8 +727,8 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                     onClick={() => onNavigate('/tentang')}
                     className="px-4 py-2 rounded-md bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <span>Profil & Struktur KPA</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <span>{t('home.profileCta')}</span>
+                    <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                   </button>
                 </div>
               </div>
@@ -756,39 +752,36 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                   imgClassName="w-full h-full object-cover object-center"
                 />
                 <figcaption className="px-4 py-3 text-xs text-neutral-600 leading-relaxed border-t border-neutral-200">
-                  Dokumentasi Launching, Training for Trainers (TFT), dan Pelantikan Pengurus KPA
-                  Kota Tangerang bersama Adara Relief International (Ahad, 5 Agustus 2018).
+                  {t('home.launchCaption')}
                 </figcaption>
               </figure>
 
               <div className="p-6 rounded-xl bg-neutral-50 border border-neutral-200 space-y-4">
                 <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
-                  Tonggak Sejarah Resmi
+                  {t('home.milestoneEyebrow')}
                 </p>
                 <div className="space-y-4 divide-y divide-neutral-200">
                   <div className="space-y-1">
                     <p className="font-mono text-xs font-semibold text-[#E5242B]">
-                      Juni 2018
+                      {t('home.m1Date')}
                     </p>
                     <p className="text-sm font-bold text-[#171717]">
-                      Mandat Pembentukan Komunitas ke-6
+                      {t('home.m1Title')}
                     </p>
                     <p className="text-xs text-neutral-600 leading-relaxed">
-                      Amanah dari Ketua Adara Relief International kepada Ibu Nieke
-                      Pangeran, S.Kom untuk membentuk KPA Kota Tangerang.
+                      {t('home.m1Desc')}
                     </p>
                   </div>
 
                   <div className="pt-4 space-y-1">
                     <p className="font-mono text-xs font-semibold text-[#009B50]">
-                      Ahad, 5 Agustus 2018
+                      {t('home.m2Date')}
                     </p>
                     <p className="text-sm font-bold text-[#171717]">
-                      Launching, TFT & Pelantikan Pengurus
+                      {t('home.m2Title')}
                     </p>
                     <p className="text-xs text-neutral-600 leading-relaxed">
-                      Bertempat di Masjid Al Muhajirin, Buana Gardenia, Kota Tangerang,
-                      dilantik oleh Ustadzah Sri Vira Chandra, S.S., M.A.
+                      {t('home.m2Desc')}
                     </p>
                   </div>
                 </div>
@@ -804,23 +797,22 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
               <p className="text-xs font-semibold tracking-widest uppercase text-[#F9C928]">
-                Statistik Pergerakan
+                {t('home.statsEyebrow')}
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-1">
-                Rekam Jejak Gerakan Terpadu di Database KPA
+                {t('home.statsTitle')}
               </h2>
             </div>
             <p className="text-xs text-neutral-400 max-w-sm">
-              Seluruh angka mencerminkan capaian kegiatan, donatur, dan mitra kolaborasi
-              KPA Kota Tangerang.
+              {t('home.statsNote')}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-neutral-800 pt-8">
             {[
-              { label: 'Jumlah Kegiatan', value: '150', unit: 'Agenda' },
-              { label: 'Jumlah Donatur', value: '500+', unit: 'Tercatat' },
-              { label: 'Jumlah Mitra', value: '50', unit: 'Kolaborator' },
+              { label: t('home.stat1Label'), value: '150', unit: t('home.stat1Unit') },
+              { label: t('home.stat2Label'), value: '500+', unit: t('home.stat2Unit') },
+              { label: t('home.stat3Label'), value: '50', unit: t('home.stat3Unit') },
             ].map((item) => (
               <div key={item.label} className="space-y-1">
                 <p className="font-mono text-3xl sm:text-4xl font-semibold text-[#F9C928] tabular-nums">
@@ -840,10 +832,10 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
           <div className="mb-10">
             <div className="space-y-2 max-w-2xl">
               <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
-                Program Unggulan KPA
+                {t('home.programsEyebrow')}
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
-                Salurkan Kecintaan Melalui Program Terverifikasi
+                {t('home.programsTitle')}
               </h2>
             </div>
           </div>
@@ -865,7 +857,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
             <div className="lg:col-span-4 bg-white rounded-xl border border-neutral-200 p-5 sm:p-6 space-y-4">
               <div className="space-y-1.5">
                 <p className="text-[11px] font-semibold tracking-widest uppercase text-[#009B50]">
-                  Program Strategis Berkelanjutan
+                  {t('home.wakafEyebrow')}
                 </p>
                 <h3 className="text-lg sm:text-xl font-bold text-[#171717]">
                   {data.wakafOrbit.headline}
@@ -882,7 +874,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                   className="w-full aspect-video rounded-lg border border-neutral-200"
                 />
                 <figcaption className="text-[11px] text-neutral-500 leading-snug">
-                  Wakaf Orbit · Melangkah Bersama untuk Masa Depan Umat
+                  {t('home.wakafCaption')}
                 </figcaption>
               </figure>
 
@@ -892,8 +884,8 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                   onClick={() => onNavigate('/wakaf-orbit')}
                   className="px-4 py-2 rounded-md bg-[#F9C928] hover:bg-[#e5b61f] text-[#171717] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <span>Pelajari Wakaf Orbit</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>{t('home.wakafLearn')}</span>
+                  <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
                 </button>
                 <a
                   href={sanitizeExternalUrl(profile.wakafOrbitUrl)}
@@ -901,7 +893,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                   rel="noopener noreferrer"
                   className="px-3.5 py-2 rounded-md border border-neutral-300 hover:border-[#171717] text-[#171717] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
                 >
-                  <span>Website Wakaf Orbit</span>
+                  <span>{t('home.wakafWeb')}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
@@ -911,10 +903,10 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-xs font-semibold tracking-widest uppercase text-[#E5242B]">
-                    Kegiatan Terbaru
+                    {t('home.latestActivities')}
                   </p>
                   <span className="text-[11px] font-medium text-neutral-500 tabular-nums">
-                    {homeActivityPhotos.length} Dokumentasi Kegiatan
+                    {homeActivityPhotos.length} {t('home.docCountLabel')}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3.5">
@@ -961,8 +953,8 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                 onClick={() => onNavigate('/kegiatan')}
                 className="text-xs font-semibold text-[#171717] hover:text-[#E5242B] inline-flex items-center gap-1.5 cursor-pointer w-fit"
               >
-                <span>Buka Portal Kegiatan KPA</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>{t('home.openActivities')}</span>
+                <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
               </button>
             </div>
           </div>
@@ -1001,10 +993,10 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <div className="space-y-2">
                 <p className="text-xs font-semibold tracking-widest uppercase text-[#00A9B5]">
-                  Publikasi Adara Relief & Media Nasional
+                  {t('home.newsEyebrow')}
                 </p>
                 <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
-                  Berita & Liputan KPA Kota Tangerang
+                  {t('home.newsTitle')}
                 </h2>
               </div>
 
@@ -1015,7 +1007,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                 className="px-4 py-2.5 rounded-md border border-[#00A9B5] text-[#007e87] hover:bg-[#00A9B5]/10 text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
               >
                 <Newspaper className="w-4 h-4" />
-                <span>Portal Berita Adara</span>
+                <span>{t('home.newsPortal')}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -1079,7 +1071,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E5242B] hover:text-[#b81b21] transition-colors cursor-pointer"
                           >
                             <Play className="w-3.5 h-3.5 fill-current" />
-                            <span>Tonton &amp; Baca Liputan</span>
+                            <span>{t('home.newsWatchRead')}</span>
                           </button>
                           <a
                             href={sanitizeExternalUrl(item.articleUrl)}
@@ -1102,7 +1094,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                               : 'text-[#171717] hover:text-[#E5242B]'
                           }`}
                         >
-                          <span>Baca Berita Selengkapnya</span>
+                          <span>{t('home.newsReadMore')}</span>
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
@@ -1120,19 +1112,18 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
           <div className="max-w-2xl mx-auto text-center space-y-2">
             <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
-              Jejaring Sinergi Komunitas &amp; Lembaga
+              {t('home.partnersEyebrow')}
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
-              Mitra Kolaborasi Kebaikan
+              {t('home.partnersTitle')}
             </h2>
             <p className="text-sm text-neutral-600 leading-relaxed">
-              Bersama masjid, lembaga pendidikan, media komunitas, dan mitra kebaikan yang terus
-              membersamai gerakan kemanusiaan KPA Kota Tangerang.
+              {t('home.partnersDesc')}
             </p>
           </div>
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div dir="ltr" className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div
             className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-neutral-50 to-transparent z-10"
             aria-hidden="true"
@@ -1225,7 +1216,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
         />
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
           <h2 className="text-xs font-semibold tracking-widest uppercase text-[#F9C928]">
-            Testimoni
+            {t('home.testimonialsTitle')}
           </h2>
 
           <div className="w-12 h-12 rounded-full bg-white/10 border border-white/15 flex items-center justify-center mx-auto">
@@ -1246,7 +1237,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                   }`}
                 >
                   <blockquote className="text-lg sm:text-2xl font-medium text-neutral-100 leading-relaxed sm:leading-loose tracking-tight whitespace-pre-line">
-                    “{item.quote}”
+                    “{tx(item.quote)}”
                   </blockquote>
 
                   <div className="w-12 h-0.5 bg-[#009B50] mx-auto" aria-hidden="true" />
@@ -1254,7 +1245,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                   <figcaption className="space-y-1">
                     <p className="text-base sm:text-lg font-bold text-white">{item.author}</p>
                     <p className="text-xs sm:text-sm font-medium uppercase tracking-widest text-neutral-400">
-                      {item.role}
+                      {tx(item.role)}
                     </p>
                   </figcaption>
                 </figure>
@@ -1262,17 +1253,17 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
             })}
           </div>
 
-          <div className="flex items-center justify-center gap-4 pt-2">
+          <div dir="ltr" className="flex items-center justify-center gap-4 pt-2">
             <button
               type="button"
               onClick={handlePrevTestimonial}
-              aria-label="Testimoni sebelumnya"
+              aria-label={t('home.testimonialPrev')}
               className="w-9 h-9 rounded-full border border-white/20 text-neutral-300 hover:text-white hover:border-[#F9C928] flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center gap-2" role="tablist" aria-label="Pilih testimoni">
+            <div className="flex items-center gap-2" role="tablist" aria-label={t('home.testimonialsTitle')}>
               {TESTIMONIALS.map((item, idx) => {
                 const isActive = idx === activeTestimonialIndex;
                 return (
@@ -1281,7 +1272,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                     type="button"
                     role="tab"
                     aria-selected={isActive}
-                    aria-label={`Tampilkan testimoni ${idx + 1}: ${item.author}`}
+                    aria-label={`${idx + 1}: ${item.author}`}
                     onClick={() => setActiveTestimonialIndex(idx)}
                     className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                       isActive ? 'w-7 bg-[#F9C928]' : 'w-2 bg-white/30 hover:bg-white/60'
@@ -1294,7 +1285,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
             <button
               type="button"
               onClick={handleNextTestimonial}
-              aria-label="Testimoni berikutnya"
+              aria-label={t('home.testimonialNext')}
               className="w-9 h-9 rounded-full border border-white/20 text-neutral-300 hover:text-white hover:border-[#F9C928] flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
@@ -1307,14 +1298,13 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
       <section className="py-16 sm:py-20 bg-white border-t border-neutral-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
           <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
-            Ajakan Berkolaborasi
+            {t('home.ctaEyebrow')}
           </p>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#171717]">
-            Palestina Membutuhkan Kecintaan Kita.
+            {t('home.ctaTitle')}
           </h2>
           <p className="text-base text-neutral-600 leading-relaxed max-w-2xl mx-auto">
-            Jadilah bagian dari gerakan kebaikan. Bersama KPA, mari perluas jaringan,
-            optimalkan gerak, dan mudahkan masyarakat membantu Palestina.
+            {t('home.ctaDesc')}
           </p>
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
@@ -1323,14 +1313,14 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               onClick={() => onNavigate('/bergabung')}
               className="px-6 py-3 rounded-md bg-[#171717] hover:bg-neutral-800 text-white text-sm font-semibold transition-colors cursor-pointer"
             >
-              Jadi Relawan
+              {t('home.ctaVolunteer')}
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/program')}
               className="px-6 py-3 rounded-md bg-[#F9C928] hover:bg-[#e5b61f] text-[#171717] text-sm font-bold transition-colors cursor-pointer"
             >
-              Lihat Program
+              {t('home.ctaPrograms')}
             </button>
             <a
               href={waUrl}
@@ -1339,7 +1329,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               className="px-6 py-3 rounded-md border border-[#009B50] text-[#009B50] hover:bg-[#009B50]/10 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>Hubungi KPA</span>
+              <span>{t('home.ctaContact')}</span>
             </a>
           </div>
         </div>

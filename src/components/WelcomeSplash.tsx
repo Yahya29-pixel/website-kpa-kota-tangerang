@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
+import { useLanguage } from '../lib/i18n.tsx';
 
 interface WelcomeSplashProps {
   visible: boolean;
@@ -9,6 +10,7 @@ interface WelcomeSplashProps {
 }
 
 export function WelcomeSplash({ visible, vision, onDismiss }: WelcomeSplashProps) {
+  const { t, tx } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export function WelcomeSplash({ visible, vision, onDismiss }: WelcomeSplashProps
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Sambutan Pembuka KPA Kota Tangerang"
+          aria-label={t('splash.aria')}
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
@@ -96,7 +98,7 @@ export function WelcomeSplash({ visible, vision, onDismiss }: WelcomeSplashProps
               transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="font-serif italic text-lg sm:text-xl text-[#F9C928]"
             >
-              Assalamu&apos;alaikum Warahmatullahi Wabarakatuh
+              {t('splash.greeting')}
             </motion.p>
 
             <motion.div
@@ -106,10 +108,10 @@ export function WelcomeSplash({ visible, vision, onDismiss }: WelcomeSplashProps
               className="space-y-3"
             >
               <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
-                Selamat Datang di Digital Hub Resmi
+                {t('splash.eyebrow')}
               </p>
               <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
-                Komunitas Pecinta Al Aqsha (KPA) Kota Tangerang
+                {t('splash.orgName')}
               </h2>
             </motion.div>
 
@@ -119,7 +121,7 @@ export function WelcomeSplash({ visible, vision, onDismiss }: WelcomeSplashProps
               transition={{ duration: 0.7, delay: 0.62, ease: [0.16, 1, 0.3, 1] }}
               className="text-base sm:text-xl font-semibold text-neutral-100 max-w-2xl leading-relaxed"
             >
-              “{vision}”
+              “{tx(vision)}”
             </motion.p>
 
             <motion.p
@@ -128,7 +130,7 @@ export function WelcomeSplash({ visible, vision, onDismiss }: WelcomeSplashProps
               transition={{ duration: 0.6, delay: 0.85, ease: [0.16, 1, 0.3, 1] }}
               className="text-xs sm:text-sm text-neutral-400"
             >
-              Berawal dari Kecintaan, Bergerak dalam Barisan, Bertumbuh dalam Perjuangan.
+              {t('splash.tagline')}
             </motion.p>
 
             <motion.div
@@ -142,8 +144,8 @@ export function WelcomeSplash({ visible, vision, onDismiss }: WelcomeSplashProps
                 onClick={onDismiss}
                 className="px-6 py-3 rounded-md bg-[#F9C928] hover:bg-[#e5b61f] text-[#171717] text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
-                <span>Masuk ke Website KPA</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>{t('splash.cta')}</span>
+                <ArrowRight className="w-4 h-4 rtl:rotate-180" />
               </button>
             </motion.div>
           </div>
@@ -161,9 +163,7 @@ export function WelcomeSplash({ visible, vision, onDismiss }: WelcomeSplashProps
                 className="h-full bg-[#F9C928] origin-left"
               />
             </div>
-            <p className="text-[11px] text-neutral-400">
-              Membuka halaman utama...
-            </p>
+            <p className="text-[11px] text-neutral-400">{t('splash.loading')}</p>
           </div>
         </motion.div>
       )}

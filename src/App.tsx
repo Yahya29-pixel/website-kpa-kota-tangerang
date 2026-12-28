@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PublicSitePayload } from './types.ts';
 import { fetchPublicOverview, recordPageVisit } from './lib/api.ts';
+import { useLanguage } from './lib/i18n.tsx';
 import { Navbar } from './components/Navbar.tsx';
 import { Footer } from './components/Footer.tsx';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp.tsx';
@@ -42,6 +43,7 @@ function getOrCreateVisitorId(): string {
 }
 
 export default function App() {
+  const { t } = useLanguage();
   const [currentPath, setCurrentPath] = useState<string>(() =>
     normalizePath(window.location.pathname)
   );
@@ -105,9 +107,7 @@ export default function App() {
           alt="Logo KPA Kota Tangerang"
           className="h-14 w-auto object-contain"
         />
-        <p className="text-sm font-medium text-neutral-600">
-          Memuat Digital Hub KPA Kota Tangerang...
-        </p>
+        <p className="text-sm font-medium text-neutral-600">{t('app.loading')}</p>
       </div>
     );
   }
@@ -115,11 +115,9 @@ export default function App() {
   if (error || !siteData) {
     return (
       <div className="min-h-screen bg-white flex flex-col items-center justify-center p-6 text-center space-y-4">
-        <h1 className="text-xl font-bold text-[#171717]">
-          Koneksi ke Server Terputus
-        </h1>
+        <h1 className="text-xl font-bold text-[#171717]">{t('app.errorTitle')}</h1>
         <p className="text-sm text-neutral-600 max-w-md">
-          {error || 'Terjadi gangguan saat memuat informasi organisasi.'}
+          {error || t('app.errorFallback')}
         </p>
         <button
           type="button"
@@ -129,7 +127,7 @@ export default function App() {
           }}
           className="px-5 py-2.5 rounded-md bg-[#171717] text-white text-xs font-semibold cursor-pointer"
         >
-          Muat Ulang Halaman
+          {t('app.reload')}
         </button>
       </div>
     );
