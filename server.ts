@@ -14,6 +14,7 @@ import {
   UPLOADS_DIR,
   buildPublicPayload,
   computeMovementStats,
+  createDefaultVisitorStats,
   ensureDatabaseInitialized,
   mutateDatabase,
   readDatabase,
@@ -31,11 +32,14 @@ import type {
   InstagramPost,
   NewsArticle,
   OrgMember,
+  PaymentAccount,
   ProgramContactPerson,
   ProgramCoordinator,
   PublicAdminUser,
   SuccessStory,
   UserRole,
+  VisitorContact,
+  VisitorContactSource,
   VolunteerApplication,
   VolunteerContributionType,
   VolunteerStatus,
@@ -89,6 +93,46 @@ function cleanContacts(raw: unknown): ProgramContactPerson[] {
     if (results.length >= 12) break;
   }
   return results;
+}
+
+function cleanPaymentAccounts(raw: unknown): PaymentAccount[] {
+  if (!Array.isArray(raw)) return [];
+  const results: PaymentAccount[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const entry = item as { bankName?: unknown; accountNumber?: unknown; accountHolder?: unknown };
+    const bankName = cleanStr(entry.bankName, 100);
+    const accountNumber = cleanStr(entry.accountNumber, 60);
+    const accountHolder = cleanStr(entry.accountHolder, 120);
+    if (!bankName || !accountNumber) continue;
+    results.push({ bankName, accountNumber, accountHolder });
+    if (results.length >= 10) break;
+  }
+  return results;
+}
+
+function getTodayDateKey(): string {
+  // WIB (Asia/Jakarta, UTC+7) date key YYYY-MM-DD
+  const now = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  return now.toISOString().slice(0, 10);
+}
+
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+function checkRateLimit(bucketKey: string, maxRequests: number, windowMs: number): boolean {
+  const now = Date.now();
+  if (rateBuckets.size > 5000) {
+    for (const [k, v] of rateBuckets.entries()) {
+      if (v.resetAt <= now) rateBuckets.delete(k);
+    }
+  }
+  const existing = rateBuckets.get(bucketKey);
+  if (!existing || existing.resetAt <= now) {
+    rateBuckets.set(bucketKey, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (existing.count >= maxRequests) return false;
+  existing.count += 1;
+  return true;
 }
 
 function toPublicUser(u: AdminUserRecord): PublicAdminUser {
@@ -543,6 +587,20 @@ function registerRoutes(app: express.Express) {
           isDummy: false,
         };
         db.volunteers.unshift(created);
+        if (!Array.isArray(db.visitorContacts)) {
+          db.visitorContacts = [];
+        }
+        db.visitorContacts.unshift({
+          id: safeId('vc'),
+          name: fullName,
+          whatsapp,
+          source: 'Pendaftaran Relawan / Pengurus',
+          message: `${contributionType} · ${domicile}`,
+          submittedAt: created.submittedAt,
+        });
+        if (db.visitorContacts.length > 500) {
+          db.visitorContacts = db.visitorContacts.slice(0, 500);
+        }
         return created;
       });
       res.status(201).json({
@@ -553,6 +611,108 @@ function registerRoutes(app: express.Express) {
       });
     } catch {
       res.status(500).json({ error: 'Gagal menyimpan pendaftaran relawan ke database.' });
+    }
+  });
+
+  app.post('/api/public/visit', async (req, res) => {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!checkRateLimit(`visit:${ip}`, 60, 60_000)) {
+      res.status(204).end();
+      return;
+    }
+    const rawVisitorId = cleanStr(req.body?.visitorId, 80);
+    const visitorId = /^[a-zA-Z0-9_-]{8,80}$/.test(rawVisitorId) ? rawVisitorId : '';
+    const todayKey = getTodayDateKey();
+
+    try {
+      await mutateDatabase((db) => {
+        if (!db.visitorStats) {
+          db.visitorStats = createDefaultVisitorStats();
+        }
+        if (!Array.isArray(db.uniqueVisitorIds)) {
+          db.uniqueVisitorIds = [];
+        }
+        if (!db.visitorStats.dailyCounts || typeof db.visitorStats.dailyCounts !== 'object') {
+          db.visitorStats.dailyCounts = {};
+        }
+
+        db.visitorStats.totalVisits = (db.visitorStats.totalVisits || 0) + 1;
+        db.visitorStats.dailyCounts[todayKey] =
+          (db.visitorStats.dailyCounts[todayKey] || 0) + 1;
+        db.visitorStats.todayVisits = db.visitorStats.dailyCounts[todayKey];
+        db.visitorStats.lastVisitAt = new Date().toISOString();
+
+        // Keep only the last 90 daily keys
+        const dateKeys = Object.keys(db.visitorStats.dailyCounts).sort();
+        if (dateKeys.length > 90) {
+          for (const oldKey of dateKeys.slice(0, dateKeys.length - 90)) {
+            delete db.visitorStats.dailyCounts[oldKey];
+          }
+        }
+
+        if (visitorId && !db.uniqueVisitorIds.includes(visitorId)) {
+          db.uniqueVisitorIds.push(visitorId);
+          db.visitorStats.uniqueVisitors = (db.visitorStats.uniqueVisitors || 0) + 1;
+          if (db.uniqueVisitorIds.length > 5000) {
+            db.uniqueVisitorIds = db.uniqueVisitorIds.slice(db.uniqueVisitorIds.length - 5000);
+          }
+        }
+      });
+      res.json({ ok: true });
+    } catch {
+      res.status(500).json({ error: 'Gagal mencatat kunjungan.' });
+    }
+  });
+
+  app.post('/api/public/visitor-contact', async (req, res) => {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!checkRateLimit(`vcontact:${ip}`, 15, 60_000)) {
+      res.status(429).json({ error: 'Terlalu banyak pengiriman. Mohon tunggu sebentar.' });
+      return;
+    }
+
+    const name = cleanStr(req.body?.name, 120) || 'Pengunjung Website';
+    const whatsapp = cleanStr(req.body?.whatsapp, 30);
+    const rawSource = cleanStr(req.body?.source, 60) as VisitorContactSource;
+    const message = cleanStr(req.body?.message, 600);
+
+    const allowedSources: VisitorContactSource[] = [
+      'Buku Tamu Website',
+      'Pendaftaran Relawan / Pengurus',
+      'Store KPA',
+      'Kontak Cepat WA',
+    ];
+    const source: VisitorContactSource = allowedSources.includes(rawSource)
+      ? rawSource
+      : 'Buku Tamu Website';
+
+    if (!/^[0-9+\-\s()]{8,25}$/.test(whatsapp)) {
+      res.status(400).json({ error: 'Format nomor WhatsApp tidak valid.' });
+      return;
+    }
+
+    try {
+      const created = await mutateDatabase((db) => {
+        if (!Array.isArray(db.visitorContacts)) {
+          db.visitorContacts = [];
+        }
+        const entry: VisitorContact = {
+          id: safeId('vc'),
+          name,
+          whatsapp,
+          source,
+          message,
+          submittedAt: new Date().toISOString(),
+        };
+        db.visitorContacts.unshift(entry);
+        if (db.visitorContacts.length > 500) {
+          db.visitorContacts = db.visitorContacts.slice(0, 500);
+        }
+        return entry;
+      });
+      res.status(201).json({ id: created.id, submittedAt: created.submittedAt });
+    } catch {
+      res.status(500).json({ error: 'Gagal menyimpan kontak WhatsApp pengunjung.' });
     }
   });
 
@@ -735,11 +895,38 @@ function registerRoutes(app: express.Express) {
         newsArticles: db.newsArticles || [],
         users: db.users.map(toPublicUser),
         stats: computeMovementStats(db),
+        visitorStats: (() => {
+          const vs = db.visitorStats || createDefaultVisitorStats();
+          const todayKey = getTodayDateKey();
+          return {
+            ...vs,
+            todayVisits: vs.dailyCounts?.[todayKey] || 0,
+          };
+        })(),
+        visitorContacts: db.visitorContacts || [],
       });
     } catch {
       res.status(500).json({ error: 'Gagal memuat data dashboard admin.' });
     }
   });
+
+  app.delete(
+    '/api/admin/visitor-contacts/:id',
+    requireAuth(['super_admin', 'admin']),
+    async (req, res) => {
+      const deleted = await mutateDatabase((db) => {
+        if (!Array.isArray(db.visitorContacts)) return false;
+        const before = db.visitorContacts.length;
+        db.visitorContacts = db.visitorContacts.filter((v) => v.id !== req.params.id);
+        return db.visitorContacts.length < before;
+      });
+      if (!deleted) {
+        res.status(404).json({ error: 'Kontak pengunjung tidak ditemukan.' });
+        return;
+      }
+      res.json({ ok: true });
+    }
+  );
 
   app.get('/api/admin/sample-pdf/internal-raker', requireAuth(), (_req, res) => {
     const pdf = buildSamplePdfBuffer(
@@ -881,6 +1068,18 @@ function registerRoutes(app: express.Express) {
             accountHolder: cleanStr(b.paymentInfo?.accountHolder, 120),
             qrisImageUrl: cleanStr(b.paymentInfo?.qrisImageUrl, 300),
             instructions: cleanStr(b.paymentInfo?.instructions, 1000),
+            confirmationName:
+              cleanStr(b.paymentInfo?.confirmationName, 80) ||
+              db.profile.paymentInfo?.confirmationName ||
+              'Kanti',
+            confirmationWhatsapp:
+              cleanStr(b.paymentInfo?.confirmationWhatsapp, 30) ||
+              db.profile.paymentInfo?.confirmationWhatsapp ||
+              '+62 815-1328-1245',
+            accounts:
+              b.paymentInfo?.accounts !== undefined
+                ? cleanPaymentAccounts(b.paymentInfo.accounts)
+                : db.profile.paymentInfo?.accounts || [],
           },
           baselineStats: {
             extraActivities: cleanNum(b.baselineStats?.extraActivities, 0, 100000),

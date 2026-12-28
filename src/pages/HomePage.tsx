@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
-  Check,
   ChevronLeft,
   ChevronRight,
   Compass,
-  Copy,
   ExternalLink,
   HandHeart,
   MessageCircle,
@@ -15,7 +13,7 @@ import {
   Quote,
 } from 'lucide-react';
 import type { NewsArticle, PublicSitePayload } from '../types.ts';
-import { BsiLogo } from '../components/BsiLogo.tsx';
+import { DonationAccountsCard } from '../components/DonationAccountsCard.tsx';
 import { MediaFrame } from '../components/MediaFrame.tsx';
 import { NewsArticleModal } from '../components/NewsArticleModal.tsx';
 import { ProgramCoordinatorCard } from '../components/ProgramCoordinatorCard.tsx';
@@ -266,6 +264,12 @@ const TESTIMONIALS: TestimonialItem[] = [
     author: 'Dr. Nurjanah Hulwani, S.Ag., M.E.',
     role: "President Global Women's Coalition for Al-Quds and Palestine (GWCQP)",
   },
+  {
+    quote:
+      'Masya Allah\nKPA selalu kreatif dan semangat. Dengan adanya website ini membuat masyarakat bisa mengikuti dan mengetahui detil semua kegiatan KPA.',
+    author: 'Ir. Maryam Rachmayani, S.Th, M.M',
+    role: 'Direktur Utama Adara Relief International',
+  },
 ];
 
 interface HomePageProps {
@@ -283,7 +287,6 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
     stats,
   } = data;
 
-  const [copiedRek, setCopiedRek] = useState(false);
   const [selectedNews, setSelectedNews] = useState<NewsArticle | null>(null);
   const [activeBannerIndex, setActiveBannerIndex] = useState(0);
   const [isBannerPaused, setIsBannerPaused] = useState(false);
@@ -357,15 +360,10 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
     'Halo Admin KPA Kota Tangerang, saya ingin mengetahui informasi lebih lanjut tentang program KPA.'
   );
   const hasBankInfo = Boolean(
-    profile.paymentInfo?.bankName && profile.paymentInfo?.accountNumber
+    profile.paymentInfo &&
+      ((profile.paymentInfo.accounts && profile.paymentInfo.accounts.length > 0) ||
+        (profile.paymentInfo.bankName && profile.paymentInfo.accountNumber))
   );
-
-  const handleCopyAccount = () => {
-    if (!profile.paymentInfo?.accountNumber) return;
-    navigator.clipboard?.writeText(profile.paymentInfo.accountNumber).catch(() => undefined);
-    setCopiedRek(true);
-    setTimeout(() => setCopiedRek(false), 2000);
-  };
 
   const sortedActivities = [...activities].sort((a, b) =>
     (b.date || '').localeCompare(a.date || '')
@@ -859,64 +857,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
           )}
 
           {hasBankInfo && (
-            <div className="bg-white rounded-xl border border-neutral-200 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4 min-w-0">
-                <BsiLogo className="w-fit" />
-                <div className="space-y-1 min-w-0">
-                  <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
-                    Rekening Resmi Donasi KPA
-                  </p>
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="text-sm font-bold text-[#171717]">
-                      {profile.paymentInfo.bankName}
-                    </span>
-                    <span className="font-mono text-lg sm:text-2xl font-extrabold text-[#171717] tabular-nums tracking-tight break-all sm:break-normal">
-                      {profile.paymentInfo.accountNumber}
-                    </span>
-                    <span className="text-xs sm:text-sm font-semibold text-neutral-700">
-                      a.n. {profile.paymentInfo.accountHolder}
-                    </span>
-                  </div>
-                  {profile.paymentInfo.instructions && (
-                    <p className="text-xs text-neutral-500 max-w-2xl">
-                      {profile.paymentInfo.instructions}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleCopyAccount}
-                  className="px-4 py-2.5 rounded-md border border-neutral-300 hover:border-[#171717] bg-white text-xs font-semibold text-[#171717] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                >
-                  {copiedRek ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-[#009B50]" />
-                      <span>Tersalin</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Salin Norek</span>
-                    </>
-                  )}
-                </button>
-                <a
-                  href={buildWhatsAppUrl(
-                    profile.whatsappNumber,
-                    `Assalamu'alaikum Admin KPA, saya ingin konfirmasi donasi ke rekening ${profile.paymentInfo.bankName} ${profile.paymentInfo.accountNumber} a.n. ${profile.paymentInfo.accountHolder}.`
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2.5 rounded-md bg-[#009B50] hover:bg-[#008243] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  <span>Konfirmasi via WA</span>
-                </a>
-              </div>
-            </div>
+            <DonationAccountsCard paymentInfo={profile.paymentInfo} variant="default" />
           )}
 
           {/* Sinergi Wakaf Orbit & Kegiatan Terbaru Spotlight */}
@@ -1304,7 +1245,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                       : 'opacity-0 translate-y-2 pointer-events-none'
                   }`}
                 >
-                  <blockquote className="text-lg sm:text-2xl font-medium text-neutral-100 leading-relaxed sm:leading-loose tracking-tight">
+                  <blockquote className="text-lg sm:text-2xl font-medium text-neutral-100 leading-relaxed sm:leading-loose tracking-tight whitespace-pre-line">
                     “{item.quote}”
                   </blockquote>
 

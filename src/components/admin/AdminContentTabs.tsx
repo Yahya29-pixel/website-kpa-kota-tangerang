@@ -230,6 +230,118 @@ export function ProfileSettingsTab({ token, data, onRefresh, notify }: TabProps)
             />
           </div>
         </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1">
+            <label className="text-xs font-semibold">Nama Konfirmasi Donasi (WA)</label>
+            <input
+              type="text"
+              value={form.paymentInfo.confirmationName || ''}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  paymentInfo: { ...form.paymentInfo, confirmationName: e.target.value },
+                })
+              }
+              placeholder="Contoh: Kanti"
+              className="w-full px-3 py-2 text-sm border border-neutral-300 rounded-md"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs font-semibold">No. WA Konfirmasi Donasi</label>
+            <input
+              type="text"
+              value={form.paymentInfo.confirmationWhatsapp || ''}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  paymentInfo: { ...form.paymentInfo, confirmationWhatsapp: e.target.value },
+                })
+              }
+              placeholder="Contoh: +62 815-1328-1245"
+              className="w-full px-3 py-2 text-sm border border-neutral-300 rounded-md font-mono"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2 pt-2 border-t border-neutral-100">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-neutral-700">
+              Daftar Rekening Donasi (a.n. Yayasan Adara Relief International)
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                setForm({
+                  ...form,
+                  paymentInfo: {
+                    ...form.paymentInfo,
+                    accounts: [
+                      ...(form.paymentInfo.accounts || []),
+                      {
+                        bankName: '',
+                        accountNumber: '',
+                        accountHolder: form.paymentInfo.accountHolder || 'Yayasan Adara Relief International',
+                      },
+                    ],
+                  },
+                })
+              }
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-neutral-300 text-xs font-semibold hover:bg-neutral-50 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Tambah Rekening</span>
+            </button>
+          </div>
+          {(form.paymentInfo.accounts || []).map((acc, idx) => (
+            <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+              <input
+                type="text"
+                value={acc.bankName}
+                placeholder="Nama Bank / E-Wallet"
+                onChange={(e) => {
+                  const next = [...(form.paymentInfo.accounts || [])];
+                  next[idx] = { ...next[idx], bankName: e.target.value };
+                  setForm({ ...form, paymentInfo: { ...form.paymentInfo, accounts: next } });
+                }}
+                className="sm:col-span-3 px-3 py-2 text-xs border border-neutral-300 rounded-md"
+              />
+              <input
+                type="text"
+                value={acc.accountNumber}
+                placeholder="Nomor Rekening"
+                onChange={(e) => {
+                  const next = [...(form.paymentInfo.accounts || [])];
+                  next[idx] = { ...next[idx], accountNumber: e.target.value };
+                  setForm({ ...form, paymentInfo: { ...form.paymentInfo, accounts: next } });
+                }}
+                className="sm:col-span-4 px-3 py-2 text-xs border border-neutral-300 rounded-md font-mono"
+              />
+              <input
+                type="text"
+                value={acc.accountHolder}
+                placeholder="Atas Nama"
+                onChange={(e) => {
+                  const next = [...(form.paymentInfo.accounts || [])];
+                  next[idx] = { ...next[idx], accountHolder: e.target.value };
+                  setForm({ ...form, paymentInfo: { ...form.paymentInfo, accounts: next } });
+                }}
+                className="sm:col-span-4 px-3 py-2 text-xs border border-neutral-300 rounded-md"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const next = (form.paymentInfo.accounts || []).filter((_, i) => i !== idx);
+                  setForm({ ...form, paymentInfo: { ...form.paymentInfo, accounts: next } });
+                }}
+                aria-label="Hapus rekening"
+                className="sm:col-span-1 p-2 text-neutral-400 hover:text-[#E5242B] cursor-pointer justify-self-end"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+
         <div className="space-y-1">
           <label className="text-xs font-semibold">Instruksi Donasi</label>
           <textarea

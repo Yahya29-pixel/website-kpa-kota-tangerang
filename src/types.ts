@@ -32,12 +32,21 @@ export interface OrganizationValue {
   description: string;
 }
 
+export interface PaymentAccount {
+  bankName: string;
+  accountNumber: string;
+  accountHolder: string;
+}
+
 export interface PaymentInfo {
   bankName: string;
   accountNumber: string;
   accountHolder: string;
   qrisImageUrl: string;
   instructions: string;
+  accounts?: PaymentAccount[];
+  confirmationName?: string;
+  confirmationWhatsapp?: string;
 }
 
 export interface BaselineStats {
@@ -351,6 +360,29 @@ export interface PublicSitePayload {
   stats: MovementStats;
 }
 
+export interface VisitorStats {
+  totalVisits: number;
+  uniqueVisitors: number;
+  todayVisits: number;
+  lastVisitAt: string | null;
+  dailyCounts: Record<string, number>;
+}
+
+export type VisitorContactSource =
+  | 'Buku Tamu Website'
+  | 'Pendaftaran Relawan / Pengurus'
+  | 'Store KPA'
+  | 'Kontak Cepat WA';
+
+export interface VisitorContact {
+  id: string;
+  name: string;
+  whatsapp: string;
+  source: VisitorContactSource;
+  message: string;
+  submittedAt: string;
+}
+
 export interface KpaDatabaseSchema {
   profile: OrganizationProfile;
   orgMembers: OrgMember[];
@@ -368,4 +400,7 @@ export interface KpaDatabaseSchema {
   facebookPosts: FacebookPost[];
   newsArticles: NewsArticle[];
   users: AdminUserRecord[];
+  visitorStats?: VisitorStats;
+  uniqueVisitorIds?: string[];
+  visitorContacts?: VisitorContact[];
 }

@@ -8,9 +8,11 @@ import type {
   KpaDatabaseSchema,
   MovementStats,
   NewsArticle,
+  PaymentInfo,
   ProgramCoordinator,
   PublicSitePayload,
   PublicSupporter,
+  VisitorStats,
 } from '../src/types.ts';
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
@@ -26,6 +28,51 @@ const APP_STATE_ID = 'main';
 
 const OFFICIAL_VISION =
   'Luaskan Jaringan, Optimalkan Gerak, Mudahkan Masyarakat Bantu Palestina.';
+
+export function createDefaultAdaraPaymentInfo(qrisImageUrl = ''): PaymentInfo {
+  return {
+    bankName: 'BSI',
+    accountNumber: '3092055120',
+    accountHolder: 'Yayasan Adara Relief International',
+    qrisImageUrl,
+    confirmationName: 'Kanti',
+    confirmationWhatsapp: '+62 815-1328-1245',
+    accounts: [
+      {
+        bankName: 'Bank Muamalat',
+        accountNumber: '3090002717',
+        accountHolder: 'Yayasan Adara Relief International',
+      },
+      {
+        bankName: 'Bank Mandiri',
+        accountNumber: '070-000-5658799',
+        accountHolder: 'Yayasan Adara Relief International',
+      },
+      {
+        bankName: 'BSI',
+        accountNumber: '3092055120',
+        accountHolder: 'Yayasan Adara Relief International',
+      },
+      {
+        bankName: 'OVO / GoPay',
+        accountNumber: '0877-8046-4183',
+        accountHolder: 'Yayasan Adara Relief International',
+      },
+    ],
+    instructions:
+      'Silakan transfer donasi ke salah satu rekening resmi a.n. Yayasan Adara Relief International di atas, lalu konfirmasi bukti transfer melalui WhatsApp Kanti (+62 815-1328-1245).',
+  };
+}
+
+export function createDefaultVisitorStats(): VisitorStats {
+  return {
+    totalVisits: 0,
+    uniqueVisitors: 0,
+    todayVisits: 0,
+    lastVisitAt: null,
+    dailyCounts: {},
+  };
+}
 
 let activePool: Pool | null = null;
 let activePoolConnString = '';
@@ -495,16 +542,45 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
     if (!parsed.profile.wakafOrbitUrl) {
       parsed.profile.wakafOrbitUrl = 'https://wakaforbit.org/';
     }
-    if (!parsed.profile.paymentInfo || !parsed.profile.paymentInfo.accountNumber) {
-      parsed.profile.paymentInfo = {
-        bankName: 'BSI (Bank Syariah Indonesia)',
-        accountNumber: '7239764082',
-        accountHolder: 'Siti Masyita',
-        qrisImageUrl: parsed.profile.paymentInfo?.qrisImageUrl || '',
-        instructions:
-          'Silakan transfer ke rekening resmi BSI di atas, lalu konfirmasi bukti penyaluran melalui WhatsApp Admin atau Bendahara KPA Kota Tangerang.',
-      };
+    const defaultAdaraPayment = createDefaultAdaraPaymentInfo(
+      parsed.profile.paymentInfo?.qrisImageUrl || ''
+    );
+    if (
+      !parsed.profile.paymentInfo ||
+      !parsed.profile.paymentInfo.accountNumber ||
+      parsed.profile.paymentInfo.accountNumber === '7239764082' ||
+      !Array.isArray(parsed.profile.paymentInfo.accounts) ||
+      parsed.profile.paymentInfo.accounts.length === 0
+    ) {
+      parsed.profile.paymentInfo = defaultAdaraPayment;
+    } else {
+      if (!parsed.profile.paymentInfo.confirmationName) {
+        parsed.profile.paymentInfo.confirmationName = defaultAdaraPayment.confirmationName;
+      }
+      if (!parsed.profile.paymentInfo.confirmationWhatsapp) {
+        parsed.profile.paymentInfo.confirmationWhatsapp = defaultAdaraPayment.confirmationWhatsapp;
+      }
     }
+  }
+  if (!parsed.visitorStats || typeof parsed.visitorStats !== 'object') {
+    parsed.visitorStats = createDefaultVisitorStats();
+  } else {
+    parsed.visitorStats = {
+      totalVisits: Number(parsed.visitorStats.totalVisits) || 0,
+      uniqueVisitors: Number(parsed.visitorStats.uniqueVisitors) || 0,
+      todayVisits: Number(parsed.visitorStats.todayVisits) || 0,
+      lastVisitAt: parsed.visitorStats.lastVisitAt || null,
+      dailyCounts:
+        parsed.visitorStats.dailyCounts && typeof parsed.visitorStats.dailyCounts === 'object'
+          ? parsed.visitorStats.dailyCounts
+          : {},
+    };
+  }
+  if (!Array.isArray(parsed.uniqueVisitorIds)) {
+    parsed.uniqueVisitorIds = [];
+  }
+  if (!Array.isArray(parsed.visitorContacts)) {
+    parsed.visitorContacts = [];
   }
   if (!Array.isArray(parsed.facebookPosts)) {
     parsed.facebookPosts = createDefaultFacebookPosts();
@@ -1582,14 +1658,7 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
       wakafOrbitUrl: 'https://wakaforbit.org/',
       adaraWebsiteUrl: 'https://adararelief.com',
       email: 'kpakotatangerang@gmail.com',
-      paymentInfo: {
-        bankName: 'BSI (Bank Syariah Indonesia)',
-        accountNumber: '7239764082',
-        accountHolder: 'Siti Masyita',
-        qrisImageUrl: '',
-        instructions:
-          'Silakan transfer ke rekening resmi BSI di atas, lalu konfirmasi bukti penyaluran melalui WhatsApp Admin atau Bendahara KPA Kota Tangerang.',
-      },
+      paymentInfo: createDefaultAdaraPaymentInfo(''),
       baselineStats: {
         extraActivities: 0,
         extraVolunteers: 0,

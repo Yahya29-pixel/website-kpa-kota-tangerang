@@ -15,6 +15,8 @@ import type {
   PublicAdminUser,
   PublicSitePayload,
   SuccessStory,
+  VisitorContact,
+  VisitorStats,
   VolunteerApplication,
   WakafOrbitContent,
 } from '../types.ts';
@@ -37,6 +39,8 @@ export interface AdminOverviewPayload {
   newsArticles: NewsArticle[];
   users: PublicAdminUser[];
   stats: MovementStats;
+  visitorStats: VisitorStats;
+  visitorContacts: VisitorContact[];
 }
 
 async function handleJson<T>(res: Response): Promise<T> {
@@ -64,6 +68,33 @@ export async function submitVolunteerApplication(payload: {
   privacyConsent: boolean;
 }): Promise<{ id: string; fullName: string; contributionType: string; submittedAt: string }> {
   const res = await fetch('/api/public/volunteers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return handleJson(res);
+}
+
+export async function recordPageVisit(visitorId: string): Promise<void> {
+  try {
+    await fetch('/api/public/visit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ visitorId }),
+      keepalive: true,
+    });
+  } catch {
+    // Non-blocking analytics call
+  }
+}
+
+export async function submitVisitorContact(payload: {
+  name?: string;
+  whatsapp: string;
+  source: 'Buku Tamu Website' | 'Pendaftaran Relawan / Pengurus' | 'Store KPA' | 'Kontak Cepat WA';
+  message?: string;
+}): Promise<{ id: string; submittedAt: string }> {
+  const res = await fetch('/api/public/visitor-contact', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),

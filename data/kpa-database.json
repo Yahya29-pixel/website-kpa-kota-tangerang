@@ -42,11 +42,35 @@
     "adaraWebsiteUrl": "https://adararelief.com",
     "email": "kpakotatangerang@gmail.com",
     "paymentInfo": {
-      "bankName": "BSI (Bank Syariah Indonesia)",
-      "accountNumber": "7239764082",
-      "accountHolder": "Siti Masyita",
+      "bankName": "BSI",
+      "accountNumber": "3092055120",
+      "accountHolder": "Yayasan Adara Relief International",
       "qrisImageUrl": "",
-      "instructions": "Silakan transfer ke rekening resmi BSI di atas, lalu konfirmasi bukti penyaluran melalui WhatsApp Admin atau Bendahara KPA Kota Tangerang."
+      "confirmationName": "Kanti",
+      "confirmationWhatsapp": "+62 815-1328-1245",
+      "accounts": [
+        {
+          "bankName": "Bank Muamalat",
+          "accountNumber": "3090002717",
+          "accountHolder": "Yayasan Adara Relief International"
+        },
+        {
+          "bankName": "Bank Mandiri",
+          "accountNumber": "070-000-5658799",
+          "accountHolder": "Yayasan Adara Relief International"
+        },
+        {
+          "bankName": "BSI",
+          "accountNumber": "3092055120",
+          "accountHolder": "Yayasan Adara Relief International"
+        },
+        {
+          "bankName": "OVO / GoPay",
+          "accountNumber": "0877-8046-4183",
+          "accountHolder": "Yayasan Adara Relief International"
+        }
+      ],
+      "instructions": "Silakan transfer donasi ke salah satu rekening resmi a.n. Yayasan Adara Relief International di atas, lalu konfirmasi bukti transfer melalui WhatsApp Kanti (+62 815-1328-1245)."
     },
     "baselineStats": {
       "extraActivities": 0,
@@ -1312,5 +1336,14 @@
       ],
       "order": 12
     }
-  ]
+  ],
+  "visitorStats": {
+    "totalVisits": 0,
+    "uniqueVisitors": 0,
+    "todayVisits": 0,
+    "lastVisitAt": null,
+    "dailyCounts": {}
+  },
+  "uniqueVisitorIds": [],
+  "visitorContacts": []
 }

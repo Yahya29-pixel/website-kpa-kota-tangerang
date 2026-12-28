@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Award,
   BarChart3,
+  Eye,
   FileText,
   HandHeart,
   Landmark,
@@ -27,6 +28,7 @@ import {
   FundraisingAdminTab,
   UsersAndSystemTab,
 } from '../components/admin/AdminOperationsTabs.tsx';
+import { AdminVisitorsTab } from '../components/admin/AdminVisitorsTab.tsx';
 
 interface AdminDashboardPageProps {
   onRefreshPublic: () => Promise<void>;
@@ -35,6 +37,7 @@ interface AdminDashboardPageProps {
 
 type AdminTab =
   | 'overview'
+  | 'visitors'
   | 'profile'
   | 'org'
   | 'activities'
@@ -88,6 +91,7 @@ export function AdminDashboardPage({
 
   const tabs: { id: AdminTab; label: string; icon: typeof BarChart3 }[] = [
     { id: 'overview', label: 'Statistik', icon: BarChart3 },
+    { id: 'visitors', label: 'Pengunjung & Kontak WA', icon: Eye },
     { id: 'profile', label: 'Profil, Visi & Kontak', icon: Settings },
     { id: 'org', label: 'Struktur & PJ Program', icon: Users },
     { id: 'activities', label: 'Kegiatan KPA & Adara', icon: Calendar },
@@ -181,8 +185,11 @@ export function AdminDashboardPage({
             <>
               {activeTab === 'overview' && (
                 <div className="space-y-6">
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                     {[
+                      { label: 'Total Kunjungan', value: adminData.visitorStats?.totalVisits || 0 },
+                      { label: 'Pengunjung Unik', value: adminData.visitorStats?.uniqueVisitors || 0 },
+                      { label: 'No. WA Tercatat', value: adminData.visitorContacts?.length || 0 },
                       { label: 'Kegiatan', value: adminData.stats.totalActivities },
                       { label: 'Relawan', value: adminData.stats.totalVolunteers },
                       { label: 'Donatur', value: adminData.stats.totalDonors },
@@ -201,6 +208,27 @@ export function AdminDashboardPage({
                     ))}
                   </div>
 
+                  <div className="p-6 rounded-xl bg-white border border-neutral-200 flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1 max-w-xl">
+                      <h2 className="text-base font-bold text-[#171717]">
+                        Pantau Jumlah Pengunjung & Kontak WhatsApp
+                      </h2>
+                      <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+                        Lihat grafik kunjungan harian 7 hari terakhir serta daftar nomor WhatsApp
+                        yang diisi pengunjung secara sukarela dari Buku Tamu, Pendaftaran Relawan,
+                        dan Pemesanan Store.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('visitors')}
+                      className="px-4 py-2.5 rounded-md bg-[#009B50] hover:bg-[#008243] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Eye className="w-4 h-4" />
+                      <span>Buka Pengunjung & WA</span>
+                    </button>
+                  </div>
+
                   <div className="p-6 rounded-xl bg-white border border-neutral-200 space-y-3">
                     <h2 className="text-base font-bold text-[#171717]">
                       Panduan Pengelolaan Data Contoh (Preview)
@@ -214,6 +242,16 @@ export function AdminDashboardPage({
                     </p>
                   </div>
                 </div>
+              )}
+
+              {activeTab === 'visitors' && (
+                <AdminVisitorsTab
+                  token={token}
+                  data={adminData}
+                  onRefresh={loadAdminData}
+                  notify={notify}
+                  currentRole={user.role}
+                />
               )}
 
               {activeTab === 'profile' && (

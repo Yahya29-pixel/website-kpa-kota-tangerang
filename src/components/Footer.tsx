@@ -1,7 +1,6 @@
-import { useState } from 'react';
-import { Check, Copy, MapPin, Phone, Mail, Instagram, Facebook, ExternalLink, Lock } from 'lucide-react';
+import { MapPin, Phone, Mail, Instagram, Facebook, ExternalLink, Lock } from 'lucide-react';
 import type { OrganizationProfile } from '../types.ts';
-import { BsiLogo } from './BsiLogo.tsx';
+import { DonationAccountsCard } from './DonationAccountsCard.tsx';
 import { buildWhatsAppUrl, sanitizeExternalUrl } from '../lib/format.ts';
 
 interface FooterProps {
@@ -10,23 +9,16 @@ interface FooterProps {
 }
 
 export function Footer({ profile, onNavigate }: FooterProps) {
-  const [copiedRek, setCopiedRek] = useState(false);
-
   const waUrl = buildWhatsAppUrl(
     profile.whatsappNumber,
     'Halo Admin KPA Kota Tangerang, saya ingin mengetahui informasi lebih lanjut tentang program KPA.'
   );
 
   const hasBankInfo = Boolean(
-    profile.paymentInfo?.bankName && profile.paymentInfo?.accountNumber
+    profile.paymentInfo &&
+      ((profile.paymentInfo.accounts && profile.paymentInfo.accounts.length > 0) ||
+        (profile.paymentInfo.bankName && profile.paymentInfo.accountNumber))
   );
-
-  const handleCopyAccount = () => {
-    if (!profile.paymentInfo?.accountNumber) return;
-    navigator.clipboard?.writeText(profile.paymentInfo.accountNumber).catch(() => undefined);
-    setCopiedRek(true);
-    setTimeout(() => setCopiedRek(false), 2000);
-  };
 
   return (
     <footer className="bg-[#171717] text-neutral-300 border-t border-neutral-800">
@@ -68,44 +60,7 @@ export function Footer({ profile, onNavigate }: FooterProps) {
             </div>
 
             {hasBankInfo && (
-              <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 space-y-2.5">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-[11px] font-semibold tracking-wider text-[#00A39D] uppercase">
-                    Rekening Resmi KPA
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleCopyAccount}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-neutral-300 hover:text-[#F9C928] cursor-pointer transition-colors"
-                  >
-                    {copiedRek ? (
-                      <>
-                        <Check className="w-3 h-3 text-[#009B50]" />
-                        <span>Tersalin</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3 h-3" />
-                        <span>Salin</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-                <div className="flex items-center gap-3">
-                  <BsiLogo />
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-neutral-300">
-                      {profile.paymentInfo.bankName}
-                    </p>
-                    <p className="font-mono text-base font-extrabold text-white tabular-nums">
-                      {profile.paymentInfo.accountNumber}
-                    </p>
-                    <p className="text-xs text-neutral-400">
-                      a.n. {profile.paymentInfo.accountHolder}
-                    </p>
-                  </div>
-                </div>
-              </div>
+              <DonationAccountsCard paymentInfo={profile.paymentInfo} variant="dark" />
             )}
           </div>
 

@@ -4,6 +4,9 @@ import type { PublicSitePayload, VolunteerContributionType } from '../types.ts';
 import { submitVolunteerApplication } from '../lib/api.ts';
 import { buildWhatsAppUrl } from '../lib/format.ts';
 
+const SECRETARY_NAME = 'Mutia';
+const SECRETARY_WHATSAPP = '+62 838-7060-1869';
+
 interface VolunteerJoinPageProps {
   data: PublicSitePayload;
 }
@@ -39,7 +42,7 @@ const CONTRIBUTION_ROLES: {
   },
 ];
 
-export function VolunteerJoinPage({ data }: VolunteerJoinPageProps) {
+export function VolunteerJoinPage({ data: _data }: VolunteerJoinPageProps) {
   const [fullName, setFullName] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [email, setEmail] = useState('');
@@ -55,25 +58,38 @@ export function VolunteerJoinPage({ data }: VolunteerJoinPageProps) {
   const [submittedResult, setSubmittedResult] = useState<{
     id: string;
     fullName: string;
+    whatsapp: string;
+    email: string;
+    domicile: string;
     contributionType: string;
+    reason: string;
+    orgExperience: string;
   } | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setSubmitting(true);
+    const snapshot = {
+      fullName: fullName.trim(),
+      whatsapp: whatsapp.trim(),
+      email: email.trim(),
+      domicile: domicile.trim(),
+      contributionType,
+      reason: reason.trim(),
+      orgExperience: orgExperience.trim(),
+    };
     try {
       const res = await submitVolunteerApplication({
-        fullName,
-        whatsapp,
-        email,
-        domicile,
-        contributionType,
-        reason,
-        orgExperience,
+        ...snapshot,
         privacyConsent,
       });
-      setSubmittedResult(res);
+      setSubmittedResult({
+        id: res.id,
+        ...snapshot,
+        fullName: res.fullName,
+        contributionType: res.contributionType,
+      });
       setFullName('');
       setWhatsapp('');
       setEmail('');
@@ -149,8 +165,11 @@ export function VolunteerJoinPage({ data }: VolunteerJoinPageProps) {
             <div className="p-5 rounded-xl bg-neutral-50 border border-neutral-200 flex items-start gap-3">
               <Shield className="w-5 h-5 text-[#009B50] shrink-0 mt-0.5" />
               <p className="text-xs text-neutral-600 leading-relaxed">
-                Data pendaftar disimpan aman di server database KPA dan hanya digunakan
-                oleh tim koordinator relawan untuk komunikasi serta pembinaan kegiatan.
+                Data pendaftar disimpan aman di server database KPA dan diteruskan kepada{' '}
+                <strong>
+                  Sekretaris KPA ({SECRETARY_NAME}, {SECRETARY_WHATSAPP})
+                </strong>{' '}
+                untuk verifikasi serta koordinasi relawan/pengurus.
               </p>
             </div>
           </div>
@@ -171,22 +190,41 @@ export function VolunteerJoinPage({ data }: VolunteerJoinPageProps) {
                       Terima kasih, <strong>{submittedResult.fullName}</strong>. Data
                       pendaftaran Anda sebagai{' '}
                       <strong>{submittedResult.contributionType}</strong> telah tercatat di
-                      sistem database KPA Kota Tangerang (ID: {submittedResult.id}).
+                      sistem database KPA Kota Tangerang (ID: {submittedResult.id}). Klik
+                      tombol di bawah untuk mengirimkan data pendaftaran langsung ke WhatsApp{' '}
+                      <strong>
+                        Sekretaris KPA ({SECRETARY_NAME} · {SECRETARY_WHATSAPP})
+                      </strong>
+                      .
                     </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 pt-2">
                     <a
                       href={buildWhatsAppUrl(
-                        data.profile.whatsappNumber,
-                        `Halo Admin KPA Kota Tangerang, saya ${submittedResult.fullName} baru saja mendaftar sebagai ${submittedResult.contributionType} (ID: ${submittedResult.id}) melalui website resmi.`
+                        SECRETARY_WHATSAPP,
+                        [
+                          `Assalamu'alaikum Bu ${SECRETARY_NAME} (Sekretaris KPA Kota Tangerang),`,
+                          `Saya baru saja mendaftar sebagai calon relawan/pengurus melalui website resmi KPA:`,
+                          `• ID Pendaftaran: ${submittedResult.id}`,
+                          `• Nama Lengkap: ${submittedResult.fullName}`,
+                          `• No. WhatsApp: ${submittedResult.whatsapp}`,
+                          `• Email: ${submittedResult.email}`,
+                          `• Domisili: ${submittedResult.domicile}`,
+                          `• Pilihan Kontribusi: ${submittedResult.contributionType}`,
+                          `• Alasan Bergabung: ${submittedResult.reason}`,
+                          ...(submittedResult.orgExperience
+                            ? [`• Pengalaman: ${submittedResult.orgExperience}`]
+                            : []),
+                          `Mohon arahan selanjutnya. Terima kasih.`,
+                        ].join('\n')
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-5 py-3 rounded-md bg-[#009B50] hover:bg-[#008243] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2"
                     >
                       <MessageCircle className="w-4 h-4" />
-                      <span>Konfirmasi via WhatsApp Admin</span>
+                      <span>Kirim ke WA Sekretaris ({SECRETARY_NAME})</span>
                     </a>
                     <button
                       type="button"
@@ -202,10 +240,10 @@ export function VolunteerJoinPage({ data }: VolunteerJoinPageProps) {
                   <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
                     <div>
                       <h2 className="text-xl font-bold text-[#171717]">
-                        Formulir Pendaftaran Relawan & Duta KPA
+                        Formulir Pendaftaran Relawan & Pengurus KPA
                       </h2>
                       <p className="text-xs text-neutral-500 mt-0.5">
-                        Kolom bertanda * wajib diisi dengan data yang benar.
+                        Kolom bertanda * wajib diisi. Konfirmasi dikirim ke WA Sekretaris KPA ({SECRETARY_NAME}, {SECRETARY_WHATSAPP}).
                       </p>
                     </div>
                     <Users className="w-5 h-5 text-[#009B50] shrink-0" />
