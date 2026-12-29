@@ -205,6 +205,11 @@ const COLLABORATION_PARTNERS_ROW_2: CollaborationPartner[] = [
     logoUrl: '/assets/aistudio/ar_ridwan_clean.png',
     bgClass: 'bg-white border border-neutral-100',
   },
+  {
+    name: 'Masjid Jami Al-Muhibbah Cibubur',
+    logoUrl: '/assets/aistudio/masjid_al_muhibbah_clean.png',
+    bgClass: 'bg-white border border-neutral-100',
+  },
 ];
 
 const PARTNER_TRACK_1 = COLLABORATION_PARTNERS_ROW_1;
