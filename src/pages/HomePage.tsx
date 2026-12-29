@@ -414,7 +414,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
     return items.sort((a, b) => b.date.localeCompare(a.date));
   })();
 
-  const featuredNews = newsArticles.slice(0, 3);
+  const featuredNews = newsArticles.slice(0, 6);
 
   return (
     <div>

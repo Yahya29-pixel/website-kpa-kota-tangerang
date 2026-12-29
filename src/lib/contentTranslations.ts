@@ -131,6 +131,28 @@ export const CONTENT_TRANSLATIONS: Record<string, LocalizedPair> = {
       en: 'On Tuesday (Dec 22), the Jerusalem Governorate warned against an Israeli documentary promoting the construction of a "Third Temple" atop the Al-Aqsha Mosque compound disguised as interfaith dialogue, reaffirming that the entire Al-Aqsha complex belongs exclusively to Muslims.',
       ar: 'حذّرت محافظة القدس يوم الثلاثاء (22 ديسمبر) من خطورة فيلم وثائقي إسرائيلي يروّج لبناء «الهيكل الثالث» فوق مجمع المسجد الأقصى تحت ستار الحوار بين الأديان، مؤكدة أن كامل مجمع المسجد الأقصى حق خالص للمسلمين.',
     },
+  'Adara Raih Opini WTP untuk Keenam Kalinya': {
+    en: 'Adara Earns Unqualified Audit Opinion (WTP) for the Sixth Consecutive Year',
+    ar: 'أدارا تحصل على رأي تدقيق مالي غير متحفظ (WTP) للعام السادس على التوالي',
+  },
+  'JAKARTA — Adara Relief International kembali meraih Opini Wajar Tanpa Pengecualian (WTP) untuk laporan keuangan tahun 2025. Pencapaian ini menandai enam tahun berturut-turut Adara mempertahankan opini terbaik dalam audit keuangan sebagai bukti komitmen amanah, transparansi, dan integritas pengelolaan donasi bagi anak dan perempuan Palestina.':
+    {
+      en: 'JAKARTA — Adara Relief International has once again earned an Unqualified Opinion (WTP) on its 2025 financial statements. This marks six consecutive years achieving the highest financial audit opinion—reflecting Adara’s commitment to trust, transparency, and integrity in managing donations for Palestinian children and women.',
+      ar: 'جاكرتا — حصدت مؤسسة أدارا للإغاثة الدولية مجددًا رأي التدقيق المالي غير المتحفظ (WTP) عن قوائمها المالية لعام 2025، لتواصل بذلك تحقيق أعلى تصنيف مالي للعام السادس على التوالي تأكيدًا لالتزامها بالأمانة والشفافية والنزاهة في إدارة التبرعات لأطفال ونساء فلسطين.',
+    },
+  'Adara Raih Opini WTP untuk Keenam Kalinya (Laporan Keuangan 2025)': {
+    en: 'Adara Earns Unqualified Audit Opinion (WTP) for the 6th Consecutive Year (2025 Financial Report)',
+    ar: 'أدارا تحصل على رأي التدقيق المالي غير المتحفظ للعام السادس (تقرير 2025)',
+  },
+  'Auditor Independen · Adara Relief International': {
+    en: 'Independent Auditor · Adara Relief International',
+    ar: 'مراجع حسابات مستقل · أدارا للإغاثة الدولية',
+  },
+  'Yayasan Adara Relief Internasional kembali meraih Opini Wajar Tanpa Pengecualian (WTP) atas laporan keuangan tahun 2025 — menandai enam tahun berturut-turut mempertahankan opini audit terbaik sebagai bukti komitmen amanah, transparansi, dan integritas pengelolaan donasi.':
+    {
+      en: 'Adara Relief International Foundation earned an Unqualified Opinion (WTP) on its 2025 financial report—marking six consecutive years maintaining the highest audit rating as proof of trust, transparency, and donation integrity.',
+      ar: 'حصلت مؤسسة أدارا للإغاثة الدولية على رأي التدقيق المالي غير المتحفظ (WTP) لقوائمها المالية لعام 2025 للعام السادس على التوالي تأكيدًا للأمانة والشفافية والنزاهة في إدارة التبرعات.',
+    },
   'LIPUTAN INDIVA TV PADA ACARA KPA KOTA TANGERANG': {
     en: 'INDIVA TV COVERAGE OF KPA KOTA TANGERANG EVENT',
     ar: 'تغطية تلفزيون إنديفا لفعالية مجتمع محبي الأقصى تانغيرانغ',

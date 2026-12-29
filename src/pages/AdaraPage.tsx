@@ -18,7 +18,7 @@ interface AdaraPageProps {
 export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
   const { t, tx, formatDate, lang } = useLanguage();
   const { profile, adaraActivities, newsArticles = [] } = data;
-  const featuredNews = newsArticles.slice(0, 3);
+  const featuredNews = newsArticles.slice(0, 6);
   const adaraHref = sanitizeExternalUrl(profile.adaraWebsiteUrl);
   const [selectedNews, setSelectedNews] = useState<NewsArticle | null>(null);
 

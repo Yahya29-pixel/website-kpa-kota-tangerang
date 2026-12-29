@@ -218,6 +218,19 @@ function createDefaultNewsArticles(): NewsArticle[] {
       isDummy: false,
     },
     {
+      id: 'news-adara-wtp-6-2026',
+      title: 'Adara Raih Opini WTP untuk Keenam Kalinya',
+      sourceName: 'Adara Relief International',
+      sourceDomain: 'adararelief.com',
+      sourceType: 'adara',
+      articleUrl: 'https://adararelief.com/adara-raih-opini-wtp-untuk-keenam-kalinya/',
+      coverImage: '/assets/aistudio/adara_wtp_6_2026.png',
+      summary:
+        'JAKARTA — Adara Relief International kembali meraih Opini Wajar Tanpa Pengecualian (WTP) untuk laporan keuangan tahun 2025. Pencapaian ini menandai enam tahun berturut-turut Adara mempertahankan opini terbaik dalam audit keuangan sebagai bukti komitmen amanah, transparansi, dan integritas pengelolaan donasi bagi anak dan perempuan Palestina.',
+      publishedAt: '2026-11-12',
+      isDummy: false,
+    },
+    {
       id: 'news-indiva-tv-kpa',
       title: 'LIPUTAN INDIVA TV PADA ACARA KPA KOTA TANGERANG',
       sourceName: 'Indiva TV',
@@ -678,6 +691,7 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
       'news-adara-isdf-mui-2026',
       'news-adara-policy-brief-08',
       'news-adara-alquds-kuil-ketiga-2026',
+      'news-adara-wtp-6-2026',
       'news-indiva-tv-kpa',
     ];
     for (const reqId of requiredIds) {
@@ -1539,6 +1553,21 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
   const sumatraCertCaption = 'Penghargaan Kontribusi pada Banjir Bandang Sumatra';
   if (
     Array.isArray(parsed.awards) &&
+    !parsed.awards.some((a) => a.id === 'award-adara-wtp-6-2026')
+  ) {
+    parsed.awards.unshift({
+      id: 'award-adara-wtp-6-2026',
+      title: 'Adara Raih Opini WTP untuk Keenam Kalinya (Laporan Keuangan 2025)',
+      issuer: 'Auditor Independen · Adara Relief International',
+      year: '2026',
+      description:
+        'Yayasan Adara Relief Internasional kembali meraih Opini Wajar Tanpa Pengecualian (WTP) atas laporan keuangan tahun 2025 — menandai enam tahun berturut-turut mempertahankan opini audit terbaik sebagai bukti komitmen amanah, transparansi, dan integritas pengelolaan donasi.',
+      imageUrl: '/assets/aistudio/adara_wtp_6_2026.png',
+      isDummy: false,
+    });
+  }
+  if (
+    Array.isArray(parsed.awards) &&
     !parsed.awards.some((a) => a.id === 'award-banjir-sumatra-2026')
   ) {
     parsed.awards.unshift({
@@ -2120,6 +2149,16 @@ KPA Kota Tangerang: Berawal dari Kecintaan, Bergerak dalam Barisan, dan Bertumbu
     ],
     successStories: [],
     awards: [
+      {
+        id: 'award-adara-wtp-6-2026',
+        title: 'Adara Raih Opini WTP untuk Keenam Kalinya (Laporan Keuangan 2025)',
+        issuer: 'Auditor Independen · Adara Relief International',
+        year: '2026',
+        description:
+          'Yayasan Adara Relief Internasional kembali meraih Opini Wajar Tanpa Pengecualian (WTP) atas laporan keuangan tahun 2025 — menandai enam tahun berturut-turut mempertahankan opini audit terbaik sebagai bukti komitmen amanah, transparansi, dan integritas pengelolaan donasi.',
+        imageUrl: '/assets/aistudio/adara_wtp_6_2026.png',
+        isDummy: false,
+      },
       {
         id: 'award-banjir-sumatra-2026',
         title: 'Penghargaan Kontribusi pada Banjir Bandang Sumatra',

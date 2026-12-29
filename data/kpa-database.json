@@ -708,6 +708,15 @@
   "successStories": [],
   "awards": [
     {
+      "id": "award-adara-wtp-6-2026",
+      "title": "Adara Raih Opini WTP untuk Keenam Kalinya (Laporan Keuangan 2025)",
+      "issuer": "Auditor Independen · Adara Relief International",
+      "year": "2026",
+      "description": "Yayasan Adara Relief Internasional kembali meraih Opini Wajar Tanpa Pengecualian (WTP) atas laporan keuangan tahun 2025 — menandai enam tahun berturut-turut mempertahankan opini audit terbaik sebagai bukti komitmen amanah, transparansi, dan integritas pengelolaan donasi.",
+      "imageUrl": "/assets/aistudio/adara_wtp_6_2026.png",
+      "isDummy": false
+    },
+    {
       "id": "award-banjir-sumatra-2026",
       "title": "Penghargaan Kontribusi pada Banjir Bandang Sumatra",
       "issuer": "Adara Relief International",
@@ -1201,6 +1210,18 @@
       "coverImage": "https://i.ytimg.com/vi/dhj_GiiitAk/hqdefault.jpg",
       "summary": "Kamera menyala menembus batas,\nSuara kebenaran menggema nyata.\nLiputan perdana Palestina terukir tegas,\nIndiva TV hadir mengabarkan perjuangan dunia.\n\nLiputan perdana isu Palestina oleh Indiva TV, menjadi tonggak penting penyiaran misi kemanusiaan. Peliputan ini dilakukan oleh Bang Panji Ketawang, yang dengan dedikasi dan nurani menghadirkan suara Panggung Cinta Untuk Al Aqsha dan Sumatera ke ruang publik.\n\nProses tayang berita ini melibatkan kerja panjang dan seleksi ketat. Dari 61 berita yang masuk, hanya 39 berita yang dinyatakan layak tayang. Di tengah seleksi tersebut, berita Panggung Cinta Untuk Al Aqsha dan Sumatera berada di urutan ke-58, namun diprioritaskan untuk segera tayang karena membawa misi kepalestinaan yang kuat, mendesak, dan bernilai perjuangan.\n\nSebuah ikhtiar jurnalistik yang bukan sekadar liputan, tetapi keberpihakan pada nilai kemanusiaan dan keadilan.",
       "publishedAt": "2026-12-14",
+      "isDummy": false
+    },
+    {
+      "id": "news-adara-wtp-6-2026",
+      "title": "Adara Raih Opini WTP untuk Keenam Kalinya",
+      "sourceName": "Adara Relief International",
+      "sourceDomain": "adararelief.com",
+      "sourceType": "adara",
+      "articleUrl": "https://adararelief.com/adara-raih-opini-wtp-untuk-keenam-kalinya/",
+      "coverImage": "/assets/aistudio/adara_wtp_6_2026.png",
+      "summary": "JAKARTA — Adara Relief International kembali meraih Opini Wajar Tanpa Pengecualian (WTP) untuk laporan keuangan tahun 2025. Pencapaian ini menandai enam tahun berturut-turut Adara mempertahankan opini terbaik dalam audit keuangan sebagai bukti komitmen amanah, transparansi, dan integritas pengelolaan donasi bagi anak dan perempuan Palestina.",
+      "publishedAt": "2026-11-12",
       "isDummy": false
     },
     {
