@@ -716,6 +716,100 @@ function registerRoutes(app: express.Express) {
     }
   });
 
+  // Cached public translation proxy (Indonesian -> English / Arabic)
+  const translateCache = new Map<string, string>();
+  const TRANSLATE_CACHE_MAX = 5000;
+  const translateRateLimits = new Map<string, { count: number; resetAt: number }>();
+
+  app.post('/api/public/translate', async (req, res) => {
+    const target = req.body?.target;
+    const rawTexts = req.body?.texts;
+
+    if (target !== 'en' && target !== 'ar') {
+      res.status(400).json({ error: 'Bahasa tujuan harus "en" atau "ar".' });
+      return;
+    }
+    if (!Array.isArray(rawTexts) || rawTexts.length === 0) {
+      res.status(400).json({ error: 'Daftar teks harus berupa array tidak kosong.' });
+      return;
+    }
+
+    const clientIp = String(req.ip || req.socket.remoteAddress || 'unknown');
+    const now = Date.now();
+    const limitEntry = translateRateLimits.get(clientIp);
+    if (!limitEntry || now >= limitEntry.resetAt) {
+      translateRateLimits.set(clientIp, { count: 1, resetAt: now + 60_000 });
+    } else if (limitEntry.count >= 120) {
+      res.status(429).json({ error: 'Terlalu banyak permintaan terjemahan.' });
+      return;
+    } else {
+      limitEntry.count += 1;
+    }
+
+    const uniqueTexts: string[] = [];
+    const seen = new Set<string>();
+    for (const item of rawTexts) {
+      if (typeof item !== 'string') continue;
+      const trimmed = item.trim();
+      if (!trimmed || trimmed.length > 4000 || seen.has(trimmed)) continue;
+      seen.add(trimmed);
+      uniqueTexts.push(trimmed);
+      if (uniqueTexts.length >= 80) break;
+    }
+
+    const translations: Record<string, string> = {};
+    const pending: string[] = [];
+
+    for (const text of uniqueTexts) {
+      const cacheKey = `${target}::${text}`;
+      const cached = translateCache.get(cacheKey);
+      if (cached !== undefined) {
+        translations[text] = cached;
+      } else {
+        pending.push(text);
+      }
+    }
+
+    const fetchOne = async (text: string): Promise<void> => {
+      try {
+        const params = new URLSearchParams({
+          client: 'gtx',
+          sl: 'id',
+          tl: target,
+          dt: 't',
+          q: text,
+        });
+        const upstream = await fetch(
+          `https://translate.googleapis.com/translate_a/single?${params.toString()}`,
+          { signal: AbortSignal.timeout(6000) }
+        );
+        if (!upstream.ok) return;
+        const json = (await upstream.json()) as unknown;
+        if (!Array.isArray(json) || !Array.isArray(json[0])) return;
+        const translated = (json[0] as unknown[])
+          .map((part) => (Array.isArray(part) && typeof part[0] === 'string' ? part[0] : ''))
+          .join('')
+          .trim();
+        if (!translated) return;
+        translations[text] = translated;
+        if (translateCache.size >= TRANSLATE_CACHE_MAX) {
+          const firstKey = translateCache.keys().next().value;
+          if (firstKey !== undefined) translateCache.delete(firstKey);
+        }
+        translateCache.set(`${target}::${text}`, translated);
+      } catch {
+        // Keep original text on transient translation errors
+      }
+    };
+
+    const concurrency = 6;
+    for (let i = 0; i < pending.length; i += concurrency) {
+      await Promise.all(pending.slice(i, i + concurrency).map(fetchOne));
+    }
+
+    res.json({ translations });
+  });
+
   // =====================================================
   // AUTH ROUTES
   // =====================================================

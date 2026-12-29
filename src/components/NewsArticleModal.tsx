@@ -1,7 +1,8 @@
 import { ExternalLink, X } from 'lucide-react';
 import type { NewsArticle } from '../types.ts';
 import { MediaFrame } from './MediaFrame.tsx';
-import { formatDateId, getYouTubeEmbedUrl, sanitizeExternalUrl } from '../lib/format.ts';
+import { getYouTubeEmbedUrl, sanitizeExternalUrl } from '../lib/format.ts';
+import { useLanguage } from '../lib/i18n.tsx';
 
 interface NewsArticleModalProps {
   article: NewsArticle | null;
@@ -9,10 +10,13 @@ interface NewsArticleModalProps {
 }
 
 export function NewsArticleModal({ article, onClose }: NewsArticleModalProps) {
+  const { t, tx, formatDate } = useLanguage();
   if (!article) return null;
 
   const embedUrl = getYouTubeEmbedUrl(article.articleUrl);
   const externalHref = sanitizeExternalUrl(article.articleUrl);
+  const displayTitle = tx(article.title);
+  const displaySummary = tx(article.summary);
 
   return (
     <div
@@ -36,12 +40,12 @@ export function NewsArticleModal({ article, onClose }: NewsArticleModalProps) {
               {article.sourceName}
             </span>
             <span aria-hidden="true"> · </span>
-            <span>{formatDateId(article.publishedAt)}</span>
+            <span>{formatDate(article.publishedAt)}</span>
           </p>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup detail berita"
+            aria-label={t('common.closeNews')}
             className="w-8 h-8 rounded-full border border-neutral-200 hover:bg-neutral-100 text-neutral-600 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -53,7 +57,7 @@ export function NewsArticleModal({ article, onClose }: NewsArticleModalProps) {
             <div className="aspect-video w-full rounded-xl overflow-hidden bg-[#171717] border border-neutral-200">
               <iframe
                 src={embedUrl}
-                title={article.title}
+                title={displayTitle}
                 className="w-full h-full border-0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerPolicy="strict-origin-when-cross-origin"
@@ -63,7 +67,7 @@ export function NewsArticleModal({ article, onClose }: NewsArticleModalProps) {
           ) : (
             <MediaFrame
               src={article.coverImage}
-              alt={article.title}
+              alt={displayTitle}
               accent={article.sourceType === 'adara' ? 'adara' : 'kpa'}
               className="aspect-[16/10] w-full rounded-xl"
             />
@@ -74,10 +78,10 @@ export function NewsArticleModal({ article, onClose }: NewsArticleModalProps) {
               id="news-modal-title"
               className="text-xl sm:text-2xl font-bold text-[#171717] leading-snug"
             >
-              {article.title}
+              {displayTitle}
             </h3>
             <div className="text-sm text-neutral-700 leading-relaxed whitespace-pre-line">
-              {article.summary}
+              {displaySummary}
             </div>
           </div>
 
@@ -89,16 +93,16 @@ export function NewsArticleModal({ article, onClose }: NewsArticleModalProps) {
                 rel="noopener noreferrer"
                 className="px-4 py-2.5 rounded-md bg-[#E5242B] hover:bg-[#c81e24] text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors"
               >
-                <span>{embedUrl ? 'Tonton di YouTube' : 'Buka Sumber Berita'}</span>
+                <span>{embedUrl ? t('common.watchYoutube') : t('common.openSource')}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-md border border-neutral-300 hover:bg-neutral-100 text-[#171717] text-xs font-semibold transition-colors cursor-pointer ml-auto"
+              className="px-4 py-2.5 rounded-md border border-neutral-300 hover:bg-neutral-100 text-[#171717] text-xs font-semibold transition-colors cursor-pointer ms-auto"
             >
-              Tutup
+              {t('common.close')}
             </button>
           </div>
         </div>

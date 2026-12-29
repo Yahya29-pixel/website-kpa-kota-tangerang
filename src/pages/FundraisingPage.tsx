@@ -2,7 +2,8 @@ import { ArrowLeft, Calendar, CheckCircle2, MessageCircle, ShieldCheck, Users } 
 import type { PublicSitePayload } from '../types.ts';
 import { DonationAccountsCard } from '../components/DonationAccountsCard.tsx';
 import { MediaFrame } from '../components/MediaFrame.tsx';
-import { buildWhatsAppUrl, formatBuGreeting, formatDateId, formatRupiah } from '../lib/format.ts';
+import { buildWhatsAppUrl, formatBuGreeting, formatRupiah } from '../lib/format.ts';
+import { useLanguage } from '../lib/i18n.tsx';
 
 interface FundraisingPageProps {
   data: PublicSitePayload;
@@ -11,10 +12,75 @@ interface FundraisingPageProps {
 }
 
 export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingPageProps) {
+  const { lang, tx, formatDate } = useLanguage();
   const { fundraisingPrograms, profile, programCoordinators = [] } = data;
   const selectedProgram = selectedSlug
     ? fundraisingPrograms.find((p) => p.slug === selectedSlug || p.id === selectedSlug)
     : undefined;
+
+  const l = {
+    back: {
+      id: 'Kembali ke Daftar Program Fundraising',
+      en: 'Back to Fundraising Programs',
+      ar: 'العودة إلى قائمة برامج التبرعات',
+    },
+    statusPrefix: { id: 'Status:', en: 'Status:', ar: 'الحالة:' },
+    descPlan: {
+      id: 'Deskripsi & Rencana Penyaluran',
+      en: 'Description & Distribution Plan',
+      ar: 'الوصف وخطة التوزيع',
+    },
+    collected: { id: 'Dana Terkumpul', en: 'Funds Raised', ar: 'المبلغ المجموع' },
+    collectedShort: { id: 'Terkumpul', en: 'Raised', ar: 'تم جمعه' },
+    target: { id: 'Target Penghimpunan:', en: 'Fundraising Target:', ar: 'الهدف:' },
+    targetShort: { id: 'Target', en: 'Target', ar: 'الهدف' },
+    beneficiaries: { id: 'Penerima Manfaat:', en: 'Beneficiaries:', ar: 'المستفيدون:' },
+    deadline: { id: 'Batas Periode:', en: 'Campaign Period:', ar: 'فترة الحملة:' },
+    infoTitle: {
+      id: 'Informasi Penyaluran Donasi',
+      en: 'Donation Distribution Information',
+      ar: 'معلومات توجيه التبرعات',
+    },
+    supportVia: (name: string) =>
+      lang === 'ar'
+        ? `ادعم عبر واتساب ${name}`
+        : lang === 'en'
+          ? `Support via WA ${name}`
+          : `Dukung via WA ${name}`,
+    relatedPj: {
+      id: 'Kontak PJ Program Terkait',
+      en: 'Related Program Coordinator Contacts',
+      ar: 'جهات اتصال منسقات البرنامج',
+    },
+    chatWa: { id: 'Chat WA', en: 'Chat WA', ar: 'واتساب' },
+    listEyebrow: {
+      id: 'Transparansi & Amanah Kemanusiaan',
+      en: 'Transparency & Humanitarian Trust',
+      ar: 'الشفافية والأمانة الإنسانية',
+    },
+    listTitle: {
+      id: 'Program Fundraising KPA Kota Tangerang',
+      en: 'KPA Kota Tangerang Fundraising Programs',
+      ar: 'برامج جمع التبرعات — KPA مدينة تانغيرانغ',
+    },
+    listSubtitle: {
+      id: 'Pantau capaian setiap penggalangan dana dan salurkan kontribusi Anda melalui kanal resmi KPA Kota Tangerang.',
+      en: 'Track the progress of each campaign and channel your contribution through official KPA Kota Tangerang channels.',
+      ar: 'تابع تقدم كل حملة وقدّم مساهمتك عبر القنوات الرسمية لمجتمع KPA مدينة تانغيرانغ.',
+    },
+    detailBtn: { id: 'Detail Program', en: 'Program Details', ar: 'تفاصيل البرنامج' },
+    supportBtn: { id: 'Dukung Program', en: 'Support Program', ar: 'ادعم البرنامج' },
+    consultEyebrow: {
+      id: 'Konfirmasi & Konsultasi Donasi Langsung',
+      en: 'Direct Donation Confirmation & Consultation',
+      ar: 'التأكيد والاستشارة المباشرة للتبرعات',
+    },
+    consultHeading: {
+      id: 'Kontak WhatsApp PJ Program Fundraising & Donasi',
+      en: 'WhatsApp Contacts for Fundraising & Donation Coordinators',
+      ar: 'أرقام واتساب منسقات برامج التبرعات',
+    },
+  };
 
   const hasBankInfo = Boolean(
     profile.paymentInfo &&
@@ -65,37 +131,39 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
             onClick={() => onNavigate('/fundraising')}
             className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-600 hover:text-[#171717] cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Kembali ke Daftar Program Fundraising</span>
+            <ArrowLeft className={`w-4 h-4 ${lang === 'ar' ? 'rotate-180' : ''}`} />
+            <span>{l.back[lang]}</span>
           </button>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-6">
               <MediaFrame
                 src={selectedProgram.coverImage}
-                alt={selectedProgram.title}
+                alt={tx(selectedProgram.title)}
                 className="h-72 sm:h-96 w-full rounded-2xl border border-neutral-200"
               />
 
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
                   <span className="font-semibold text-[#009B50]">
-                    {selectedProgram.category}
+                    {tx(selectedProgram.category)}
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span>Status: {selectedProgram.status}</span>
+                  <span>
+                    {l.statusPrefix[lang]} {tx(selectedProgram.status)}
+                  </span>
                 </div>
                 <h1 className="text-2xl sm:text-4xl font-extrabold text-[#171717] leading-tight">
-                  {selectedProgram.title}
+                  {tx(selectedProgram.title)}
                 </h1>
               </div>
 
               <div className="space-y-3 pt-2 border-t border-neutral-200">
                 <h2 className="text-base font-bold text-[#171717]">
-                  Deskripsi & Rencana Penyaluran
+                  {l.descPlan[lang]}
                 </h2>
                 <p className="text-sm sm:text-base text-neutral-700 leading-relaxed whitespace-pre-line">
-                  {selectedProgram.description}
+                  {tx(selectedProgram.description)}
                 </p>
               </div>
             </div>
@@ -105,13 +173,13 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
               <div className="space-y-3">
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                    Dana Terkumpul
+                    {l.collected[lang]}
                   </span>
-                  <span className="font-mono text-sm font-bold text-[#009B50] tabular-nums">
+                  <span className="font-mono text-sm font-bold text-[#009B50] tabular-nums" dir="ltr">
                     {pct}%
                   </span>
                 </div>
-                <p className="font-mono text-2xl sm:text-3xl font-bold text-[#171717] tabular-nums">
+                <p className="font-mono text-2xl sm:text-3xl font-bold text-[#171717] tabular-nums" dir="ltr">
                   {formatRupiah(selectedProgram.collectedAmount)}
                 </p>
                 <div className="h-2.5 w-full bg-neutral-200 rounded-full overflow-hidden">
@@ -121,18 +189,22 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                   />
                 </div>
                 <p className="text-xs text-neutral-600 tabular-nums">
-                  Target Penghimpunan: {formatRupiah(selectedProgram.targetAmount)}
+                  {l.target[lang]} <span dir="ltr">{formatRupiah(selectedProgram.targetAmount)}</span>
                 </p>
               </div>
 
               <div className="space-y-2.5 pt-4 border-t border-neutral-200 text-xs sm:text-sm text-neutral-700">
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4 text-[#009B50] shrink-0" />
-                  <span>Penerima Manfaat: {selectedProgram.beneficiaries || '-'}</span>
+                  <span>
+                    {l.beneficiaries[lang]} {tx(selectedProgram.beneficiaries || '-')}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-[#E5242B] shrink-0" />
-                  <span>Batas Periode: {formatDateId(selectedProgram.deadline)}</span>
+                  <span>
+                    {l.deadline[lang]} {formatDate(selectedProgram.deadline)}
+                  </span>
                 </div>
               </div>
 
@@ -141,16 +213,16 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                 <DonationAccountsCard
                   paymentInfo={profile.paymentInfo}
                   variant="compact"
-                  programTitle={selectedProgram.title}
+                  programTitle={tx(selectedProgram.title)}
                 />
               ) : (
                 <div className="p-4 rounded-xl bg-white border border-neutral-200 space-y-2">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#171717]">
                     <ShieldCheck className="w-4 h-4 text-[#009B50]" />
-                    <span>Informasi Penyaluran Donasi</span>
+                    <span>{l.infoTitle[lang]}</span>
                   </div>
                   <p className="text-xs text-neutral-600 leading-relaxed">
-                    {profile.paymentInfo.instructions}
+                    {tx(profile.paymentInfo.instructions)}
                   </p>
                 </div>
               )}
@@ -162,13 +234,13 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                 className="w-full py-3.5 px-5 rounded-md bg-[#F9C928] hover:bg-[#e5b61f] text-[#171717] text-sm font-bold flex items-center justify-center gap-2 transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>Dukung via WA {primaryName}</span>
+                <span>{l.supportVia(primaryName)}</span>
               </a>
 
               {relatedPjs.length > 0 && (
                 <div className="pt-3 border-t border-neutral-200 space-y-2">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                    Kontak PJ Program Terkait
+                    {l.relatedPj[lang]}
                   </p>
                   <div className="space-y-1.5">
                     {relatedPjs.map((pj) =>
@@ -187,11 +259,11 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                             <span className="font-semibold text-[#171717] block truncate">
                               {c.name}
                             </span>
-                            <span className="text-[11px] text-neutral-500">{pj.programName}</span>
+                            <span className="text-[11px] text-neutral-500">{tx(pj.programName)}</span>
                           </span>
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#009B50] text-white font-semibold shrink-0">
                             <MessageCircle className="w-3.5 h-3.5" />
-                            <span>Chat WA</span>
+                            <span>{l.chatWa[lang]}</span>
                           </span>
                         </a>
                       ))
@@ -212,14 +284,13 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
       <section className="bg-[#171717] text-white py-14 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
           <p className="text-xs font-semibold tracking-widest uppercase text-[#F9C928]">
-            Transparansi & Amanah Kemanusiaan
+            {l.listEyebrow[lang]}
           </p>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Program Fundraising KPA Kota Tangerang
+            {l.listTitle[lang]}
           </h1>
           <p className="text-sm sm:text-base text-neutral-300 max-w-2xl">
-            Pantau capaian setiap penggalangan dana dan salurkan kontribusi Anda melalui
-            kanal resmi KPA Kota Tangerang.
+            {l.listSubtitle[lang]}
           </p>
         </div>
       </section>
@@ -254,12 +325,12 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                   <div>
                     <MediaFrame
                       src={prog.coverImage}
-                      alt={prog.title}
+                      alt={tx(prog.title)}
                       className="h-52 w-full"
                     />
                     <div className="p-6 space-y-3">
                       <div className="flex items-center justify-between text-xs text-neutral-500">
-                        <span>{prog.category}</span>
+                        <span>{tx(prog.category)}</span>
                         <span
                           className={`inline-flex items-center gap-1 font-semibold ${
                             prog.status === 'Tercapai' || prog.status === 'Selesai'
@@ -270,14 +341,14 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                           {(prog.status === 'Tercapai' || prog.status === 'Selesai') && (
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           )}
-                          {prog.status}
+                          {tx(prog.status)}
                         </span>
                       </div>
                       <h2 className="text-lg font-bold text-[#171717] leading-snug">
-                        {prog.title}
+                        {tx(prog.title)}
                       </h2>
                       <p className="text-sm text-neutral-600 leading-relaxed line-clamp-3">
-                        {prog.summary}
+                        {tx(prog.summary)}
                       </p>
                     </div>
                   </div>
@@ -285,8 +356,8 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                   <div className="px-6 pb-6 space-y-4">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-neutral-500">Terkumpul</span>
-                        <span className="font-mono font-bold text-[#171717] tabular-nums">
+                        <span className="text-neutral-500">{l.collectedShort[lang]}</span>
+                        <span className="font-mono font-bold text-[#171717] tabular-nums" dir="ltr">
                           {pct}%
                         </span>
                       </div>
@@ -297,10 +368,12 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                         />
                       </div>
                       <div className="flex items-center justify-between text-xs text-neutral-600 tabular-nums">
-                        <span className="font-semibold text-[#171717]">
+                        <span className="font-semibold text-[#171717]" dir="ltr">
                           {formatRupiah(prog.collectedAmount)}
                         </span>
-                        <span>Target {formatRupiah(prog.targetAmount)}</span>
+                        <span>
+                          {l.targetShort[lang]} <span dir="ltr">{formatRupiah(prog.targetAmount)}</span>
+                        </span>
                       </div>
                     </div>
 
@@ -310,7 +383,7 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                         onClick={() => onNavigate(`/fundraising/${prog.slug}`)}
                         className="py-2.5 px-3 rounded-md border border-neutral-300 hover:border-[#171717] text-xs font-semibold text-[#171717] cursor-pointer"
                       >
-                        Detail Program
+                        {l.detailBtn[lang]}
                       </button>
                       <a
                         href={waUrl}
@@ -318,7 +391,7 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                         rel="noopener noreferrer"
                         className="py-2.5 px-3 rounded-md bg-[#F9C928] hover:bg-[#e5b61f] text-xs font-bold text-[#171717] text-center"
                       >
-                        Dukung Program
+                        {l.supportBtn[lang]}
                       </a>
                     </div>
                   </div>
@@ -335,10 +408,10 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
             <div className="pt-8 border-t border-neutral-200 space-y-5">
               <div>
                 <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
-                  Konfirmasi & Konsultasi Donasi Langsung
+                  {l.consultEyebrow[lang]}
                 </p>
                 <h2 className="text-xl sm:text-2xl font-bold text-[#171717] mt-1">
-                  Kontak WhatsApp PJ Program Fundraising & Donasi
+                  {l.consultHeading[lang]}
                 </h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -347,7 +420,7 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                     key={pj.id}
                     className="p-5 rounded-xl border border-neutral-200 bg-neutral-50 space-y-3"
                   >
-                    <p className="text-sm font-bold text-[#171717]">{pj.programName}</p>
+                    <p className="text-sm font-bold text-[#171717]">{tx(pj.programName)}</p>
                     <div className="space-y-2">
                       {pj.contacts.map((c) => (
                         <a
@@ -363,7 +436,7 @@ export function FundraisingPage({ data, selectedSlug, onNavigate }: FundraisingP
                           <span className="font-semibold text-[#171717] truncate">{c.name}</span>
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#009B50] text-white font-semibold shrink-0">
                             <MessageCircle className="w-3.5 h-3.5" />
-                            <span>Chat WA</span>
+                            <span>{l.chatWa[lang]}</span>
                           </span>
                         </a>
                       ))}

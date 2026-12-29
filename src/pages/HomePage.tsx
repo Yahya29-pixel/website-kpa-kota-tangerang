@@ -20,7 +20,6 @@ import { ProgramCoordinatorCard } from '../components/ProgramCoordinatorCard.tsx
 import { VideoChannelSection } from '../components/VideoChannelSection.tsx';
 import {
   buildWhatsAppUrl,
-  formatDateId,
   getYouTubeEmbedUrl,
   sanitizeExternalUrl,
 } from '../lib/format.ts';
@@ -271,6 +270,12 @@ const TESTIMONIALS: TestimonialItem[] = [
     author: 'Ir. Maryam Rachmayani, S.Th, M.M',
     role: 'Direktur Utama Adara Relief International',
   },
+  {
+    quote:
+      'Tidak banyak komunitas yang memiliki konsistensi pada value yang diusungnya, KPA telah membuktikan bahwa terus bergerak dalam segala kondisi adalah bentuk komitmen yang patut diacungi jempol, dan pastinya akan meninggalkan legacy yang baik bagi generasi selanjutnya',
+    author: 'Bannasari, S.Ag., M.E.',
+    role: 'Director of Wakaf Orbit',
+  },
 ];
 
 interface HomePageProps {
@@ -279,7 +284,7 @@ interface HomePageProps {
 }
 
 export function HomePage({ data, onNavigate }: HomePageProps) {
-  const { t, tx } = useLanguage();
+  const { t, tx, formatDate } = useLanguage();
   const {
     profile,
     programCoordinators = [],
@@ -547,7 +552,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                     href={buildWhatsAppUrl(banner.waNumber, banner.waMessage)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={banner.alt}
+                    aria-label={tx(banner.alt)}
                     aria-hidden={activeBannerIndex !== idx}
                     tabIndex={activeBannerIndex === idx ? 0 : -1}
                     onClick={(e) => {
@@ -560,7 +565,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                   >
                     <img
                       src={banner.src}
-                      alt={banner.alt}
+                      alt={tx(banner.alt)}
                       className="w-full aspect-[2048/768] object-cover block select-none"
                       draggable={false}
                     />
@@ -572,7 +577,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
             <button
               type="button"
               onClick={handlePrevBanner}
-              aria-label="Banner sebelumnya"
+              aria-label={t('common.prevBanner')}
               className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#171717] shadow-md border border-neutral-200/80 absolute left-3 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5" />
@@ -580,7 +585,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
             <button
               type="button"
               onClick={handleNextBanner}
-              aria-label="Banner berikutnya"
+              aria-label={t('common.nextBanner')}
               className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#171717] shadow-md border border-neutral-200/80 absolute right-3 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity cursor-pointer"
             >
               <ChevronRight className="w-5 h-5" />
@@ -702,10 +707,10 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                   {t('home.aboutEyebrow')}
                 </p>
                 <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#171717] leading-tight">
-                  {profile.aboutHeadline}
+                  {tx(profile.aboutHeadline)}
                 </h2>
                 <p className="text-base text-neutral-700 leading-relaxed">
-                  {profile.aboutSummary}
+                  {tx(profile.aboutSummary)}
                 </p>
               </div>
 
@@ -739,7 +744,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
           <div className="pt-10 border-t border-neutral-200 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div className="lg:col-span-7 space-y-4">
               <div className="text-sm sm:text-[15px] text-neutral-700 leading-relaxed whitespace-pre-line max-w-3xl">
-                {profile.history}
+                {tx(profile.history)}
               </div>
             </div>
 
@@ -860,17 +865,17 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                   {t('home.wakafEyebrow')}
                 </p>
                 <h3 className="text-lg sm:text-xl font-bold text-[#171717]">
-                  {data.wakafOrbit.headline}
+                  {tx(data.wakafOrbit.headline)}
                 </h3>
                 <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                  {data.wakafOrbit.subheadline}
+                  {tx(data.wakafOrbit.subheadline)}
                 </p>
               </div>
 
               <figure className="space-y-1.5">
                 <MediaFrame
                   src={data.wakafOrbit.heroImage || '/assets/aistudio/cover_program_Wakaf_Orbit_19346166.jpg'}
-                  alt="Cover Program Sinergi Wakaf Orbit KPA Kota Tangerang"
+                  alt={t('home.wakafCaption')}
                   className="w-full aspect-video rounded-lg border border-neutral-200"
                 />
                 <figcaption className="text-[11px] text-neutral-500 leading-snug">
@@ -915,16 +920,16 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                       key={item.id}
                       type="button"
                       onClick={() => onNavigate('/kegiatan')}
-                      className="text-left group space-y-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171717] rounded-xl"
+                      className="text-left rtl:text-right group space-y-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171717] rounded-xl"
                     >
                       <MediaFrame
                         src={item.image}
-                        alt={item.title}
+                        alt={tx(item.title)}
                         className="w-full aspect-[4/3] rounded-xl border border-neutral-200"
                         imgClassName="w-full h-full object-cover object-[center_22%] transition-transform duration-200 group-hover:scale-[1.02]"
                       />
                       <span className="block text-[11px] text-neutral-600 group-hover:text-[#171717] leading-snug line-clamp-2">
-                        {item.title}
+                        {tx(item.title)}
                       </span>
                     </button>
                   ))}
@@ -935,13 +940,13 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                       <button
                         type="button"
                         onClick={() => onNavigate('/kegiatan')}
-                        className="text-left group w-full cursor-pointer"
+                        className="text-left rtl:text-right group w-full cursor-pointer"
                       >
                         <p className="text-[11px] text-neutral-500">
-                          {act.category} · {formatDateId(act.date)}
+                          {tx(act.category)} · {formatDate(act.date)}
                         </p>
                         <p className="text-xs font-semibold text-[#171717] group-hover:text-[#009B50] transition-colors line-clamp-1 mt-0.5">
-                          {act.title}
+                          {tx(act.title)}
                         </p>
                       </button>
                     </li>
@@ -970,12 +975,12 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
               e.preventDefault();
               onNavigate('/store');
             }}
-            aria-label="Kunjungi KPA Store - Bersama Mendukung Palestina"
+            aria-label={tx('Kunjungi KPA Store - Bersama Mendukung Palestina')}
             className="block rounded-2xl overflow-hidden border border-neutral-200 shadow-sm hover:shadow-lg transition-all duration-300 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009B50] focus-visible:ring-offset-2"
           >
             <img
               src="/assets/aistudio/BANNER_b1590461.png"
-              alt="KPA Store - Bersama Mendukung Palestina"
+              alt={tx('KPA Store - Bersama Mendukung Palestina')}
               className="w-full h-auto block group-hover:scale-[1.01] transition-transform duration-300"
               loading="lazy"
             />
@@ -1025,7 +1030,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                       <div className="relative">
                         <MediaFrame
                           src={item.coverImage}
-                          alt={item.title}
+                          alt={tx(item.title)}
                           accent={item.sourceType === 'adara' ? 'adara' : 'kpa'}
                           className="aspect-[16/10] w-full"
                         />
@@ -1033,7 +1038,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                           <button
                             type="button"
                             onClick={() => setSelectedNews(item)}
-                            aria-label={`Putar video ${item.title}`}
+                            aria-label={`${t('common.playVideo')} ${tx(item.title)}`}
                             className="absolute inset-0 bg-black/20 hover:bg-black/30 flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <span className="w-12 h-12 rounded-full bg-[#E5242B] text-white flex items-center justify-center shadow-lg">
@@ -1052,13 +1057,13 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                             {item.sourceName}
                           </span>
                           <span aria-hidden="true"> · </span>
-                          <span>{formatDateId(item.publishedAt)}</span>
+                          <span>{formatDate(item.publishedAt)}</span>
                         </p>
                         <h3 className="text-lg font-bold text-[#171717] leading-snug line-clamp-2">
-                          {item.title}
+                          {tx(item.title)}
                         </h3>
                         <p className="text-sm text-neutral-600 leading-relaxed whitespace-pre-line line-clamp-4">
-                          {item.summary}
+                          {tx(item.summary)}
                         </p>
                       </div>
                     </div>

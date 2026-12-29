@@ -177,6 +177,47 @@ function createDefaultFacebookPosts(): FacebookPost[] {
 function createDefaultNewsArticles(): NewsArticle[] {
   return [
     {
+      id: 'news-adara-isdf-mui-2026',
+      title: 'Perkuat Kolaborasi 2027, Adara Kembali Tandatangani Kerja Sama dengan IsDF-MUI',
+      sourceName: 'Adara Relief International',
+      sourceDomain: 'adararelief.com',
+      sourceType: 'adara',
+      articleUrl:
+        'https://adararelief.com/perkuat-kolaborasi-2027-adara-kembali-tandatangani-kerja-sama-dengan-isdf-mui/',
+      coverImage: '/assets/aistudio/adara_isdf_mui_2026.jpg',
+      summary:
+        'Jakarta — Adara Relief International kembali memperkuat kolaborasi kemanusiaan bersama Islamic Dakwah Fund Majelis Ulama Indonesia (IsDF-MUI) di Kantor MUI Pusat (21/12). Indah Kurniati (Direktur Fundraising) mewakili Adara dalam penandatanganan Perjanjian Kerja Sama (PKS) bersama 13 lembaga kemanusiaan dan amil zakat lainnya sebagai bagian dari Silaturahmi Antar Aliansi Kemanusiaan untuk Perdamaian Palestina.',
+      publishedAt: '2026-12-28',
+      isDummy: false,
+    },
+    {
+      id: 'news-adara-policy-brief-08',
+      title: 'Adara Policy Brief 08: Musim Dingin Keempat di Pengungsian Gaza',
+      sourceName: 'Adara Relief International',
+      sourceDomain: 'adararelief.com',
+      sourceType: 'adara',
+      articleUrl: 'https://adararelief.com/adara-policy-brief-08-2/',
+      coverImage: '/assets/aistudio/adara_policy_brief_08.png',
+      summary:
+        'Musim dingin 2026–2027 menjadi musim dingin keempat bagi warga Gaza di tengah pengungsian berkepanjangan. Badai pertama pada awal November telah membanjiri puluhan ribu tenda; sebanyak 1,98 juta jiwa (94% penduduk) membutuhkan bantuan hunian, namun baru sekitar 18% keluarga yang terjangkau bantuan musim dingin.',
+      publishedAt: '2026-12-24',
+      isDummy: false,
+    },
+    {
+      id: 'news-adara-alquds-kuil-ketiga-2026',
+      title: 'Kegubernuran Al-Quds Peringatkan Film yang Promosikan Pembangunan Kuil Ketiga',
+      sourceName: 'Adara Relief International',
+      sourceDomain: 'adararelief.com',
+      sourceType: 'adara',
+      articleUrl:
+        'https://adararelief.com/kegubernuran-al-quds-peringatkan-film-yang-promosikan-pembangunan-kuil-ketiga/',
+      coverImage: '/assets/aistudio/adara_alquds_2026.jpg',
+      summary:
+        'Kegubernuran Al-Quds pada Selasa (22/12) memperingatkan bahaya film dokumenter Israel yang mempromosikan pembangunan "Kuil Ketiga" di atas kompleks Masjid Al-Aqsha dengan menyamarkannya sebagai dialog antaragama, serta menegaskan bahwa seluruh kompleks Masjid Al-Aqsha adalah hak umat Islam.',
+      publishedAt: '2026-12-23',
+      isDummy: false,
+    },
+    {
       id: 'news-indiva-tv-kpa',
       title: 'LIPUTAN INDIVA TV PADA ACARA KPA KOTA TANGERANG',
       sourceName: 'Indiva TV',
@@ -632,8 +673,18 @@ function normalizeDatabase(parsed: KpaDatabaseSchema): KpaDatabaseSchema {
         n.id !== 'news-7d97db04' &&
         !n.title.toLowerCase().includes('adara tempuh jalur diplomasi demi palestina')
     );
-    if (!parsed.newsArticles.some((n) => n.id === 'news-indiva-tv-kpa')) {
-      parsed.newsArticles.unshift(createDefaultNewsArticles()[0]);
+    const defaults = createDefaultNewsArticles();
+    const requiredIds = [
+      'news-adara-isdf-mui-2026',
+      'news-adara-policy-brief-08',
+      'news-adara-alquds-kuil-ketiga-2026',
+      'news-indiva-tv-kpa',
+    ];
+    for (const reqId of requiredIds) {
+      if (!parsed.newsArticles.some((n) => n.id === reqId)) {
+        const found = defaults.find((d) => d.id === reqId);
+        if (found) parsed.newsArticles.unshift(found);
+      }
     }
   }
   if (!Array.isArray(parsed.programCoordinators) || parsed.programCoordinators.length === 0) {

@@ -60,9 +60,10 @@ export function LanguageSwitcher() {
   return (
     <div
       dir="ltr"
+      data-no-translate
       role="group"
       aria-label={t('nav.langGroup')}
-      className="inline-flex items-center gap-1 shrink-0"
+      className="relative z-50 inline-flex items-center gap-1 shrink-0"
     >
       {OPTIONS.map(({ code, label, Flag }) => {
         const active = lang === code;

@@ -5,10 +5,10 @@ import { MediaFrame } from '../components/MediaFrame.tsx';
 import { NewsArticleModal } from '../components/NewsArticleModal.tsx';
 import {
   buildWhatsAppUrl,
-  formatDateId,
   getYouTubeEmbedUrl,
   sanitizeExternalUrl,
 } from '../lib/format.ts';
+import { useLanguage } from '../lib/i18n.tsx';
 
 interface AdaraPageProps {
   data: PublicSitePayload;
@@ -16,6 +16,7 @@ interface AdaraPageProps {
 }
 
 export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
+  const { t, tx, formatDate, lang } = useLanguage();
   const { profile, adaraActivities, newsArticles = [] } = data;
   const featuredNews = newsArticles.slice(0, 3);
   const adaraHref = sanitizeExternalUrl(profile.adaraWebsiteUrl);
@@ -43,11 +44,14 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-                Sinergi Kemanusiaan KPA Kota Tangerang & Adara
+                {t('adara.title')}
               </h1>
               <p className="text-base sm:text-lg text-white/90 max-w-2xl leading-relaxed">
-                Menghubungkan kecintaan komunitas lokal dengan program perlindungan anak,
-                keluarga, dan pemulihan kemanusiaan Palestina bersama mitra strategis Adara.
+                {lang === 'ar'
+                  ? 'ربط محبة المجتمع المحلي ببرامج حماية الأطفال والأسر والتعافي الإنساني في فلسطين بالتعاون مع الشريك الاستراتيجي أدارا.'
+                  : lang === 'en'
+                    ? 'Connecting local community care with child protection, family resilience, and humanitarian recovery programs in Palestine alongside strategic partner Adara.'
+                    : 'Menghubungkan kecintaan komunitas lokal dengan program perlindungan anak, keluarga, dan pemulihan kemanusiaan Palestina bersama mitra strategis Adara.'}
               </p>
 
               <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -57,20 +61,20 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
                   rel="noopener noreferrer"
                   className="px-6 py-3 rounded-md bg-white text-[#007e87] hover:bg-neutral-100 text-sm font-bold inline-flex items-center gap-2 transition-colors"
                 >
-                  <span>Kunjungi Website Adara</span>
+                  <span>{t('adara.visitSite')}</span>
                   <ExternalLink className="w-4 h-4" />
                 </a>
                 <a
                   href={buildWhatsAppUrl(
                     profile.whatsappNumber,
-                    'Halo Admin KPA Kota Tangerang, saya ingin berkolaborasi atau menanyakan informasi kegiatan bersama Adara.'
+                    t('wa.msgAdara')
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-5 py-3 rounded-md border border-white/40 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Konsultasi Kolaborasi</span>
+                  <span>{t('common.chatWa')}</span>
                 </a>
               </div>
             </div>
@@ -84,10 +88,14 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-neutral-200 pb-6">
             <div>
               <p className="text-xs font-semibold tracking-widest uppercase text-[#00A9B5]">
-                Informasi, Berita & Publikasi
+                {t('adara.eyebrow')}
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#171717] mt-1">
-                Agenda & Kolaborasi Komunitas Adara
+                {lang === 'ar'
+                  ? 'الأجندة وتعاون مجتمعات أدارا'
+                  : lang === 'en'
+                    ? 'Adara Community Agenda & Collaboration'
+                    : 'Agenda & Kolaborasi Komunitas Adara'}
               </h2>
             </div>
             <button
@@ -95,7 +103,7 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
               onClick={() => onNavigate('/kegiatan')}
               className="text-xs font-semibold text-[#00828b] hover:underline cursor-pointer"
             >
-              Lihat Semua Kegiatan KPA →
+              {t('home.openActivities')}
             </button>
           </div>
 
@@ -108,31 +116,31 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
                 <div>
                   <MediaFrame
                     src={item.coverImage}
-                    alt={item.title}
+                    alt={tx(item.title)}
                     accent="adara"
                     className="h-60 w-full"
                   />
                   <div className="p-6 sm:p-7 space-y-3">
                     <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-500">
-                      <span className="font-semibold text-[#00828b]">{item.category}</span>
+                      <span className="font-semibold text-[#00828b]">{tx(item.category)}</span>
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5 text-[#00A9B5]" />
-                        {formatDateId(item.date)}
+                        {formatDate(item.date)}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-[#00A9B5]" />
-                        {item.location}
+                        {tx(item.location)}
                       </span>
                     </div>
                     <h3 className="text-xl font-bold text-[#171717] leading-snug">
-                      {item.title}
+                      {tx(item.title)}
                     </h3>
                     <p className="text-sm font-medium text-neutral-700 leading-relaxed">
-                      {item.summary}
+                      {tx(item.summary)}
                     </p>
-                    <p className="text-sm text-neutral-600 leading-relaxed">{item.content}</p>
+                    <p className="text-sm text-neutral-600 leading-relaxed">{tx(item.content)}</p>
                   </div>
                 </div>
 
@@ -143,7 +151,7 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00828b] hover:text-[#006168]"
                   >
-                    <span>Kunjungi Website Adara</span>
+                    <span>{t('adara.visitSite')}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>
@@ -156,10 +164,10 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
                   <p className="text-xs font-semibold tracking-widest uppercase text-[#00A9B5]">
-                    Publikasi Adara Relief & Media Nasional
+                    {t('home.newsEyebrow')}
                   </p>
                   <h2 className="text-2xl sm:text-3xl font-bold text-[#171717] mt-1">
-                    Berita & Liputan KPA Kota Tangerang
+                    {t('adara.latestNews')}
                   </h2>
                 </div>
                 <a
@@ -168,7 +176,7 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
                   rel="noopener noreferrer"
                   className="text-xs font-semibold text-[#00828b] hover:underline inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                 >
-                  <span>Portal Berita Adara Relief</span>
+                  <span>{t('home.newsPortal')}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
@@ -186,7 +194,7 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
                         <div className="relative">
                           <MediaFrame
                             src={news.coverImage}
-                            alt={news.title}
+                            alt={tx(news.title)}
                             accent={news.sourceType === 'adara' ? 'adara' : 'kpa'}
                             className="aspect-[16/10] w-full"
                           />
@@ -194,7 +202,7 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
                             <button
                               type="button"
                               onClick={() => setSelectedNews(news)}
-                              aria-label={`Putar video ${news.title}`}
+                              aria-label={`${t('common.playVideo')} ${tx(news.title)}`}
                               className="absolute inset-0 bg-black/20 hover:bg-black/30 flex items-center justify-center transition-colors cursor-pointer"
                             >
                               <span className="w-12 h-12 rounded-full bg-[#E5242B] text-white flex items-center justify-center shadow-lg">
@@ -213,13 +221,13 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
                               {news.sourceName}
                             </span>
                             <span aria-hidden="true"> · </span>
-                            <span>{formatDateId(news.publishedAt)}</span>
+                            <span>{formatDate(news.publishedAt)}</span>
                           </p>
                           <h3 className="text-lg font-bold text-[#171717] leading-snug line-clamp-2">
-                            {news.title}
+                            {tx(news.title)}
                           </h3>
                           <p className="text-sm text-neutral-600 leading-relaxed whitespace-pre-line line-clamp-4">
-                            {news.summary}
+                            {tx(news.summary)}
                           </p>
                         </div>
                       </div>
@@ -232,7 +240,7 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
                               className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E5242B] hover:text-[#b81b21] cursor-pointer"
                             >
                               <Play className="w-3.5 h-3.5 fill-current" />
-                              <span>Tonton &amp; Baca Liputan</span>
+                              <span>{t('home.newsWatchRead')}</span>
                             </button>
                             <a
                               href={sanitizeExternalUrl(news.articleUrl)}
@@ -251,7 +259,7 @@ export function AdaraPage({ data, onNavigate }: AdaraPageProps) {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#00828b] hover:text-[#006168]"
                           >
-                            <span>Baca Berita Selengkapnya</span>
+                            <span>{t('home.newsReadMore')}</span>
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
                         )}

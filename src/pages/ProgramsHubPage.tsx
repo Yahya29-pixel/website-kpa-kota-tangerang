@@ -1,5 +1,6 @@
 import type { PublicSitePayload } from '../types.ts';
 import { ProgramCoordinatorCard } from '../components/ProgramCoordinatorCard.tsx';
+import { useLanguage } from '../lib/i18n.tsx';
 
 interface ProgramsHubPageProps {
   data: PublicSitePayload;
@@ -7,18 +8,19 @@ interface ProgramsHubPageProps {
 }
 
 export function ProgramsHubPage({ data, onNavigate }: ProgramsHubPageProps) {
+  const { t, tx } = useLanguage();
   return (
     <div className="bg-white min-h-screen">
       <section className="bg-[#171717] text-white py-14 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
           <p className="text-xs font-semibold tracking-widest uppercase text-[#F9C928]">
-            Ekosistem Gerakan KPA Kota Tangerang
+            {t('programs.eyebrow')}
           </p>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Program & Inisiatif Kemanusiaan
+            {t('programs.title')}
           </h1>
           <p className="text-sm sm:text-base text-neutral-300 max-w-2xl">
-            Setiap program dirancang untuk mewujudkan misi: {data.profile.vision}
+            {tx(data.profile.vision)}
           </p>
         </div>
       </section>
@@ -30,10 +32,10 @@ export function ProgramsHubPage({ data, onNavigate }: ProgramsHubPageProps) {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-1.5">
                 <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
-                  Terhubung Langsung Dengan Pengelola
+                  {t('home.programsEyebrow')}
                 </p>
                 <h2 className="text-2xl sm:text-3xl font-bold text-[#171717]">
-                  Program KPA Kota Tangerang
+                  {t('home.programsTitle')}
                 </h2>
               </div>
               <button
@@ -41,7 +43,7 @@ export function ProgramsHubPage({ data, onNavigate }: ProgramsHubPageProps) {
                 onClick={() => onNavigate('/tentang')}
                 className="text-xs font-semibold text-[#171717] hover:text-[#009B50] underline underline-offset-4 cursor-pointer w-fit"
               >
-                Lihat Struktur Pengurus BPH & Divisi
+                {t('home.profileCta')}
               </button>
             </div>
 

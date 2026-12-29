@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { CONTENT_TRANSLATIONS } from './contentTranslations.ts';
 
 export type Language = 'id' | 'en' | 'ar';
 
@@ -76,9 +77,28 @@ const TRANSLATIONS = {
     'donation.confirmShort': 'Konfirmasi',
     'donation.confirmWa': 'Konfirmasi WA',
     'donation.confirmViaWa': 'Konfirmasi via WA',
-    'donation.msgPrefix': 'Assalamu\'alaikum',
+    'donation.msgPrefix': "Assalamu'alaikum",
     'donation.msgGeneral': 'saya ingin konfirmasi donasi melalui rekening a.n.',
     'donation.msgProgram': 'saya ingin konfirmasi donasi untuk program',
+
+    // Common UI Labels
+    'common.zoom': 'Perbesar',
+    'common.close': 'Tutup',
+    'common.closePreview': 'Tutup pratinjau poster',
+    'common.closeNews': 'Tutup detail berita',
+    'common.openSource': 'Buka Sumber Berita',
+    'common.watchYoutube': 'Tonton di YouTube',
+    'common.chatWa': 'Chat WA',
+    'common.pjWhatsapp': 'PJ & Kontak WhatsApp',
+    'common.videoChannel': 'Video Channel',
+    'common.officialYoutube': 'YouTube Resmi @kpakotatangerang',
+    'common.all': 'Semua',
+    'common.search': 'Cari...',
+    'common.noData': 'Belum ada data untuk ditampilkan.',
+    'common.learnMore': 'Pelajari Selengkapnya',
+    'common.playVideo': 'Putar video',
+    'common.prevBanner': 'Banner sebelumnya',
+    'common.nextBanner': 'Banner berikutnya',
 
     // Footer
     'footer.desc':
@@ -185,6 +205,33 @@ const TRANSLATIONS = {
     'home.ctaVolunteer': 'Jadi Relawan',
     'home.ctaPrograms': 'Lihat Program',
     'home.ctaContact': 'Hubungi KPA',
+
+    // Subpage Headers
+    'about.eyebrow': 'Profil Resmi Organisasi',
+    'about.title': 'Tentang KPA Kota Tangerang',
+    'about.structureTitle': 'Struktur Pengurus KPA',
+    'about.valuesTitle': 'Nilai & Prinsip Gerakan',
+    'activities.eyebrow': 'Agenda & Jejak Aksi',
+    'activities.title': 'Kegiatan KPA Kota Tangerang',
+    'activities.subtitle': 'Dokumentasi aksi solidaritas, penyaluran bantuan, edukasi, dan rapat kerja KPA Kota Tangerang.',
+    'adara.eyebrow': 'Mitra Strategis Resmi',
+    'adara.title': 'Kolaborasi KPA & Adara Relief International',
+    'adara.latestNews': 'Berita Terbaru dari Adara Relief',
+    'adara.visitSite': 'Kunjungi adararelief.com',
+    'programs.eyebrow': 'Program & Kemanusiaan',
+    'programs.title': 'Program Unggulan KPA Kota Tangerang',
+    'docs.eyebrow': 'Arsip & Transparansi',
+    'docs.title': 'Dokumentasi, Galeri & Liputan',
+    'store.eyebrow': 'Dukung Gerakan Melalui Belanja Kebaikan',
+    'store.title': 'KPA Store Kota Tangerang',
+    'awards.eyebrow': 'Apresiasi & Jejaring',
+    'awards.title': 'Penghargaan & Mitra KPA',
+    'join.eyebrow': 'Jadilah Bagian dari Barisan Kebaikan',
+    'join.title': 'Bergabung Menjadi Relawan KPA',
+    'wakaf.eyebrow': 'Wakaf Produktif Berkelanjutan',
+    'wakaf.title': 'Sinergi Wakaf Orbit KPA',
+    'contact.eyebrow': 'Sekretariat & Konfirmasi',
+    'contact.title': 'Hubungi KPA Kota Tangerang',
   },
   en: {
     // App & Loading
@@ -259,6 +306,25 @@ const TRANSLATIONS = {
     'donation.msgPrefix': "Assalamu'alaikum",
     'donation.msgGeneral': 'I would like to confirm my donation via account under',
     'donation.msgProgram': 'I would like to confirm my donation for program',
+
+    // Common UI Labels
+    'common.zoom': 'Zoom',
+    'common.close': 'Close',
+    'common.closePreview': 'Close poster preview',
+    'common.closeNews': 'Close news detail',
+    'common.openSource': 'Open News Source',
+    'common.watchYoutube': 'Watch on YouTube',
+    'common.chatWa': 'Chat WA',
+    'common.pjWhatsapp': 'Coordinator & WhatsApp Contact',
+    'common.videoChannel': 'Video Channel',
+    'common.officialYoutube': 'Official YouTube @kpakotatangerang',
+    'common.all': 'All',
+    'common.search': 'Search...',
+    'common.noData': 'No records available to display.',
+    'common.learnMore': 'Learn More',
+    'common.playVideo': 'Play video',
+    'common.prevBanner': 'Previous banner',
+    'common.nextBanner': 'Next banner',
 
     // Footer
     'footer.desc':
@@ -365,6 +431,33 @@ const TRANSLATIONS = {
     'home.ctaVolunteer': 'Become a Volunteer',
     'home.ctaPrograms': 'View Programs',
     'home.ctaContact': 'Contact KPA',
+
+    // Subpage Headers
+    'about.eyebrow': 'Official Organization Profile',
+    'about.title': 'About KPA Kota Tangerang',
+    'about.structureTitle': 'KPA Organizational Structure',
+    'about.valuesTitle': 'Movement Values & Principles',
+    'activities.eyebrow': 'Agenda & Action Archive',
+    'activities.title': 'KPA Kota Tangerang Activities',
+    'activities.subtitle': 'Documentation of solidarity actions, aid distribution, education, and working meetings.',
+    'adara.eyebrow': 'Official Strategic Partner',
+    'adara.title': 'KPA & Adara Relief International Collaboration',
+    'adara.latestNews': 'Latest News from Adara Relief',
+    'adara.visitSite': 'Visit adararelief.com',
+    'programs.eyebrow': 'Programs & Humanitarian Action',
+    'programs.title': 'Featured KPA Kota Tangerang Programs',
+    'docs.eyebrow': 'Archive & Transparency',
+    'docs.title': 'Documentation, Gallery & Media Coverage',
+    'store.eyebrow': 'Support the Movement Through Meaningful Shopping',
+    'store.title': 'KPA Store Tangerang City',
+    'awards.eyebrow': 'Appreciation & Networks',
+    'awards.title': 'Awards & KPA Partners',
+    'join.eyebrow': 'Become Part of the Movement of Goodness',
+    'join.title': 'Join as a KPA Volunteer',
+    'wakaf.eyebrow': 'Sustainable Productive Waqf',
+    'wakaf.title': 'KPA Wakaf Orbit Synergy',
+    'contact.eyebrow': 'Secretariat & Confirmation',
+    'contact.title': 'Contact KPA Kota Tangerang',
   },
   ar: {
     // App & Loading
@@ -439,6 +532,25 @@ const TRANSLATIONS = {
     'donation.msgPrefix': 'السلام عليكم',
     'donation.msgGeneral': 'أود تأكيد تحويلي للتبرع عبر الحساب باسم',
     'donation.msgProgram': 'أود تأكيد تبرعي لبرنامج',
+
+    // Common UI Labels
+    'common.zoom': 'تكبير',
+    'common.close': 'إغلاق',
+    'common.closePreview': 'إغلاق معاينة الصورة',
+    'common.closeNews': 'إغلاق تفاصيل الخبر',
+    'common.openSource': 'فتح مصدر الخبر',
+    'common.watchYoutube': 'شاهد على يوتيوب',
+    'common.chatWa': 'محادثة واتساب',
+    'common.pjWhatsapp': 'المنسّقة والتواصل عبر واتساب',
+    'common.videoChannel': 'قناة الفيديو',
+    'common.officialYoutube': 'يوتيوب الرسمي @kpakotatangerang',
+    'common.all': 'الكل',
+    'common.search': 'بحث...',
+    'common.noData': 'لا توجد بيانات لعرضها حاليًا.',
+    'common.learnMore': 'اعرف المزيد',
+    'common.playVideo': 'تشغيل الفيديو',
+    'common.prevBanner': 'اللافتة السابقة',
+    'common.nextBanner': 'اللافتة التالية',
 
     // Footer
     'footer.desc':
@@ -545,53 +657,37 @@ const TRANSLATIONS = {
     'home.ctaVolunteer': 'كن متطوعًا',
     'home.ctaPrograms': 'تصفح البرامج',
     'home.ctaContact': 'تواصل مع KPA',
+
+    // Subpage Headers
+    'about.eyebrow': 'الملف الرسمي للمؤسسة',
+    'about.title': 'عن مجتمع محبي الأقصى تانغيرانغ',
+    'about.structureTitle': 'الهيكل التنظيمي لـ KPA',
+    'about.valuesTitle': 'قيم ومبادئ الحركة',
+    'activities.eyebrow': 'الأجندة وأرشيف الأنشطة',
+    'activities.title': 'أنشطة مجتمع KPA تانغيرانغ',
+    'activities.subtitle': 'توثيق فعاليات التضامن وتوزيع المساعدات والتوعية والاجتماعات السنوية.',
+    'adara.eyebrow': 'الشريك الاستراتيجي الرسمي',
+    'adara.title': 'التعاون بين KPA ومؤسسة أدارا للإغاثة الدولية',
+    'adara.latestNews': 'أحدث الأخبار من أدارا للإغاثة',
+    'adara.visitSite': 'زيارة موقع adararelief.com',
+    'programs.eyebrow': 'البرامج والعمل الإنساني',
+    'programs.title': 'البرامج المميزة لـ KPA تانغيرانغ',
+    'docs.eyebrow': 'الأرشيف والشفافية',
+    'docs.title': 'التوثيق والمعرض والتغطيات الإعلامية',
+    'store.eyebrow': 'ادعم المسيرة عبر التسوق الخيري',
+    'store.title': 'متجر KPA مدينة تانغيرانغ',
+    'awards.eyebrow': 'التكريمات والشبكات',
+    'awards.title': 'الجوائز وشركاء KPA',
+    'join.eyebrow': 'كن جزءًا من مسيرة الخير',
+    'join.title': 'انضم كمتطوع في KPA',
+    'wakaf.eyebrow': 'وقف إنتاجي مستدام',
+    'wakaf.title': 'تكامل وقف أوربت — KPA',
+    'contact.eyebrow': 'الأمانة والتأكيد',
+    'contact.title': 'تواصل مع KPA مدينة تانغيرانغ',
   },
 } as const;
 
 export type TranslationKey = keyof typeof TRANSLATIONS.id;
-
-const PHRASE_MAP: Record<string, { en: string; ar: string }> = {
-  'Luaskan Jaringan, Optimalkan Gerak, Mudahkan Masyarakat Bantu Palestina': {
-    en: 'Expand Networks, Optimize Action, Empower the Community to Help Palestine',
-    ar: 'توسيع الشبكات، تعظيم الأثر، وتيسير مساهمة المجتمع في دعم فلسطين',
-  },
-  'Luaskan Jaringan, Optimalkan Gerak, Mudahkan Masyarakat Bantu Palestina.': {
-    en: 'Expand Networks, Optimize Action, Empower the Community to Help Palestine.',
-    ar: 'توسيع الشبكات، تعظيم الأثر، وتيسير مساهمة المجتمع في دعم فلسطين.',
-  },
-  'Komunitas Pecinta Al Aqsha (KPA) Kota Tangerang': {
-    en: 'Al-Aqsha Lovers Community (KPA) Tangerang City',
-    ar: 'مجتمع محبي الأقصى (KPA) مدينة تانغيرانغ',
-  },
-  'Masya Allah\nKPA selalu kreatif dan semangat. Dengan adanya website ini membuat masyarakat bisa mengikuti dan mengetahui detil semua kegiatan KPA.':
-    {
-      en: 'Masya Allah\nKPA is always creative and enthusiastic. With this website, the public can follow and learn the details of all KPA activities.',
-      ar: 'ما شاء الله\nتتميّز KPA دائمًا بالإبداع والهمّة العالية. يتيح هذا الموقع للمجتمع متابعة كافة أنشطة الجمعية وتفاصيلها بسهولة.',
-    },
-  'Aktifitas ibu-ibu Komunitas Pecinta Al-Aqsha (KPA) mulai dari memupuk pemahaman, berjibaku menghimpun bantuan, ikut serta dalam penyaluran, dan berjumpa dengan para pejuang adalah hari-hari yang tidak akan dilupakan dalam sejarah perjuangan kaum Muslimin.':
-    {
-      en: 'The dedication of the women of the Al-Aqsha Lovers Community (KPA)—from nurturing awareness, striving to gather aid, participating in distribution, and meeting the defenders—represents unforgettable days in the history of the Muslim struggle.',
-      ar: 'إن جهود أخوات مجتمع محبي الأقصى (KPA) من نشر الوعي وجمع المساعدات والمشاركة في التوزيع ولقاء المرابطين هي أيام خالدة لن تُنسى في تاريخ نضال الأمة.',
-    },
-  'KPA sahabat perjuangan Palestina. Terus bergerak. Bertemu dengan kelebihannya. Soliditas merupakan kunci keberhasilan dalam bergerak. Baarokallah fiikum...':
-    {
-      en: 'KPA is a true companion in the struggle for Palestine. Keep moving forward with your strengths. Solidarity is the key to success in action. Barakallahu fiikum...',
-      ar: 'جمعية KPA رفيقة درب النصرة لفلسطين. واصلوا المسير واستثمروا مواطن قوتكم، فالتماسك هو مفتاح النجاح. بارك الله فيكم...',
-    },
-  'Tokoh Internasional': {
-    en: 'International Figure',
-    ar: 'شخصية دولية',
-  },
-  'Direktur Utama Adara Relief International': {
-    en: 'President Director, Adara Relief International',
-    ar: 'المديرة العامة لمؤسسة أدارا للإغاثة الدولية',
-  },
-  'Silakan transfer melalui salah satu rekening resmi a.n. Yayasan Adara Relief International, lalu konfirmasi bukti transfer ke WA Kanti (+62 815-1328-1245).':
-    {
-      en: 'Please transfer via any of the official accounts under Yayasan Adara Relief International, then send your transfer receipt via WhatsApp to Kanti (+62 815-1328-1245).',
-      ar: 'يُرجى التحويل عبر أحد الحسابات الرسمية باسم مؤسسة أدارا للإغاثة الدولية، ثم تأكيد إيصال التحويل عبر واتساب إلى كانتي (+62 815-1328-1245).',
-    },
-};
 
 interface LanguageContextValue {
   lang: Language;
@@ -599,6 +695,7 @@ interface LanguageContextValue {
   setLang: (lang: Language) => void;
   t: (key: TranslationKey) => string;
   tx: (text: string) => string;
+  formatDate: (dateStr?: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -612,6 +709,10 @@ function readInitialLanguage(): Language {
     // ignore storage errors
   }
   return 'id';
+}
+
+function normalizeLookupKey(text: string): string {
+  return text.replace(/\r\n/g, '\n').trim();
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -642,17 +743,45 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const tx = useCallback(
     (text: string): string => {
       if (lang === 'id' || !text) return text;
-      const trimmed = text.trim();
-      const mapped = PHRASE_MAP[trimmed];
+      const key = normalizeLookupKey(text);
+      const mapped = CONTENT_TRANSLATIONS[key];
       if (mapped) return mapped[lang];
+      // Try case-insensitive fallback for single short tags/labels
+      const stripped = key.replace(/\s+/g, ' ');
+      const mappedStripped = CONTENT_TRANSLATIONS[stripped];
+      if (mappedStripped) return mappedStripped[lang];
       return text;
     },
     [lang]
   );
 
+  const formatDate = useCallback(
+    (dateStr?: string): string => {
+      if (!dateStr) return '';
+      const parsed = new Date(`${dateStr}T00:00:00`);
+      if (Number.isNaN(parsed.getTime())) {
+        const direct = new Date(dateStr);
+        if (Number.isNaN(direct.getTime())) return dateStr;
+        const locale = lang === 'ar' ? 'ar-SA-u-ca-gregory' : lang === 'en' ? 'en-US' : 'id-ID';
+        return new Intl.DateTimeFormat(locale, {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        }).format(direct);
+      }
+      const locale = lang === 'ar' ? 'ar-SA-u-ca-gregory' : lang === 'en' ? 'en-US' : 'id-ID';
+      return new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }).format(parsed);
+    },
+    [lang]
+  );
+
   const value = useMemo<LanguageContextValue>(
-    () => ({ lang, dir, setLang, t, tx }),
-    [lang, dir, setLang, t, tx]
+    () => ({ lang, dir, setLang, t, tx, formatDate }),
+    [lang, dir, setLang, t, tx, formatDate]
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

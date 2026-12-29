@@ -22,12 +22,12 @@ import type {
 import { MediaFrame } from '../components/MediaFrame.tsx';
 import { NewsArticleModal } from '../components/NewsArticleModal.tsx';
 import {
-  formatDateId,
   getYouTubeEmbedUrl,
   getYouTubeThumbnailUrl,
   getYouTubeVideoId,
   sanitizeExternalUrl,
 } from '../lib/format.ts';
+import { useLanguage } from '../lib/i18n.tsx';
 import {
   FALLBACK_KPA_CHANNEL_VIDEOS,
   fetchKpaYouTubeChannelVideos,
@@ -75,6 +75,7 @@ function extractYear(dateStr: string | undefined, fallbackYear = 2025): number {
 }
 
 export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) {
+  const { lang, tx, formatDate } = useLanguage();
   const [selectedTab, setSelectedTab] = useState<DocTab>('Semua');
   const [selectedYear, setSelectedYear] = useState<string>('Semua');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -84,6 +85,116 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
   const [channelVideos, setChannelVideos] = useState<YouTubeChannelVideo[]>(
     FALLBACK_KPA_CHANNEL_VIDEOS
   );
+
+  const l = {
+    eyebrow: {
+      id: 'Arsip & Transparansi Publik',
+      en: 'Archive & Public Transparency',
+      ar: 'الأرشيف والشفافية العامة',
+    },
+    title: {
+      id: 'Pusat Dokumentasi Digital KPA',
+      en: 'KPA Digital Documentation Center',
+      ar: 'مركز التوثيق الرقمي لـ KPA',
+    },
+    subtitle: {
+      id: 'Seluruh dokumentasi foto kegiatan, video dan tautan YouTube resmi, berita serta liputan media, hingga materi edukasi dan Laporan Pertanggungjawaban KPA Kota Tangerang.',
+      en: 'Complete archive of activity photos, official videos and YouTube links, media coverage, educational materials, and accountability reports of KPA Kota Tangerang.',
+      ar: 'الأرشيف الشامل لصور الأنشطة ومقاطع الفيديو وروابط يوتيوب الرسمية والأخبار والتغطيات الإعلامية والمواد التوعوية والتقارير لـ KPA مدينة تانغيرانغ.',
+    },
+    ytChannel: {
+      id: 'Channel YouTube @kpakotatangerang',
+      en: 'YouTube Channel @kpakotatangerang',
+      ar: 'قناة يوتيوب @kpakotatangerang',
+    },
+    igKpa: { id: 'Instagram KPA', en: 'KPA Instagram', ar: 'إنستغرام KPA' },
+    fbKpa: { id: 'Facebook KPA', en: 'KPA Facebook', ar: 'فيسبوك KPA' },
+    adaraPortal: { id: 'Portal Berita Adara', en: 'Adara News Portal', ar: 'بوابة أخبار أدارا' },
+    searchPh: { id: 'Cari dokumentasi...', en: 'Search documentation...', ar: 'ابحث في التوثيق...' },
+    yearLabel: { id: 'Tahun:', en: 'Year:', ar: 'السنة:' },
+    allYears: { id: 'Semua Tahun', en: 'All Years', ar: 'جميع السنوات' },
+    tabAll: { id: 'Semua Dokumentasi', en: 'All Documentation', ar: 'جميع المواد' },
+    tabVideo: { id: 'Video & YouTube', en: 'Videos & YouTube', ar: 'الفيديو ويوتيوب' },
+    tabPhoto: { id: 'Foto Kegiatan', en: 'Activity Photos', ar: 'صور الأنشطة' },
+    tabNews: { id: 'Berita & Liputan', en: 'News & Coverage', ar: 'الأخبار والتغطيات' },
+    tabPdf: { id: 'Materi PDF & LPJ', en: 'PDF & Reports', ar: 'ملفات PDF والتقارير' },
+    empty: {
+      id: 'Tidak ada dokumentasi publik untuk filter atau pencarian yang dipilih.',
+      en: 'No public documentation matches the selected filter or search.',
+      ar: 'لا توجد مواد توثيقية مطابقة للبحث أو الفلتر المحدد.',
+    },
+    resetFilter: { id: 'Reset Filter', en: 'Reset Filters', ar: 'إعادة تعيين' },
+    vidEyebrow: {
+      id: 'Video & Tautan YouTube Resmi',
+      en: 'Official Videos & YouTube Links',
+      ar: 'الفيديو وروابط يوتيوب الرسمية',
+    },
+    vidHeading: (n: number) =>
+      lang === 'ar'
+        ? `مقاطع الفيديو والتغطيات (${n})`
+        : lang === 'en'
+          ? `Documentation Videos & Coverage (${n})`
+          : `Video Dokumentasi & Liputan YouTube (${n})`,
+    playVideo: { id: 'Putar Video', en: 'Play Video', ar: 'تشغيل الفيديو' },
+    openYt: { id: 'Buka di YouTube', en: 'Open on YouTube', ar: 'فتح على يوتيوب' },
+    watchYt: { id: 'Tonton di YouTube', en: 'Watch on YouTube', ar: 'شاهد على يوتيوب' },
+    videoLink: { id: 'Tautan Video', en: 'Video Link', ar: 'رابط الفيديو' },
+    openVideoLink: { id: 'Buka Tautan Video', en: 'Open Video Link', ar: 'فتح رابط الفيديو' },
+    photoEyebrow: { id: 'Galeri Visual Lapangan', en: 'Field Visual Gallery', ar: 'معرض الصور الميداني' },
+    photoHeading: (n: number) =>
+      lang === 'ar'
+        ? `صور التوثيق والأنشطة (${n})`
+        : lang === 'en'
+          ? `Documentation & Activity Photos (${n})`
+          : `Foto Dokumentasi & Kegiatan (${n})`,
+    newsEyebrow: {
+      id: 'Publikasi Media Nasional & Adara Relief',
+      en: 'National Media & Adara Relief Publications',
+      ar: 'الإعلام الوطني ومنشورات أدارا للإغاثة',
+    },
+    newsHeading: (n: number) =>
+      lang === 'ar'
+        ? `الأخبار والتغطيات الإعلامية (${n})`
+        : lang === 'en'
+          ? `News & Media Coverage (${n})`
+          : `Berita & Liputan Media (${n})`,
+    watchRead: { id: 'Tonton & Baca Liputan', en: 'Watch & Read Report', ar: 'شاهد واقرأ التغطية' },
+    readReport: { id: 'Baca Liputan', en: 'Read Coverage', ar: 'اقرأ التغطية' },
+    newsSummary: { id: 'Ringkasan Berita', en: 'News Summary', ar: 'ملخص الخبر' },
+    openSource: { id: 'Buka Sumber', en: 'Open Source', ar: 'فتح المصدر' },
+    source: { id: 'Sumber', en: 'Source', ar: 'المصدر' },
+    pdfEyebrow: {
+      id: 'Dokumen Edukasi & Transparansi',
+      en: 'Educational & Transparency Documents',
+      ar: 'الوثائق التوعوية وتقارير الشفافية',
+    },
+    pdfHeading: (n: number) =>
+      lang === 'ar'
+        ? `ملفات PDF وتقارير المساءلة (${n})`
+        : lang === 'en'
+          ? `PDF Materials & Accountability Reports (${n})`
+          : `Materi PDF & Laporan Pertanggungjawaban (${n})`,
+    uploadedOn: { id: 'Diunggah', en: 'Uploaded', ar: 'تاريخ الرفع' },
+    downloadDoc: {
+      id: 'Buka / Unduh Dokumen',
+      en: 'Open / Download Document',
+      ar: 'فتح / تحميل المستند',
+    },
+    internalTitle: {
+      id: 'Akses Dokumen Internal Organisasi',
+      en: 'Internal Organizational Document Access',
+      ar: 'الوصول إلى الوثائق الداخلية',
+    },
+    internalDesc: {
+      id: 'Notulensi rapat internal dan dokumen administratif sensitif tidak dipublikasikan kepada umum dan hanya tersedia bagi pengurus terotorisasi.',
+      en: 'Internal meeting minutes and sensitive administrative records are not published publicly and are restricted to authorized board members.',
+      ar: 'محاضر الاجتماعات الداخلية والوثائق الإدارية الحساسة غير منشورة للعامة ومتاحة للإدارة المخوّلة فقط.',
+    },
+    adminLogin: { id: 'Login Admin', en: 'Admin Login', ar: 'دخول الإدارة' },
+    closePhoto: { id: 'Tutup foto', en: 'Close photo', ar: 'إغلاق الصورة' },
+    closeVideo: { id: 'Tutup video', en: 'Close video', ar: 'إغلاق الفيديو' },
+    close: { id: 'Tutup', en: 'Close', ar: 'إغلاق' },
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -467,11 +578,11 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
     filteredPdfs.length;
 
   const tabs: Array<{ id: DocTab; label: string; count: number }> = [
-    { id: 'Semua', label: 'Semua Dokumentasi', count: totalCount },
-    { id: 'Video & YouTube', label: 'Video & YouTube', count: filteredVideos.length },
-    { id: 'Foto', label: 'Foto Kegiatan', count: filteredPhotos.length },
-    { id: 'Berita & Liputan', label: 'Berita & Liputan', count: filteredNews.length },
-    { id: 'Dokumen & LPJ', label: 'Materi PDF & LPJ', count: filteredPdfs.length },
+    { id: 'Semua', label: l.tabAll[lang], count: totalCount },
+    { id: 'Video & YouTube', label: l.tabVideo[lang], count: filteredVideos.length },
+    { id: 'Foto', label: l.tabPhoto[lang], count: filteredPhotos.length },
+    { id: 'Berita & Liputan', label: l.tabNews[lang], count: filteredNews.length },
+    { id: 'Dokumen & LPJ', label: l.tabPdf[lang], count: filteredPdfs.length },
   ];
 
   const showVideos =
@@ -517,15 +628,13 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <div className="space-y-3">
             <p className="text-xs font-semibold tracking-widest uppercase text-[#F9C928]">
-              Arsip &amp; Transparansi Publik
+              {l.eyebrow[lang]}
             </p>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-              Pusat Dokumentasi Digital KPA
+              {l.title[lang]}
             </h1>
             <p className="text-sm sm:text-base text-neutral-300 max-w-2xl leading-relaxed">
-              Seluruh dokumentasi foto kegiatan, video dan tautan YouTube resmi, berita serta
-              liputan media, hingga materi edukasi dan Laporan Pertanggungjawaban KPA Kota
-              Tangerang.
+              {l.subtitle[lang]}
             </p>
           </div>
 
@@ -537,7 +646,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
               className="px-3.5 py-2 rounded-md bg-[#E5242B] hover:bg-[#c81e24] text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
             >
               <Youtube className="w-4 h-4" />
-              <span>Channel YouTube @kpakotatangerang</span>
+              <span>{l.ytChannel[lang]}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <a
@@ -547,7 +656,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
               className="px-3.5 py-2 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
             >
               <Instagram className="w-4 h-4" />
-              <span>Instagram KPA</span>
+              <span>{l.igKpa[lang]}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <a
@@ -557,7 +666,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
               className="px-3.5 py-2 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
             >
               <Facebook className="w-4 h-4" />
-              <span>Facebook KPA</span>
+              <span>{l.fbKpa[lang]}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <a
@@ -567,7 +676,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
               className="px-3.5 py-2 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap"
             >
               <Newspaper className="w-4 h-4" />
-              <span>Portal Berita Adara</span>
+              <span>{l.adaraPortal[lang]}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
@@ -610,20 +719,26 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search
+                  className={`w-3.5 h-3.5 text-neutral-400 absolute top-1/2 -translate-y-1/2 pointer-events-none ${
+                    lang === 'ar' ? 'right-3' : 'left-3'
+                  }`}
+                />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari dokumentasi..."
-                  aria-label="Cari dokumentasi"
-                  className="pl-8 pr-3 py-2 text-xs bg-white border border-neutral-300 rounded-md w-52 sm:w-60 focus:outline-none focus:ring-2 focus:ring-[#171717]"
+                  placeholder={l.searchPh[lang]}
+                  aria-label={l.searchPh[lang]}
+                  className={`py-2 text-xs bg-white border border-neutral-300 rounded-md w-52 sm:w-60 focus:outline-none focus:ring-2 focus:ring-[#171717] ${
+                    lang === 'ar' ? 'pr-8 pl-3' : 'pl-8 pr-3'
+                  }`}
                 />
               </div>
 
               <div className="flex items-center gap-2">
                 <label htmlFor="doc-year-select" className="text-xs font-semibold text-neutral-600">
-                  Tahun:
+                  {l.yearLabel[lang]}
                 </label>
                 <select
                   id="doc-year-select"
@@ -633,7 +748,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                 >
                   {years.map((yr) => (
                     <option key={yr} value={yr}>
-                      {yr === 'Semua' ? 'Semua Tahun' : yr}
+                      {yr === 'Semua' ? l.allYears[lang] : yr}
                     </option>
                   ))}
                 </select>
@@ -649,7 +764,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
           {visibleCountForTab === 0 ? (
             <div className="p-12 rounded-xl border border-neutral-200 text-center space-y-3">
               <p className="text-sm font-semibold text-[#171717]">
-                Tidak ada dokumentasi publik untuk filter atau pencarian yang dipilih.
+                {l.empty[lang]}
               </p>
               <button
                 type="button"
@@ -660,7 +775,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                 }}
                 className="px-4 py-2 rounded-md border border-neutral-300 hover:border-[#171717] text-xs font-semibold text-[#171717] cursor-pointer"
               >
-                Reset Filter
+                {l.resetFilter[lang]}
               </button>
             </div>
           ) : (
@@ -671,10 +786,10 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                   <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neutral-200 pb-4">
                     <div>
                       <p className="text-xs font-semibold tracking-widest uppercase text-[#E5242B]">
-                        Video &amp; Tautan YouTube Resmi
+                        {l.vidEyebrow[lang]}
                       </p>
                       <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#171717] mt-1">
-                        Video Dokumentasi &amp; Liputan YouTube ({filteredVideos.length})
+                        {l.vidHeading(filteredVideos.length)}
                       </h2>
                     </div>
                   </div>
@@ -723,10 +838,10 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                               <span className="font-mono">{vid.year}</span>
                             </div>
                             <h3 className="text-base font-bold text-[#171717] leading-snug line-clamp-2">
-                              {vid.title}
+                              {tx(vid.title)}
                             </h3>
                             <p className="text-xs text-neutral-600 leading-relaxed line-clamp-3">
-                              {vid.description}
+                              {tx(vid.description)}
                             </p>
                           </div>
                         </div>
@@ -744,7 +859,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E5242B] hover:text-[#b81b21] transition-colors cursor-pointer"
                           >
                             <Play className="w-3.5 h-3.5 fill-current" />
-                            <span>Putar Video</span>
+                            <span>{l.playVideo[lang]}</span>
                           </button>
                           <a
                             href={vid.videoUrl}
@@ -752,7 +867,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-600 hover:text-[#171717] transition-colors"
                           >
-                            <span>{vid.isYouTube ? 'Buka di YouTube' : 'Tautan Video'}</span>
+                            <span>{vid.isYouTube ? l.openYt[lang] : l.videoLink[lang]}</span>
                             <ExternalLink className="w-3 h-3" />
                           </a>
                         </div>
@@ -768,10 +883,10 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                   <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neutral-200 pb-4">
                     <div>
                       <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
-                        Galeri Visual Lapangan
+                        {l.photoEyebrow[lang]}
                       </p>
                       <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#171717] mt-1">
-                        Foto Dokumentasi &amp; Kegiatan ({filteredPhotos.length})
+                        {l.photoHeading(filteredPhotos.length)}
                       </h2>
                     </div>
                   </div>
@@ -785,12 +900,12 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                         <button
                           type="button"
                           onClick={() => setActivePhoto(photo)}
-                          className="text-left group w-full cursor-pointer"
+                          className={`group w-full cursor-pointer ${lang === 'ar' ? 'text-right' : 'text-left'}`}
                         >
                           <MediaFrame
                             src={photo.imageUrl}
-                            alt={photo.title}
-                            fallbackTitle="Foto Dokumentasi"
+                            alt={tx(photo.title)}
+                            fallbackTitle={tx('Galeri Foto')}
                             className="aspect-[16/10] w-full"
                             imgClassName="w-full h-full object-cover object-[center_25%] transition-transform duration-200 group-hover:scale-[1.02]"
                           />
@@ -798,19 +913,19 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                             <div className="flex items-center gap-2 text-xs text-neutral-500 flex-wrap">
                               <ImageIcon className="w-3.5 h-3.5 text-[#171717] shrink-0" />
                               <span className="font-semibold text-[#171717]">
-                                {photo.categoryLabel}
+                                {tx(photo.categoryLabel)}
                               </span>
                               <span aria-hidden="true">·</span>
-                              <span className="font-mono">{photo.year}</span>
+                              <span className="font-mono" dir="ltr">{photo.year}</span>
                             </div>
                             <h3 className="text-base font-bold text-[#171717] leading-snug line-clamp-2 group-hover:text-[#E5242B] transition-colors">
-                              {photo.title}
+                              {tx(photo.title)}
                             </h3>
                             <p className="text-xs text-neutral-600 leading-relaxed line-clamp-2">
-                              {photo.description}
+                              {tx(photo.description)}
                             </p>
                             <p className="text-[11px] text-neutral-400">
-                              {formatDateId(photo.date)}
+                              {formatDate(photo.date)}
                             </p>
                           </div>
                         </button>
@@ -826,10 +941,10 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                   <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neutral-200 pb-4">
                     <div>
                       <p className="text-xs font-semibold tracking-widest uppercase text-[#00A9B5]">
-                        Publikasi Media Nasional &amp; Adara Relief
+                        {l.newsEyebrow[lang]}
                       </p>
                       <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#171717] mt-1">
-                        Berita &amp; Liputan Media ({filteredNews.length})
+                        {l.newsHeading(filteredNews.length)}
                       </h2>
                     </div>
                   </div>
@@ -849,7 +964,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                             <div className="relative">
                               <MediaFrame
                                 src={item.coverImage}
-                                alt={item.title}
+                                alt={tx(item.title)}
                                 accent={item.sourceType === 'adara' ? 'adara' : 'kpa'}
                                 className="aspect-[16/10] w-full"
                               />
@@ -857,7 +972,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                                 <button
                                   type="button"
                                   onClick={() => setSelectedNews(item)}
-                                  aria-label={`Putar liputan ${item.title}`}
+                                  aria-label={tx(item.title)}
                                   className="absolute inset-0 bg-black/20 hover:bg-black/30 flex items-center justify-center transition-colors cursor-pointer"
                                 >
                                   <span className="w-12 h-12 rounded-full bg-[#E5242B] text-white flex items-center justify-center shadow-lg">
@@ -879,13 +994,13 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                                   {item.sourceName}
                                 </span>
                                 <span aria-hidden="true"> · </span>
-                                <span>{formatDateId(item.publishedAt)}</span>
+                                <span>{formatDate(item.publishedAt)}</span>
                               </p>
                               <h3 className="text-base font-bold text-[#171717] leading-snug line-clamp-2">
-                                {item.title}
+                                {tx(item.title)}
                               </h3>
                               <p className="text-xs text-neutral-600 leading-relaxed whitespace-pre-line line-clamp-3">
-                                {item.summary}
+                                {tx(item.summary)}
                               </p>
                             </div>
                           </div>
@@ -899,7 +1014,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E5242B] hover:text-[#b81b21] transition-colors cursor-pointer"
                                 >
                                   <Play className="w-3.5 h-3.5 fill-current" />
-                                  <span>{ytEmbed ? 'Tonton & Baca Liputan' : 'Baca Liputan'}</span>
+                                  <span>{ytEmbed ? l.watchRead[lang] : l.readReport[lang]}</span>
                                 </button>
                                 {extHref !== '#' && (
                                   <a
@@ -908,7 +1023,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500 hover:text-[#171717] transition-colors"
                                   >
-                                    <span>{ytEmbed ? 'YouTube' : 'Sumber'}</span>
+                                    <span>{ytEmbed ? 'YouTube' : l.source[lang]}</span>
                                     <ExternalLink className="w-3 h-3" />
                                   </a>
                                 )}
@@ -921,7 +1036,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] hover:text-[#E5242B] transition-colors cursor-pointer"
                                 >
                                   <Newspaper className="w-3.5 h-3.5" />
-                                  <span>Ringkasan Berita</span>
+                                  <span>{l.newsSummary[lang]}</span>
                                 </button>
                                 {extHref !== '#' && (
                                   <a
@@ -934,7 +1049,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                                         : 'text-neutral-600 hover:text-[#171717]'
                                     }`}
                                   >
-                                    <span>Buka Sumber</span>
+                                    <span>{l.openSource[lang]}</span>
                                     <ExternalLink className="w-3 h-3" />
                                   </a>
                                 )}
@@ -954,10 +1069,10 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                   <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neutral-200 pb-4">
                     <div>
                       <p className="text-xs font-semibold tracking-widest uppercase text-[#171717]">
-                        Dokumen Edukasi &amp; Transparansi
+                        {l.pdfEyebrow[lang]}
                       </p>
                       <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#171717] mt-1">
-                        Materi PDF &amp; Laporan Pertanggungjawaban ({filteredPdfs.length})
+                        {l.pdfHeading(filteredPdfs.length)}
                       </h2>
                     </div>
                   </div>
@@ -973,25 +1088,25 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                           <div>
                             <MediaFrame
                               src={doc.thumbnailUrl}
-                              alt={doc.title}
-                              fallbackTitle={doc.category}
+                              alt={tx(doc.title)}
+                              fallbackTitle={tx(doc.category)}
                               className="h-44 w-full"
                             />
                             <div className="p-5 space-y-2">
                               <div className="flex items-center gap-2 text-xs text-neutral-500">
                                 <FileText className="w-3.5 h-3.5 text-[#E5242B] shrink-0" />
-                                <span className="font-semibold text-[#171717]">{doc.category}</span>
+                                <span className="font-semibold text-[#171717]">{tx(doc.category)}</span>
                                 <span aria-hidden="true">·</span>
-                                <span className="font-mono">{doc.year}</span>
+                                <span className="font-mono" dir="ltr">{doc.year}</span>
                               </div>
                               <h3 className="text-base font-bold text-[#171717] leading-snug">
-                                {doc.title}
+                                {tx(doc.title)}
                               </h3>
                               <p className="text-xs text-neutral-600 leading-relaxed line-clamp-2">
-                                {doc.description}
+                                {tx(doc.description)}
                               </p>
                               <p className="text-[11px] text-neutral-400">
-                                Diunggah {formatDateId(doc.uploadedAt)}
+                                {l.uploadedOn[lang]} {formatDate(doc.uploadedAt)}
                               </p>
                             </div>
                           </div>
@@ -1005,7 +1120,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#171717] hover:text-[#E5242B] transition-colors"
                               >
                                 <FileText className="w-3.5 h-3.5" />
-                                <span>Buka / Unduh Dokumen</span>
+                                <span>{l.downloadDoc[lang]}</span>
                                 <ExternalLink className="w-3 h-3" />
                               </a>
                             </div>
@@ -1025,11 +1140,10 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
               <Lock className="w-5 h-5 text-[#171717] shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <h3 className="text-sm font-bold text-[#171717]">
-                  Akses Dokumen Internal Organisasi
+                  {l.internalTitle[lang]}
                 </h3>
                 <p className="text-xs text-neutral-600 leading-relaxed">
-                  Notulensi rapat internal dan dokumen administratif sensitif tidak
-                  dipublikasikan kepada umum dan hanya tersedia bagi pengurus terotorisasi.
+                  {l.internalDesc[lang]}
                 </p>
               </div>
             </div>
@@ -1038,7 +1152,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
               onClick={() => onNavigate('/admin')}
               className="px-4 py-2 rounded-md border border-neutral-300 bg-white hover:border-[#171717] text-xs font-semibold text-[#171717] cursor-pointer whitespace-nowrap shrink-0"
             >
-              Login Admin
+              {l.adminLogin[lang]}
             </button>
           </div>
         </div>
@@ -1059,14 +1173,14 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
           >
             <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-xs border-b border-neutral-100 px-6 py-4 flex items-center justify-between gap-4">
               <p className="text-xs text-neutral-500">
-                <span className="font-semibold text-[#171717]">{activePhoto.categoryLabel}</span>
+                <span className="font-semibold text-[#171717]">{tx(activePhoto.categoryLabel)}</span>
                 <span aria-hidden="true"> · </span>
-                <span>{formatDateId(activePhoto.date)}</span>
+                <span>{formatDate(activePhoto.date)}</span>
               </p>
               <button
                 type="button"
                 onClick={() => setActivePhoto(null)}
-                aria-label="Tutup foto"
+                aria-label={l.closePhoto[lang]}
                 className="w-8 h-8 rounded-full border border-neutral-200 hover:bg-neutral-100 text-neutral-600 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1076,16 +1190,16 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
               <div className="rounded-xl overflow-hidden bg-neutral-100 border border-neutral-200">
                 <img
                   src={activePhoto.imageUrl}
-                  alt={activePhoto.title}
+                  alt={tx(activePhoto.title)}
                   className="w-full max-h-[65vh] object-contain mx-auto"
                 />
               </div>
               <div className="space-y-1.5">
                 <h3 id="photo-modal-title" className="text-lg font-bold text-[#171717]">
-                  {activePhoto.title}
+                  {tx(activePhoto.title)}
                 </h3>
                 <p className="text-sm text-neutral-600 leading-relaxed">
-                  {activePhoto.description}
+                  {tx(activePhoto.description)}
                 </p>
               </div>
             </div>
@@ -1110,12 +1224,12 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
               <p className="text-xs text-neutral-500">
                 <span className="font-semibold text-[#E5242B]">{activeVideo.sourceLabel}</span>
                 <span aria-hidden="true"> · </span>
-                <span>{formatDateId(activeVideo.date)}</span>
+                <span>{formatDate(activeVideo.date)}</span>
               </p>
               <button
                 type="button"
                 onClick={() => setActiveVideo(null)}
-                aria-label="Tutup video"
+                aria-label={l.closeVideo[lang]}
                 className="w-8 h-8 rounded-full border border-neutral-200 hover:bg-neutral-100 text-neutral-600 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -1126,7 +1240,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                 <div className="aspect-video w-full rounded-xl overflow-hidden bg-[#171717] border border-neutral-200">
                   <iframe
                     src={activeVideoEmbedUrl}
-                    title={activeVideo.title}
+                    title={tx(activeVideo.title)}
                     className="w-full h-full border-0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"
@@ -1146,10 +1260,10 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
 
               <div className="space-y-2">
                 <h3 id="video-modal-title" className="text-lg sm:text-xl font-bold text-[#171717]">
-                  {activeVideo.title}
+                  {tx(activeVideo.title)}
                 </h3>
                 <p className="text-sm text-neutral-600 leading-relaxed whitespace-pre-line">
-                  {activeVideo.description}
+                  {tx(activeVideo.description)}
                 </p>
               </div>
 
@@ -1160,7 +1274,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                   rel="noopener noreferrer"
                   className="px-4 py-2.5 rounded-md bg-[#E5242B] hover:bg-[#c81e24] text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors"
                 >
-                  <span>{activeVideo.isYouTube ? 'Tonton di YouTube' : 'Buka Tautan Video'}</span>
+                  <span>{activeVideo.isYouTube ? l.watchYt[lang] : l.openVideoLink[lang]}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 <button
@@ -1168,7 +1282,7 @@ export function DocumentationPage({ data, onNavigate }: DocumentationPageProps) 
                   onClick={() => setActiveVideo(null)}
                   className="px-4 py-2.5 rounded-md border border-neutral-300 hover:bg-neutral-100 text-[#171717] text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  Tutup
+                  {l.close[lang]}
                 </button>
               </div>
             </div>

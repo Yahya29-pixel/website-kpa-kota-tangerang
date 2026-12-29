@@ -1,13 +1,14 @@
 import { Award as AwardIcon, Quote } from 'lucide-react';
 import type { PublicSitePayload } from '../types.ts';
 import { MediaFrame } from '../components/MediaFrame.tsx';
-import { formatDateId } from '../lib/format.ts';
+import { useLanguage } from '../lib/i18n.tsx';
 
 interface SupportersStoriesPageProps {
   data: PublicSitePayload;
 }
 
 export function SupportersStoriesPage({ data }: SupportersStoriesPageProps) {
+  const { t, tx, formatDate, lang } = useLanguage();
   const { successStories, awards } = data;
 
   return (
@@ -16,14 +17,17 @@ export function SupportersStoriesPage({ data }: SupportersStoriesPageProps) {
       <section className="bg-[#171717] text-white py-14 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
           <p className="text-xs font-semibold tracking-widest uppercase text-[#F9C928]">
-            Dampak Nyata & Jejaring Kebaikan
+            {t('awards.eyebrow')}
           </p>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Menjadi Penyambung Kebaikan yang Menguatkan Ikatan
+            {t('awards.title')}
           </h1>
           <p className="text-sm sm:text-base text-neutral-300 max-w-2xl">
-            Apresiasi kepada para mitra dan donatur yang mempercayakan amanah kebaikan
-            bersama KPA Kota Tangerang, mengantarkan cinta hingga ke Palestina.
+            {lang === 'ar'
+              ? 'تقديرٌ لكل الشركاء والمتبرعين الذين وضعوا ثقتهم في مسيرة الخير مع KPA مدينة تانغيرانغ لإيصال المحبة إلى فلسطين.'
+              : lang === 'en'
+                ? 'Appreciation for our partners and donors who entrust their generosity to KPA Kota Tangerang, delivering love to Palestine.'
+                : 'Apresiasi kepada para mitra dan donatur yang mempercayakan amanah kebaikan bersama KPA Kota Tangerang, mengantarkan cinta hingga ke Palestina.'}
           </p>
         </div>
       </section>
@@ -34,10 +38,18 @@ export function SupportersStoriesPage({ data }: SupportersStoriesPageProps) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
             <div>
               <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
-                Kisah Keberhasilan & Dampak Sosial
+                {lang === 'ar'
+                  ? 'قصص النجاح والأثر المجتمعي'
+                  : lang === 'en'
+                    ? 'Success Stories & Social Impact'
+                    : 'Kisah Keberhasilan & Dampak Sosial'}
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#171717] mt-1">
-                Jejak Manfaat Program KPA
+                {lang === 'ar'
+                  ? 'أثر برامج KPA'
+                  : lang === 'en'
+                    ? 'Impact Footprint of KPA Programs'
+                    : 'Jejak Manfaat Program KPA'}
               </h2>
             </div>
 
@@ -52,25 +64,25 @@ export function SupportersStoriesPage({ data }: SupportersStoriesPageProps) {
                   >
                     <MediaFrame
                       src={story.coverImage}
-                      alt={story.title}
+                      alt={tx(story.title)}
                       className="h-72 lg:h-full min-h-[280px] w-full"
                     />
                   </div>
                   <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-5">
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
-                        <span className="font-semibold text-[#009B50]">{story.programName}</span>
+                        <span className="font-semibold text-[#009B50]">{tx(story.programName)}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{formatDateId(story.date)}</span>
+                        <span>{formatDate(story.date)}</span>
                       </div>
                       <h3 className="text-2xl font-bold text-[#171717] leading-snug">
-                        {story.title}
+                        {tx(story.title)}
                       </h3>
                       <p className="text-xs font-mono font-semibold text-[#171717]">
-                        Capaian: {story.impactMetric}
+                        {tx(story.impactMetric)}
                       </p>
                       <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
-                        {story.narrative}
+                        {tx(story.narrative)}
                       </p>
                     </div>
 
@@ -78,11 +90,11 @@ export function SupportersStoriesPage({ data }: SupportersStoriesPageProps) {
                       <div className="flex items-start gap-2.5">
                         <Quote className="w-4 h-4 text-[#F9C928] shrink-0 mt-1" />
                         <p className="font-serif italic text-base text-[#171717]">
-                          “{story.beneficiaryQuote}”
+                          “{tx(story.beneficiaryQuote)}”
                         </p>
                       </div>
-                      <footer className="text-xs text-neutral-500 pl-6">
-                        {story.beneficiaryName} — {story.beneficiaryRole}
+                      <footer className="text-xs text-neutral-500 ps-6">
+                        {story.beneficiaryName} — {tx(story.beneficiaryRole)}
                       </footer>
                     </blockquote>
                   </div>
@@ -98,10 +110,14 @@ export function SupportersStoriesPage({ data }: SupportersStoriesPageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div>
             <p className="text-xs font-semibold tracking-widest uppercase text-[#E5242B]">
-              Penghargaan & Apresiasi Mitra
+              {t('awards.eyebrow')}
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#171717] mt-1">
-              Rekam Pencapaian Organisasi
+              {lang === 'ar'
+                ? 'سجل الإنجازات والتكريمات'
+                : lang === 'en'
+                  ? 'Organizational Achievements & Awards'
+                  : 'Rekam Pencapaian Organisasi'}
             </h2>
           </div>
 
@@ -117,7 +133,7 @@ export function SupportersStoriesPage({ data }: SupportersStoriesPageProps) {
               >
                 <MediaFrame
                   src={award.imageUrl}
-                  alt={award.title}
+                  alt={tx(award.title)}
                   className="w-full aspect-[4/3] border-b border-neutral-100 bg-neutral-50 shrink-0"
                   imgClassName={
                     award.isDummy
@@ -132,10 +148,10 @@ export function SupportersStoriesPage({ data }: SupportersStoriesPageProps) {
                     <span aria-hidden="true">·</span>
                     <span className="font-mono">{award.year}</span>
                   </div>
-                  <h3 className="text-base font-bold text-[#171717]">{award.title}</h3>
+                  <h3 className="text-base font-bold text-[#171717]">{tx(award.title)}</h3>
                   {award.description && award.description !== award.title && (
                     <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                      {award.description}
+                      {tx(award.description)}
                     </p>
                   )}
                 </div>

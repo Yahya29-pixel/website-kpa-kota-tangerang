@@ -79,13 +79,15 @@ export function AdminDashboardPage({
 
   if (!token || !user) {
     return (
-      <AdminAuthGate
-        onAuthenticated={(newToken, loggedUser) => {
-          setToken(newToken);
-          setUser(loggedUser);
-        }}
-        onNavigateHome={() => onNavigate('/')}
-      />
+      <div data-no-translate>
+        <AdminAuthGate
+          onAuthenticated={(newToken, loggedUser) => {
+            setToken(newToken);
+            setUser(loggedUser);
+          }}
+          onNavigateHome={() => onNavigate('/')}
+        />
+      </div>
     );
   }
 
@@ -104,7 +106,7 @@ export function AdminDashboardPage({
   ];
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div data-no-translate className="min-h-screen bg-neutral-50">
       {/* Top Admin Header */}
       <div className="bg-[#171717] text-white border-b border-neutral-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
 import type { YouTubeChannelVideo } from '../types.ts';
-import { formatDateId } from '../lib/format.ts';
+import { useLanguage } from '../lib/i18n.tsx';
 import {
   FALLBACK_KPA_CHANNEL_VIDEOS,
   fetchKpaYouTubeChannelVideos,
@@ -22,6 +22,7 @@ function ShortsBadgeIcon({ className }: { className?: string }) {
 }
 
 export function VideoChannelSection() {
+  const { t, formatDate } = useLanguage();
   const [videos, setVideos] = useState<YouTubeChannelVideo[]>(FALLBACK_KPA_CHANNEL_VIDEOS);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -57,7 +58,7 @@ export function VideoChannelSection() {
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
         <div className="text-center mb-8 sm:mb-10 space-y-2">
           <h2 className="font-serif text-3xl sm:text-5xl font-bold text-white tracking-tight">
-            Video Channel
+            {t('common.videoChannel')}
           </h2>
           <a
             href={KPA_YOUTUBE_CHANNEL_URL}
@@ -65,7 +66,7 @@ export function VideoChannelSection() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-neutral-300 hover:text-[#F9C928] transition-colors"
           >
-            <span>YouTube Resmi @kpakotatangerang</span>
+            <span>{t('common.officialYoutube')}</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
@@ -88,7 +89,7 @@ export function VideoChannelSection() {
               <button
                 type="button"
                 onClick={() => setIsPlaying(true)}
-                aria-label={`Putar video ${activeVideo.title}`}
+                aria-label={`${t('common.playVideo')} ${activeVideo.title}`}
                 className="group relative w-full h-full block overflow-hidden text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3b82f6]"
               >
                 <img
@@ -213,7 +214,7 @@ export function VideoChannelSection() {
                         {video.title}
                       </p>
                       <p className="text-[11px] text-neutral-400">
-                        {video.isShort ? 'Shorts' : 'Video'} · {formatDateId(video.publishedAt)}
+                        {video.isShort ? 'Shorts' : 'Video'} · {formatDate(video.publishedAt)}
                       </p>
                     </div>
                   </button>

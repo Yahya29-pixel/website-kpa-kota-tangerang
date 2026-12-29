@@ -14,6 +14,7 @@ import { BsiLogo } from '../components/BsiLogo.tsx';
 import { MediaFrame } from '../components/MediaFrame.tsx';
 import { submitVisitorContact } from '../lib/api.ts';
 import { buildWhatsAppUrl, formatRupiah } from '../lib/format.ts';
+import { useLanguage, type Language } from '../lib/i18n.tsx';
 
 const STORE_ADMIN_NAME = 'Bu Hesti';
 const STORE_WHATSAPP_NUMBER = '08561753511';
@@ -26,6 +27,7 @@ type StoreCategory = 'Semua' | 'Buku' | 'Tumbler & Merchandise';
 interface ProductVariant {
   id: string;
   label: string;
+  labelMap: Record<Language, string>;
   price: number;
   normalPrice?: number;
 }
@@ -35,10 +37,10 @@ interface StoreProduct {
   name: string;
   subtitle: string;
   category: Exclude<StoreCategory, 'Semua'>;
-  availability: string;
+  availability: Record<Language, string>;
   image: string;
-  description: string;
-  specs: string[];
+  description: Record<Language, string>;
+  specs: Record<Language, string[]>;
   variants: ProductVariant[];
 }
 
@@ -58,27 +60,52 @@ const STORE_PRODUCTS: StoreProduct[] = [
     name: 'Buku Almanak Qudsi',
     subtitle: 'Catatan Perjalanan Dakwah dan Perjuangan Maqdisi untuk Al-Quds',
     category: 'Buku',
-    availability: 'Pre-Order · Tersedia 2 Edisi',
+    availability: {
+      id: 'Pre-Order · Tersedia 2 Edisi',
+      en: 'Pre-Order · 2 Editions Available',
+      ar: 'طلب مسبق · متوفر بنسختين',
+    },
     image: '/assets/aistudio/buku_kpa_abb431bf.jpg',
-    description:
-      'Setiap halaman adalah doa, setiap kisah adalah perjuangan. Mari ambil bagian dalam jejak pena yang menghidupkan cinta untuk Al-Quds bersama KPA Kota Tangerang dan Adara Relief International.',
-    specs: [
-      'Cover: Art Carton 260 gsm, laminasi glossy',
-      'Pilihan Isi: Black & White atau Mix (Black & White + Colour)',
-      'Kertas Isi: Book paper 72 gsm',
-      'Tebal ± 380 halaman · Ukuran 14,5 × 20,5 cm',
-      'Penerbit: Dandelion Publisher',
-    ],
+    description: {
+      id: 'Setiap halaman adalah doa, setiap kisah adalah perjuangan. Mari ambil bagian dalam jejak pena yang menghidupkan cinta untuk Al-Quds bersama KPA Kota Tangerang dan Adara Relief International.',
+      en: 'Every page is a prayer, every story is a struggle. Be part of this written journey keeping love for Al-Quds alive with KPA Kota Tangerang and Adara Relief International.',
+      ar: 'كل صفحة دعاء، وكل قصة نضال. شارك في هذه المسيرة المكتوبة التي تحيي محبة القدس مع KPA مدينة تانغيرانغ ومؤسسة أدارا للإغاثة الدولية.',
+    },
+    specs: {
+      id: [
+        'Cover: Art Carton 260 gsm, laminasi glossy',
+        'Pilihan Isi: Black & White atau Mix (Black & White + Colour)',
+        'Kertas Isi: Book paper 72 gsm',
+        'Tebal ± 380 halaman · Ukuran 14,5 × 20,5 cm',
+        'Penerbit: Dandelion Publisher',
+      ],
+      en: [
+        'Cover: Art Carton 260 gsm, glossy lamination',
+        'Interior Options: Black & White or Mix (B&W + Color)',
+        'Paper: 72 gsm book paper',
+        'Length: ± 380 pages · Size 14.5 × 20.5 cm',
+        'Publisher: Dandelion Publisher',
+      ],
+      ar: [
+        'الغلاف: كرتون فني 260 جم مع طبقة لامعة',
+        'خيارات الطباعة: أبيض وأسود أو مختلط (ملوّن + أبيض وأسود)',
+        'الورق الداخلي: ورق كتب 72 جم',
+        'نحو 380 صفحة · المقاس 14.5 × 20.5 سم',
+        'الناشر: Dandelion Publisher',
+      ],
+    },
     variants: [
       {
         id: 'bw',
         label: 'Black & White',
+        labelMap: { id: 'Black & White', en: 'Black & White', ar: 'أبيض وأسود' },
         price: 90000,
         normalPrice: 100000,
       },
       {
         id: 'mix-colour',
         label: 'Mix Colour',
+        labelMap: { id: 'Mix Colour', en: 'Mix Color', ar: 'مختلط ملوّن' },
         price: 220000,
         normalPrice: 250000,
       },
@@ -89,21 +116,49 @@ const STORE_PRODUCTS: StoreProduct[] = [
     name: 'Donasi Tumbler Palestina',
     subtitle: 'Cinta Rasul, Cinta Al Aqsha — Setiap Tumbler = Dukungan untuk Al Aqsha',
     category: 'Tumbler & Merchandise',
-    availability: 'Tersedia · Desain Eksklusif',
+    availability: {
+      id: 'Tersedia · Desain Eksklusif',
+      en: 'Available · Exclusive Design',
+      ar: 'متوفر · تصميم حصري',
+    },
     image: '/assets/aistudio/tumblr_d51c42cf.jpg',
-    description:
-      'Tumbler edisi kolaborasi KPA Kota Tangerang & Adara Relief International. Donasi Anda membantu perjuangan serta pemeliharaan Masjid Al-Aqsha dan saudara kita di Palestina.',
-    specs: [
-      'Tumbler Stainless Steel kapasitas 900 ml',
-      'Tahan panas dan dingin lebih lama',
-      'Desain eksklusif bertema Cinta Rasul, Cinta Al Aqsha',
-      'Dilengkapi pegangan praktis & tutup rapat',
-      'Setiap pembelian bernilai donasi untuk Palestina & Al-Aqsha',
-    ],
+    description: {
+      id: 'Tumbler edisi kolaborasi KPA Kota Tangerang & Adara Relief International. Donasi Anda membantu perjuangan serta pemeliharaan Masjid Al-Aqsha dan saudara kita di Palestina.',
+      en: 'Exclusive collaboration tumbler by KPA Kota Tangerang & Adara Relief International. Your purchase supports the care of Al-Aqsha Mosque and our brothers and sisters in Palestine.',
+      ar: 'ترمس إصدار خاص بالتعاون بين KPA مدينة تانغيرانغ ومؤسسة أدارا للإغاثة الدولية. مساهمتك تدعم المسجد الأقصى وإخواننا في فلسطين.',
+    },
+    specs: {
+      id: [
+        'Tumbler Stainless Steel kapasitas 900 ml',
+        'Tahan panas dan dingin lebih lama',
+        'Desain eksklusif bertema Cinta Rasul, Cinta Al Aqsha',
+        'Dilengkapi pegangan praktis & tutup rapat',
+        'Setiap pembelian bernilai donasi untuk Palestina & Al-Aqsha',
+      ],
+      en: [
+        '900 ml stainless steel tumbler',
+        'Keeps beverages hot or cold longer',
+        'Exclusive "Love the Prophet, Love Al-Aqsha" design',
+        'Convenient handle and leak-resistant lid',
+        'Every purchase contributes a donation for Palestine & Al-Aqsha',
+      ],
+      ar: [
+        'ترمس ستانلس ستيل سعة 900 مل',
+        'يحافظ على الحرارة والبرودة لفترة أطول',
+        'تصميم حصري بعنوان «حب الرسول، حب الأقصى»',
+        'مقبض عملي وغطاء محكم الإغلاق',
+        'كل عملية شراء تسهم كتبرع لفلسطين والأقصى',
+      ],
+    },
     variants: [
       {
         id: 'standard-900ml',
         label: 'Stainless 900ml (Edisi Eksklusif)',
+        labelMap: {
+          id: 'Stainless 900ml (Edisi Eksklusif)',
+          en: 'Stainless 900ml (Exclusive Edition)',
+          ar: 'ستانلس 900 مل (إصدار حصري)',
+        },
         price: 250000,
       },
     ],
@@ -113,20 +168,46 @@ const STORE_PRODUCTS: StoreProduct[] = [
     name: 'E-money KPA tema Sumur Bor',
     subtitle: 'Sumur Gaza — Air Bersih, Harapan yang Mengalir',
     category: 'Tumbler & Merchandise',
-    availability: 'Harga Spesial · Edisi Khusus',
+    availability: {
+      id: 'Harga Spesial · Edisi Khusus',
+      en: 'Special Price · Limited Edition',
+      ar: 'سعر خاص · إصدار محدود',
+    },
     image: '/assets/aistudio/emoney_sumur_bor.jpg',
-    description:
-      'Kartu e-money eksklusif tema Sumur Gaza hasil kolaborasi KPA Kota Tangerang, Adara Relief International, dan Bank Syariah Indonesia (BSI). Setiap pembelian mendukung gerakan penyediaan air bersih dan kemanusiaan.',
-    specs: [
-      'Desain resmi tema Sumur Gaza — Air Bersih, Harapan yang Mengalir',
-      'Kolaborasi KPA Kota Tangerang · Adara Relief International · BSI',
-      'Seri desain edisi khusus KPA-SG-012-2026',
-      'Harga spesial Rp100.000 · Praktis untuk transaksi harian & koleksi amal',
-    ],
+    description: {
+      id: 'Kartu e-money eksklusif tema Sumur Gaza hasil kolaborasi KPA Kota Tangerang, Adara Relief International, dan Bank Syariah Indonesia (BSI). Setiap pembelian mendukung gerakan penyediaan air bersih dan kemanusiaan.',
+      en: 'Exclusive Gaza Well edition e-money card created by KPA Kota Tangerang, Adara Relief International, and Bank Syariah Indonesia (BSI). Every purchase supports clean water and humanitarian aid.',
+      ar: 'بطاقة دفع إلكتروني حصرية بإصدار «آبار غزة» بالتعاون بين KPA مدينة تانغيرانغ ومؤسسة أدارا للإغاثة الدولية وبنك BSI. كل عملية شراء تدعم مشاريع المياه النظيفة والإغاثة.',
+    },
+    specs: {
+      id: [
+        'Desain resmi tema Sumur Gaza — Air Bersih, Harapan yang Mengalir',
+        'Kolaborasi KPA Kota Tangerang · Adara Relief International · BSI',
+        'Seri desain edisi khusus KPA-SG-012-2026',
+        'Harga spesial Rp100.000 · Praktis untuk transaksi harian & koleksi amal',
+      ],
+      en: [
+        'Official design: Gaza Wells — Clean Water, Flowing Hope',
+        'Collaboration: KPA Kota Tangerang · Adara Relief International · BSI',
+        'Special edition series code KPA-SG-012-2026',
+        'Special price Rp100,000 · Practical for daily transactions & charity collection',
+      ],
+      ar: [
+        'التصميم الرسمي: آبار غزة — ماء نظيف وأمل يتدفق',
+        'بالتعاون بين KPA مدينة تانغيرانغ · أدارا للإغاثة الدولية · BSI',
+        'سلسلة الإصدار الخاص KPA-SG-012-2026',
+        'سعر خاص 100,000 روبية · عملية للمعاملات اليومية والمقتنيات الخيرية',
+      ],
+    },
     variants: [
       {
         id: 'edisi-sumur-bor',
         label: 'Harga Spesial (Tema Sumur Bor)',
+        labelMap: {
+          id: 'Harga Spesial (Tema Sumur Bor)',
+          en: 'Special Price (Clean Water Well Edition)',
+          ar: 'سعر خاص (إصدار بئر المياه)',
+        },
         price: 100000,
       },
     ],
@@ -134,6 +215,7 @@ const STORE_PRODUCTS: StoreProduct[] = [
 ];
 
 export function StorePage() {
+  const { lang, tx } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<StoreCategory>('Semua');
   const [selectedVariantByProduct, setSelectedVariantByProduct] = useState<Record<string, string>>({
     'store-almanak-qudsi': 'bw',
@@ -147,6 +229,112 @@ export function StorePage() {
   const [buyerWa, setBuyerWa] = useState('');
   const [copiedStoreRek, setCopiedStoreRek] = useState(false);
   const [previewProduct, setPreviewProduct] = useState<StoreProduct | null>(null);
+
+  const l = {
+    eyebrow: {
+      id: 'Merchandise & Publikasi Kemanusiaan',
+      en: 'Humanitarian Merchandise & Publications',
+      ar: 'المنتجات والإصدارات الخيرية',
+    },
+    title: {
+      id: 'Store KPA Kota Tangerang',
+      en: 'KPA Kota Tangerang Store',
+      ar: 'متجر KPA مدينة تانغيرانغ',
+    },
+    subtitle: {
+      id: 'Dukung perjuangan Al-Aqsha dan misi kemanusiaan Palestina melalui karya literasi serta merchandise resmi KPA Kota Tangerang bersama Adara Relief International.',
+      en: 'Support Al-Aqsha and humanitarian relief in Palestine through official publications and merchandise by KPA Kota Tangerang and Adara Relief International.',
+      ar: 'ادعم المسجد الأقصى والعمل الإنساني في فلسطين عبر الإصدارات والمنتجات الرسمية لمجتمع KPA مدينة تانغيرانغ وأدارا للإغاثة الدولية.',
+    },
+    orderService: {
+      id: 'Layanan Pemesanan Store ·',
+      en: 'Store Order Service ·',
+      ar: 'خدمة طلبات المتجر ·',
+    },
+    rekLabel: {
+      id: 'Norek KPA Kota Tangerang (Khusus Store)',
+      en: 'KPA Kota Tangerang Account (Store Only)',
+      ar: 'حساب متجر KPA مدينة تانغيرانغ',
+    },
+    rekShort: {
+      id: 'Norek KPA Kota Tangerang',
+      en: 'KPA Store Account',
+      ar: 'حساب متجر KPA',
+    },
+    holderPrefix: { id: 'a.n.', en: 'Account of', ar: 'باسم' },
+    copied: { id: 'Tersalin', en: 'Copied', ar: 'تم النسخ' },
+    copyRek: { id: 'Salin Norek', en: 'Copy Account', ar: 'نسخ الحساب' },
+    copyShort: { id: 'Salin', en: 'Copy', ar: 'نسخ' },
+    allProducts: { id: 'Semua Produk', en: 'All Products', ar: 'جميع المنتجات' },
+    cart: { id: 'Keranjang', en: 'Cart', ar: 'السلة' },
+    viewPoster: { id: 'Lihat Poster Penuh', en: 'View Full Poster', ar: 'عرض الصورة كاملة' },
+    zoomAria: (name: string) =>
+      lang === 'ar'
+        ? `تكبير صورة ${tx(name)}`
+        : lang === 'en'
+          ? `Zoom poster of ${tx(name)}`
+          : `Perbesar gambar ${name}`,
+    normal: { id: 'Normal', en: 'Regular', ar: 'السعر الأصلي' },
+    chooseEdition: {
+      id: 'Pilih Edisi Buku:',
+      en: 'Choose Book Edition:',
+      ar: 'اختر إصدار الكتاب:',
+    },
+    variant: { id: 'Varian:', en: 'Variant:', ar: 'الخيار:' },
+    specsTitle: {
+      id: 'Spesifikasi & Detail',
+      en: 'Specifications & Details',
+      ar: 'المواصفات والتفاصيل',
+    },
+    added: { id: 'Masuk Keranjang', en: 'Added to Cart', ar: 'تمت الإضافة' },
+    addToCart: { id: 'Tambah ke Keranjang', en: 'Add to Cart', ar: 'أضف إلى السلة' },
+    orderWa: { id: 'Pesan via WhatsApp', en: 'Order via WhatsApp', ar: 'اطلب عبر واتساب' },
+    cartTitle: (n: number) =>
+      lang === 'ar'
+        ? `سلة الطلبات (${n})`
+        : lang === 'en'
+          ? `Order Cart (${n})`
+          : `Keranjang Pesanan (${n})`,
+    closeCart: { id: 'Tutup keranjang', en: 'Close cart', ar: 'إغلاق السلة' },
+    emptyCart: { id: 'Keranjang masih kosong', en: 'Your cart is empty', ar: 'سلتك فارغة حاليًا' },
+    emptyCartHint: {
+      id: 'Pilih produk Buku Almanak Qudsi, Donasi Tumbler Palestina, atau E-money tema Sumur Bor untuk memesan.',
+      en: 'Choose Almanak Qudsi Book, Palestine Charity Tumbler, or Clean Water Well E-money to order.',
+      ar: 'اختر كتاب تقويم القدس أو ترمس فلسطين أو بطاقة الدفع الإلكتروني للطلب.',
+    },
+    removeAria: (name: string) =>
+      lang === 'ar' ? `حذف ${tx(name)}` : lang === 'en' ? `Remove ${tx(name)}` : `Hapus ${name}`,
+    decAria: { id: 'Kurangi jumlah', en: 'Decrease quantity', ar: 'إنقاص الكمية' },
+    incAria: { id: 'Tambah jumlah', en: 'Increase quantity', ar: 'زيادة الكمية' },
+    buyerNameLabel: {
+      id: 'Nama Pemesan (Opsional)',
+      en: 'Buyer Name (Optional)',
+      ar: 'الاسم (اختياري)',
+    },
+    buyerNamePh: {
+      id: 'Contoh: Ahmad / Majelis Taklim...',
+      en: 'e.g., Ahmad / Study Group...',
+      ar: 'مثال: أحمد / مجموعة...',
+    },
+    buyerWaLabel: {
+      id: 'No. WhatsApp Pemesan (Opsional)',
+      en: 'Buyer WhatsApp Number (Optional)',
+      ar: 'رقم واتساب (اختياري)',
+    },
+    totalLabel: {
+      id: 'Total Donasi / Pesanan',
+      en: 'Total Order / Donation',
+      ar: 'إجمالي الطلب / التبرع',
+    },
+    sendWa: (admin: string) =>
+      lang === 'ar'
+        ? `إرسال الطلب إلى ${admin} (واتساب)`
+        : lang === 'en'
+          ? `Send Order to ${admin} (WA)`
+          : `Kirim Pesanan ke ${admin} (WA)`,
+    storeContact: { id: 'Kontak Store:', en: 'Store Contact:', ar: 'تواصل المتجر:' },
+    closePreview: { id: 'Tutup pratinjau', en: 'Close preview', ar: 'إغلاق المعاينة' },
+  };
 
   const handleCopyStoreRek = () => {
     navigator.clipboard?.writeText(STORE_ACCOUNT_NUMBER).catch(() => undefined);
@@ -254,18 +442,17 @@ export function StorePage() {
       <section className="bg-[#171717] text-white py-14 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
           <p className="text-xs font-semibold tracking-widest uppercase text-[#F9C928]">
-            Merchandise & Publikasi Kemanusiaan
+            {l.eyebrow[lang]}
           </p>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-balance">
-            Store KPA Kota Tangerang
+            {l.title[lang]}
           </h1>
           <p className="text-sm sm:text-base text-neutral-300 max-w-2xl">
-            Dukung perjuangan Al-Aqsha dan misi kemanusiaan Palestina melalui karya literasi serta
-            merchandise resmi KPA Kota Tangerang bersama Adara Relief International.
+            {l.subtitle[lang]}
           </p>
           <p className="text-xs text-neutral-400">
-            Layanan Pemesanan Store · <span className="text-white font-semibold">{STORE_ADMIN_NAME}</span>{' '}
-            <span className="font-mono tabular-nums text-[#F9C928]">({STORE_WHATSAPP_NUMBER})</span>
+            {l.orderService[lang]} <span className="text-white font-semibold">{STORE_ADMIN_NAME}</span>{' '}
+            <span className="font-mono tabular-nums text-[#F9C928]" dir="ltr">({STORE_WHATSAPP_NUMBER})</span>
           </p>
 
           <div className="pt-2">
@@ -273,13 +460,14 @@ export function StorePage() {
               <BsiLogo />
               <div className="space-y-0.5">
                 <p className="text-[11px] font-semibold tracking-wider uppercase text-[#F9C928]">
-                  Norek KPA Kota Tangerang (Khusus Store)
+                  {l.rekLabel[lang]}
                 </p>
-                <p className="font-mono text-lg sm:text-xl font-extrabold text-white tabular-nums tracking-tight">
+                <p className="font-mono text-lg sm:text-xl font-extrabold text-white tabular-nums tracking-tight" dir="ltr">
                   {STORE_ACCOUNT_NUMBER}
                 </p>
                 <p className="text-xs text-neutral-200">
-                  {STORE_BANK_NAME} a.n. <strong className="text-white">{STORE_ACCOUNT_HOLDER}</strong>
+                  {STORE_BANK_NAME} {l.holderPrefix[lang]}{' '}
+                  <strong className="text-white">{STORE_ACCOUNT_HOLDER}</strong>
                 </p>
               </div>
               <button
@@ -290,12 +478,12 @@ export function StorePage() {
                 {copiedStoreRek ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-[#009B50]" />
-                    <span>Tersalin</span>
+                    <span>{l.copied[lang]}</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" />
-                    <span>Salin Norek</span>
+                    <span>{l.copyRek[lang]}</span>
                   </>
                 )}
               </button>
@@ -319,7 +507,7 @@ export function StorePage() {
                     : 'bg-white border border-neutral-200 text-neutral-700 hover:border-neutral-400'
                 }`}
               >
-                {category === 'Semua' ? 'Semua Produk' : category}
+                {category === 'Semua' ? l.allProducts[lang] : tx(category)}
               </button>
             ))}
           </div>
@@ -330,8 +518,8 @@ export function StorePage() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#171717] hover:bg-neutral-800 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ShoppingBag className="w-4 h-4 text-[#F9C928]" />
-            <span>Keranjang</span>
-            <span className="font-mono tabular-nums text-[#F9C928]">({totalItems})</span>
+            <span>{l.cart[lang]}</span>
+            <span className="font-mono tabular-nums text-[#F9C928]" dir="ltr">({totalItems})</span>
           </button>
         </div>
       </section>
@@ -362,17 +550,17 @@ export function StorePage() {
                       type="button"
                       onClick={() => setPreviewProduct(product)}
                       className="group relative w-full aspect-[4/5] bg-neutral-100 border-b border-neutral-200 overflow-hidden block cursor-pointer text-left"
-                      aria-label={`Perbesar gambar ${product.name}`}
+                      aria-label={l.zoomAria(product.name)}
                     >
                       <MediaFrame
                         src={product.image}
-                        alt={product.name}
+                        alt={tx(product.name)}
                         className="w-full h-full bg-neutral-100"
                         imgClassName="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.01]"
                       />
                       <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#171717]/85 text-white text-[11px] font-medium opacity-90 group-hover:opacity-100">
                         <ZoomIn className="w-3.5 h-3.5" />
-                        <span>Lihat Poster Penuh</span>
+                        <span>{l.viewPoster[lang]}</span>
                       </span>
                     </button>
 
@@ -381,26 +569,26 @@ export function StorePage() {
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500">
                           <span className="uppercase tracking-wider text-[#E5242B] font-semibold">
-                            {product.category}
+                            {tx(product.category)}
                           </span>
                           <span aria-hidden="true">·</span>
-                          <span>{product.availability}</span>
+                          <span>{product.availability[lang]}</span>
                         </div>
                         <h2 className="text-xl sm:text-2xl font-bold text-[#171717]">
-                          {product.name}
+                          {tx(product.name)}
                         </h2>
-                        <p className="text-sm font-medium text-neutral-600">{product.subtitle}</p>
+                        <p className="text-sm font-medium text-neutral-600">{tx(product.subtitle)}</p>
                       </div>
 
                       {/* Price & Variant Module */}
                       <div className="pt-4 border-t border-neutral-100 space-y-3">
                         <div className="flex flex-wrap items-baseline gap-3">
-                          <span className="text-2xl font-extrabold text-[#171717] tabular-nums">
+                          <span className="text-2xl font-extrabold text-[#171717] tabular-nums" dir="ltr">
                             {formatRupiah(activeVariant.price)}
                           </span>
                           {activeVariant.normalPrice && (
-                            <span className="text-sm text-neutral-400 line-through tabular-nums">
-                              Normal {formatRupiah(activeVariant.normalPrice)}
+                            <span className="text-sm text-neutral-400 line-through tabular-nums" dir="ltr">
+                              {l.normal[lang]} {formatRupiah(activeVariant.normalPrice)}
                             </span>
                           )}
                         </div>
@@ -408,7 +596,7 @@ export function StorePage() {
                         {product.variants.length > 1 ? (
                           <div className="space-y-2">
                             <p className="text-xs font-semibold text-neutral-600">
-                              Pilih Edisi Buku:
+                              {l.chooseEdition[lang]}
                             </p>
                             <div className="flex flex-wrap gap-2">
                               {product.variants.map((variant) => {
@@ -429,7 +617,7 @@ export function StorePage() {
                                         : 'bg-neutral-50 border border-neutral-200 text-neutral-700 hover:border-neutral-400'
                                     }`}
                                   >
-                                    {variant.label} · {formatRupiah(variant.price)}
+                                    {variant.labelMap[lang]} · <span dir="ltr">{formatRupiah(variant.price)}</span>
                                   </button>
                                 );
                               })}
@@ -437,22 +625,22 @@ export function StorePage() {
                           </div>
                         ) : (
                           <p className="text-xs font-medium text-neutral-600">
-                            Varian: {activeVariant.label}
+                            {l.variant[lang]} {activeVariant.labelMap[lang]}
                           </p>
                         )}
                       </div>
 
                       <p className="text-sm text-neutral-600 leading-relaxed">
-                        {product.description}
+                        {product.description[lang]}
                       </p>
 
                       {/* Clean Specification List */}
                       <div className="pt-4 border-t border-neutral-100 space-y-2">
                         <p className="text-xs font-semibold tracking-wider uppercase text-neutral-500">
-                          Spesifikasi & Detail
+                          {l.specsTitle[lang]}
                         </p>
                         <ul className="space-y-1.5 text-sm text-neutral-700">
-                          {product.specs.map((spec) => (
+                          {product.specs[lang].map((spec) => (
                             <li key={spec} className="flex items-start gap-2">
                               <span className="text-[#009B50] font-bold shrink-0">•</span>
                               <span>{spec}</span>
@@ -477,12 +665,12 @@ export function StorePage() {
                       {isJustAdded ? (
                         <>
                           <Check className="w-4 h-4" />
-                          <span>Masuk Keranjang</span>
+                          <span>{l.added[lang]}</span>
                         </>
                       ) : (
                         <>
                           <ShoppingBag className="w-4 h-4" />
-                          <span>Tambah ke Keranjang</span>
+                          <span>{l.addToCart[lang]}</span>
                         </>
                       )}
                     </button>
@@ -492,7 +680,7 @@ export function StorePage() {
                       rel="noopener noreferrer"
                       className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold transition-colors whitespace-nowrap"
                     >
-                      <span>Pesan via WhatsApp</span>
+                      <span>{l.orderWa[lang]}</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   </div>
@@ -512,19 +700,19 @@ export function StorePage() {
           <aside
             className="w-full max-w-md bg-white h-full flex flex-col justify-between shadow-xl"
             onClick={(e) => e.stopPropagation()}
-            aria-label="Keranjang Belanja Store KPA"
+            aria-label={l.cartTitle(totalItems)}
           >
             <div className="px-6 py-5 border-b border-neutral-200 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShoppingBag className="w-5 h-5 text-[#171717]" />
                 <h2 className="text-base font-bold text-[#171717]">
-                  Keranjang Pesanan ({totalItems})
+                  {l.cartTitle(totalItems)}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
-                aria-label="Tutup keranjang"
+                aria-label={l.closeCart[lang]}
                 className="p-2 rounded-md text-neutral-500 hover:text-[#171717] hover:bg-neutral-100 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -535,10 +723,10 @@ export function StorePage() {
               {cart.length === 0 ? (
                 <div className="py-16 text-center space-y-2">
                   <p className="text-sm font-semibold text-[#171717]">
-                    Keranjang masih kosong
+                    {l.emptyCart[lang]}
                   </p>
                   <p className="text-xs text-neutral-500">
-                    Pilih produk Buku Almanak Qudsi atau Donasi Tumbler Palestina untuk memesan.
+                    {l.emptyCartHint[lang]}
                   </p>
                 </div>
               ) : (
@@ -549,7 +737,7 @@ export function StorePage() {
                   >
                     <MediaFrame
                       src={item.image}
-                      alt={item.name}
+                      alt={tx(item.name)}
                       className="w-16 h-20 rounded-md border border-neutral-200 bg-neutral-50 shrink-0"
                       imgClassName="w-full h-full object-contain"
                     />
@@ -557,14 +745,14 @@ export function StorePage() {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <p className="text-sm font-bold text-[#171717] leading-snug">
-                            {item.name}
+                            {tx(item.name)}
                           </p>
                           <p className="text-xs text-neutral-500">{item.variantLabel}</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => removeFromCart(item.key)}
-                          aria-label={`Hapus ${item.name}`}
+                          aria-label={l.removeAria(item.name)}
                           className="text-neutral-400 hover:text-[#E5242B] p-1 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -572,11 +760,11 @@ export function StorePage() {
                       </div>
 
                       <div className="flex items-center justify-between pt-1">
-                        <div className="inline-flex items-center border border-neutral-200 rounded-md">
+                        <div className="inline-flex items-center border border-neutral-200 rounded-md" dir="ltr">
                           <button
                             type="button"
                             onClick={() => updateCartQty(item.key, -1)}
-                            aria-label="Kurangi jumlah"
+                            aria-label={l.decAria[lang]}
                             className="p-1.5 text-neutral-600 hover:bg-neutral-50 cursor-pointer"
                           >
                             <Minus className="w-3.5 h-3.5" />
@@ -587,13 +775,13 @@ export function StorePage() {
                           <button
                             type="button"
                             onClick={() => updateCartQty(item.key, 1)}
-                            aria-label="Tambah jumlah"
+                            aria-label={l.incAria[lang]}
                             className="p-1.5 text-neutral-600 hover:bg-neutral-50 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
                         </div>
-                        <span className="text-sm font-bold text-[#171717] tabular-nums">
+                        <span className="text-sm font-bold text-[#171717] tabular-nums" dir="ltr">
                           {formatRupiah(item.price * item.qty)}
                         </span>
                       </div>
@@ -608,13 +796,13 @@ export function StorePage() {
                 <div className="p-3 rounded-lg bg-white border border-neutral-200 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-[#009B50]">
-                      Norek KPA Kota Tangerang
+                      {l.rekShort[lang]}
                     </p>
-                    <p className="font-mono text-sm font-extrabold text-[#171717] tabular-nums">
+                    <p className="font-mono text-sm font-extrabold text-[#171717] tabular-nums" dir="ltr">
                       {STORE_ACCOUNT_NUMBER}
                     </p>
                     <p className="text-[11px] text-neutral-600">
-                      {STORE_BANK_NAME} a.n. {STORE_ACCOUNT_HOLDER}
+                      {STORE_BANK_NAME} {l.holderPrefix[lang]} {STORE_ACCOUNT_HOLDER}
                     </p>
                   </div>
                   <button
@@ -625,12 +813,12 @@ export function StorePage() {
                     {copiedStoreRek ? (
                       <>
                         <Check className="w-3 h-3 text-[#009B50]" />
-                        <span>Tersalin</span>
+                        <span>{l.copied[lang]}</span>
                       </>
                     ) : (
                       <>
                         <Copy className="w-3 h-3" />
-                        <span>Salin</span>
+                        <span>{l.copyShort[lang]}</span>
                       </>
                     )}
                   </button>
@@ -642,14 +830,14 @@ export function StorePage() {
                       htmlFor="store-buyer-name"
                       className="block text-xs font-semibold text-neutral-600 mb-1"
                     >
-                      Nama Pemesan (Opsional)
+                      {l.buyerNameLabel[lang]}
                     </label>
                     <input
                       id="store-buyer-name"
                       type="text"
                       value={buyerName}
                       onChange={(e) => setBuyerName(e.target.value)}
-                      placeholder="Contoh: Ahmad / Majelis Taklim..."
+                      placeholder={l.buyerNamePh[lang]}
                       className="w-full px-3 py-2 rounded-md border border-neutral-300 bg-white text-sm text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#171717]"
                     />
                   </div>
@@ -658,11 +846,12 @@ export function StorePage() {
                       htmlFor="store-buyer-wa"
                       className="block text-xs font-semibold text-neutral-600 mb-1"
                     >
-                      No. WhatsApp Pemesan (Opsional)
+                      {l.buyerWaLabel[lang]}
                     </label>
                     <input
                       id="store-buyer-wa"
                       type="tel"
+                      dir="ltr"
                       value={buyerWa}
                       onChange={(e) => setBuyerWa(e.target.value)}
                       placeholder="08xxxxxxxxxx"
@@ -672,8 +861,8 @@ export function StorePage() {
                 </div>
 
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-neutral-600">Total Donasi / Pesanan</span>
-                  <span className="text-lg font-extrabold text-[#171717] tabular-nums">
+                  <span className="font-medium text-neutral-600">{l.totalLabel[lang]}</span>
+                  <span className="text-lg font-extrabold text-[#171717] tabular-nums" dir="ltr">
                     {formatRupiah(subtotal)}
                   </span>
                 </div>
@@ -685,11 +874,12 @@ export function StorePage() {
                   onClick={handleLogStoreBuyerWa}
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-md bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold transition-colors"
                 >
-                  <span>Kirim Pesanan ke {STORE_ADMIN_NAME} (WA)</span>
+                  <span>{l.sendWa(STORE_ADMIN_NAME)}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 <p className="text-[11px] text-center text-neutral-500 tabular-nums">
-                  Kontak Store: {STORE_ADMIN_NAME} ({STORE_WHATSAPP_NUMBER})
+                  {l.storeContact[lang]} {STORE_ADMIN_NAME}{' '}
+                  <span dir="ltr">({STORE_WHATSAPP_NUMBER})</span>
                 </p>
               </div>
             )}
@@ -709,13 +899,13 @@ export function StorePage() {
           >
             <div className="px-5 py-4 border-b border-neutral-200 flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-[#171717]">{previewProduct.name}</h3>
-                <p className="text-xs text-neutral-500">{previewProduct.subtitle}</p>
+                <h3 className="text-base font-bold text-[#171717]">{tx(previewProduct.name)}</h3>
+                <p className="text-xs text-neutral-500">{tx(previewProduct.subtitle)}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewProduct(null)}
-                aria-label="Tutup pratinjau"
+                aria-label={l.closePreview[lang]}
                 className="p-2 rounded-md text-neutral-500 hover:text-[#171717] hover:bg-neutral-100 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -724,7 +914,7 @@ export function StorePage() {
             <div className="bg-neutral-100 p-4 flex items-center justify-center max-h-[80vh]">
               <img
                 src={previewProduct.image}
-                alt={previewProduct.name}
+                alt={tx(previewProduct.name)}
                 className="max-h-[72vh] w-auto object-contain rounded"
               />
             </div>
