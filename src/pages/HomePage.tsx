@@ -117,6 +117,11 @@ const COLLABORATION_PARTNERS_ROW_1: CollaborationPartner[] = [
     logoUrl: '/assets/aistudio/LTQ_AL_IKHLAS_9be89f74.jpeg',
     bgClass: 'bg-white border border-neutral-100',
   },
+  {
+    name: 'Komunitas Lumintu',
+    logoUrl: '/assets/aistudio/Lumintu_5d395934.jpg',
+    bgClass: 'bg-white border border-neutral-100',
+  },
 ];
 
 const COLLABORATION_PARTNERS_ROW_2: CollaborationPartner[] = [
