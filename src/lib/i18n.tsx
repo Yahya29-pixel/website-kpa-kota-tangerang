@@ -117,6 +117,11 @@ const TRANSLATIONS = {
     'footer.adaraPartner': 'Mitra Kolaborasi: Website Adara',
     'footer.copyright': '© KPA Kota Tangerang. All Rights Reserved.',
     'footer.subtitle': 'Komunitas Pecinta Al Aqsha — Kota Tangerang, Banten',
+    'footer.liveVisitorTitle': 'Live Pengunjung Website',
+    'footer.liveOnline': 'Online Sekarang',
+    'footer.liveToday': 'Hari Ini',
+    'footer.liveUnique': 'Pengunjung Unik',
+    'footer.liveTotal': 'Total Kunjungan',
 
     // Home Page
     'home.heroEyebrow': 'Komunitas Pecinta Al Aqsha · Kota Tangerang',
@@ -343,6 +348,11 @@ const TRANSLATIONS = {
     'footer.adaraPartner': 'Partner: Adara Website',
     'footer.copyright': '© KPA Kota Tangerang. All Rights Reserved.',
     'footer.subtitle': 'Al-Aqsha Lovers Community — Tangerang City, Banten',
+    'footer.liveVisitorTitle': 'Live Website Visitors',
+    'footer.liveOnline': 'Online Now',
+    'footer.liveToday': 'Today',
+    'footer.liveUnique': 'Unique Visitors',
+    'footer.liveTotal': 'Total Visits',
 
     // Home Page
     'home.heroEyebrow': 'Al-Aqsha Lovers Community · Tangerang City',
@@ -569,6 +579,11 @@ const TRANSLATIONS = {
     'footer.adaraPartner': 'الشريك: موقع أدارا',
     'footer.copyright': '© KPA Kota Tangerang. جميع الحقوق محفوظة.',
     'footer.subtitle': 'مجتمع محبي الأقصى — مدينة تانغيرانغ، بانتين',
+    'footer.liveVisitorTitle': 'الزوار المباشرون للموقع',
+    'footer.liveOnline': 'متصلون الآن',
+    'footer.liveToday': 'اليوم',
+    'footer.liveUnique': 'زوار فريدون',
+    'footer.liveTotal': 'إجمالي الزيارات',
 
     // Home Page
     'home.heroEyebrow': 'مجتمع محبي الأقصى · مدينة تانغيرانغ',

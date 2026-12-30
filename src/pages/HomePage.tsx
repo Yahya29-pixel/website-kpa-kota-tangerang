@@ -281,6 +281,12 @@ const TESTIMONIALS: TestimonialItem[] = [
     author: 'Bannasari, S.Ag., M.E.',
     role: 'Director of Wakaf Orbit',
   },
+  {
+    quote:
+      'Apresiasi setinggi-tingginya kepada para perempuan tangguh yang telah membangun KPA dan istiqamah mengubah kepedulian menjadi aksi nyata dalam membantu dan membela Palestina. Semoga KPA semakin solid, semakin luas manfaatnya, dan terus melahirkan generasi pencinta Al-Aqsha.',
+    author: 'USTADZAH HERLINI AMRAN, LC',
+    role: 'Pembina Adara Relief International',
+  },
 ];
 
 interface HomePageProps {
@@ -1118,7 +1124,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
       )}
 
       {/* I. MITRA KOLABORASI KEBAIKAN */}
-      <section className="py-16 sm:py-20 bg-neutral-50 border-t border-neutral-200 overflow-hidden">
+      <section className="py-16 sm:py-20 bg-white border-t border-neutral-200 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
           <div className="max-w-2xl mx-auto text-center space-y-2">
             <p className="text-xs font-semibold tracking-widest uppercase text-[#009B50]">
@@ -1135,29 +1141,27 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
 
         <div dir="ltr" className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div
-            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-neutral-50 to-transparent z-10"
+            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-20 bg-gradient-to-r from-white to-transparent z-10"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-neutral-50 to-transparent z-10"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-20 bg-gradient-to-l from-white to-transparent z-10"
             aria-hidden="true"
           />
 
-          <div className="space-y-5 marquee-container">
+          <div className="space-y-8 marquee-container">
             {/* Baris 1 */}
             <div className="overflow-hidden">
-              <div className="animate-marquee-rtl gap-5">
+              <div className="animate-marquee-rtl gap-8 sm:gap-10">
                 {[...PARTNER_TRACK_1, ...PARTNER_TRACK_1].map((partner, idx) => {
                   const isClone = idx >= PARTNER_TRACK_1.length;
                   return (
                     <div
                       key={`row1-${partner.name}-${idx}`}
                       aria-hidden={isClone}
-                      className="w-56 sm:w-64 shrink-0 rounded-xl border border-neutral-200 bg-white p-3.5 flex flex-col gap-2.5"
+                      className="w-40 sm:w-48 shrink-0 flex flex-col items-center justify-center gap-2.5 py-2"
                     >
-                      <div
-                        className={`h-24 sm:h-28 w-full rounded-lg overflow-hidden flex items-center justify-center p-2.5 ${partner.bgClass}`}
-                      >
+                      <div className="h-20 sm:h-24 w-full flex items-center justify-center">
                         <img
                           src={partner.logoUrl}
                           alt={isClone ? '' : partner.name}
@@ -1165,7 +1169,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                           loading="lazy"
                         />
                       </div>
-                      <p className="text-xs font-semibold text-[#171717] text-center truncate px-1">
+                      <p className="text-xs font-medium text-neutral-600 text-center truncate w-full px-1">
                         {partner.name}
                       </p>
                     </div>
@@ -1176,18 +1180,16 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
 
             {/* Baris 2 */}
             <div className="overflow-hidden">
-              <div className="animate-marquee-rtl-row2 gap-5">
+              <div className="animate-marquee-rtl-row2 gap-8 sm:gap-10">
                 {[...PARTNER_TRACK_2, ...PARTNER_TRACK_2].map((partner, idx) => {
                   const isClone = idx >= PARTNER_TRACK_2.length;
                   return (
                     <div
                       key={`row2-${partner.name}-${idx}`}
                       aria-hidden={isClone}
-                      className="w-56 sm:w-64 shrink-0 rounded-xl border border-neutral-200 bg-white p-3.5 flex flex-col gap-2.5"
+                      className="w-40 sm:w-48 shrink-0 flex flex-col items-center justify-center gap-2.5 py-2"
                     >
-                      <div
-                        className={`h-24 sm:h-28 w-full rounded-lg overflow-hidden flex items-center justify-center p-2.5 ${partner.bgClass}`}
-                      >
+                      <div className="h-20 sm:h-24 w-full flex items-center justify-center">
                         <img
                           src={partner.logoUrl}
                           alt={isClone ? '' : partner.name}
@@ -1195,7 +1197,7 @@ export function HomePage({ data, onNavigate }: HomePageProps) {
                           loading="lazy"
                         />
                       </div>
-                      <p className="text-xs font-semibold text-[#171717] text-center truncate px-1">
+                      <p className="text-xs font-medium text-neutral-600 text-center truncate w-full px-1">
                         {partner.name}
                       </p>
                     </div>

@@ -102,6 +102,15 @@ export const CONTENT_TRANSLATIONS: Record<string, LocalizedPair> = {
     en: 'Director of Wakaf Orbit',
     ar: 'مدير وقف أوربت',
   },
+  'Apresiasi setinggi-tingginya kepada para perempuan tangguh yang telah membangun KPA dan istiqamah mengubah kepedulian menjadi aksi nyata dalam membantu dan membela Palestina. Semoga KPA semakin solid, semakin luas manfaatnya, dan terus melahirkan generasi pencinta Al-Aqsha.':
+    {
+      en: 'My highest appreciation to the resilient women who built KPA and steadfastly turned compassion into real action to help and defend Palestine. May KPA grow even stronger, expand its impact, and continue nurturing generations who love Al-Aqsha.',
+      ar: 'أسمى آيات التقدير للنساء الصامدات اللواتي أسسن جمعية KPA وواصلن بثبات تحويل التعاطف إلى عمل واقعي في مساعدة فلسطين والدفاع عنها. نسأل الله أن تزداد KPA تماسكًا واتساعًا في النفع، وأن تواصل تخريج أجيالٍ محبّةٍ للمسجد الأقصى.',
+    },
+  'Pembina Adara Relief International': {
+    en: 'Advisor, Adara Relief International',
+    ar: 'عضو مجلس أمناء مؤسسة أدارا للإغاثة الدولية',
+  },
 
   // === NEWS ARTICLES (3 NEW ADARA UPDATES + EXISTING) ===
   'Perkuat Kolaborasi 2027, Adara Kembali Tandatangani Kerja Sama dengan IsDF-MUI': {

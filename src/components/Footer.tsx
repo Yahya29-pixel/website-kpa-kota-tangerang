@@ -1,6 +1,7 @@
 import { MapPin, Phone, Mail, Instagram, Facebook, ExternalLink, Lock } from 'lucide-react';
 import type { OrganizationProfile } from '../types.ts';
 import { DonationAccountsCard } from './DonationAccountsCard.tsx';
+import { LiveVisitorBar } from './LiveVisitorBar.tsx';
 import { buildWhatsAppUrl, sanitizeExternalUrl } from '../lib/format.ts';
 import { useLanguage } from '../lib/i18n.tsx';
 
@@ -214,7 +215,9 @@ export function Footer({ profile, onNavigate }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
+        <LiveVisitorBar />
+
+        <div className="mt-6 pt-5 border-t border-neutral-800/70 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
           <p>{t('footer.copyright')}</p>
           <p>{t('footer.subtitle')}</p>
         </div>

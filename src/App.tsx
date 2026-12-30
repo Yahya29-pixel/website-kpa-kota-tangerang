@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PublicSitePayload } from './types.ts';
-import { fetchPublicOverview, recordPageVisit } from './lib/api.ts';
+import { fetchPublicOverview, getOrCreateVisitorId, recordPageVisit } from './lib/api.ts';
 import { useLanguage } from './lib/i18n.tsx';
 import { Navbar } from './components/Navbar.tsx';
 import { Footer } from './components/Footer.tsx';
@@ -22,24 +22,6 @@ import { AdminDashboardPage } from './pages/AdminDashboardPage.tsx';
 function normalizePath(pathname: string): string {
   if (!pathname || pathname === '/') return '/';
   return pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
-}
-
-function getOrCreateVisitorId(): string {
-  const key = 'kpa_visitor_id';
-  try {
-    const existing = window.localStorage.getItem(key);
-    if (existing && /^[a-zA-Z0-9_-]{8,80}$/.test(existing)) {
-      return existing;
-    }
-    const generated =
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? `v_${crypto.randomUUID().replace(/-/g, '')}`
-        : `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
-    window.localStorage.setItem(key, generated);
-    return generated;
-  } catch {
-    return `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
-  }
 }
 
 export default function App() {

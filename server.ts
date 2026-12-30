@@ -117,6 +117,50 @@ function getTodayDateKey(): string {
   return now.toISOString().slice(0, 10);
 }
 
+const LIVE_VISITOR_WINDOW_MS = 90_000;
+const liveVisitorSessions = new Map<string, number>();
+
+function touchLiveVisitor(visitorKey?: string): number {
+  const now = Date.now();
+  for (const [key, lastSeen] of liveVisitorSessions.entries()) {
+    if (now - lastSeen > LIVE_VISITOR_WINDOW_MS) {
+      liveVisitorSessions.delete(key);
+    }
+  }
+  if (visitorKey) {
+    if (liveVisitorSessions.size > 10_000 && !liveVisitorSessions.has(visitorKey)) {
+      const oldestKey = liveVisitorSessions.keys().next().value;
+      if (oldestKey) liveVisitorSessions.delete(oldestKey);
+    }
+    liveVisitorSessions.set(visitorKey, now);
+  }
+  return liveVisitorSessions.size;
+}
+
+function removeLiveVisitor(visitorKey?: string): void {
+  if (visitorKey) {
+    liveVisitorSessions.delete(visitorKey);
+  }
+}
+
+function formatPublicVisitorStats(
+  visitorStats: {
+    totalVisits?: number;
+    uniqueVisitors?: number;
+    dailyCounts?: Record<string, number>;
+  } | undefined,
+  onlineNow: number
+) {
+  const todayKey = getTodayDateKey();
+  const dailyCounts = visitorStats?.dailyCounts || {};
+  return {
+    onlineNow,
+    totalVisits: Number(visitorStats?.totalVisits) || 0,
+    uniqueVisitors: Number(visitorStats?.uniqueVisitors) || 0,
+    todayVisits: Number(dailyCounts[todayKey]) || 0,
+  };
+}
+
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 function checkRateLimit(bucketKey: string, maxRequests: number, windowMs: number): boolean {
   const now = Date.now();
@@ -625,7 +669,8 @@ function registerRoutes(app: express.Express) {
     const todayKey = getTodayDateKey();
 
     try {
-      await mutateDatabase((db) => {
+      const onlineNow = touchLiveVisitor(visitorId || `ip:${ip}`);
+      const stats = await mutateDatabase((db) => {
         if (!db.visitorStats) {
           db.visitorStats = createDefaultVisitorStats();
         }
@@ -657,11 +702,53 @@ function registerRoutes(app: express.Express) {
             db.uniqueVisitorIds = db.uniqueVisitorIds.slice(db.uniqueVisitorIds.length - 5000);
           }
         }
+
+        return formatPublicVisitorStats(db.visitorStats, onlineNow);
       });
-      res.json({ ok: true });
+      res.json({ ok: true, ...stats });
     } catch {
       res.status(500).json({ error: 'Gagal mencatat kunjungan.' });
     }
+  });
+
+  app.get('/api/public/live-visitors', async (req, res) => {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!checkRateLimit(`live-get:${ip}`, 60, 60_000)) {
+      res.status(429).json({ error: 'Terlalu banyak permintaan.' });
+      return;
+    }
+    try {
+      const db = await readDatabase();
+      const onlineNow = touchLiveVisitor();
+      res.json(formatPublicVisitorStats(db.visitorStats, onlineNow));
+    } catch {
+      res.status(500).json({ error: 'Gagal memuat statistik pengunjung.' });
+    }
+  });
+
+  app.post('/api/public/live-visitors', async (req, res) => {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!checkRateLimit(`live-post:${ip}`, 60, 60_000)) {
+      res.status(429).json({ error: 'Terlalu banyak permintaan.' });
+      return;
+    }
+    const rawVisitorId = cleanStr(req.body?.visitorId, 80);
+    const visitorId = /^[a-zA-Z0-9_-]{8,80}$/.test(rawVisitorId) ? rawVisitorId : '';
+    try {
+      const db = await readDatabase();
+      const onlineNow = touchLiveVisitor(visitorId || `ip:${ip}`);
+      res.json(formatPublicVisitorStats(db.visitorStats, onlineNow));
+    } catch {
+      res.status(500).json({ error: 'Gagal memperbarui status pengunjung.' });
+    }
+  });
+
+  app.post('/api/public/live-visitors/leave', (req, res) => {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const rawVisitorId = cleanStr(req.body?.visitorId, 80);
+    const visitorId = /^[a-zA-Z0-9_-]{8,80}$/.test(rawVisitorId) ? rawVisitorId : '';
+    removeLiveVisitor(visitorId || `ip:${ip}`);
+    res.status(204).end();
   });
 
   app.post('/api/public/visitor-contact', async (req, res) => {

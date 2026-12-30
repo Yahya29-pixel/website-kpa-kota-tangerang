@@ -75,16 +75,90 @@ export async function submitVolunteerApplication(payload: {
   return handleJson(res);
 }
 
-export async function recordPageVisit(visitorId: string): Promise<void> {
+export interface LiveVisitorStats {
+  onlineNow: number;
+  totalVisits: number;
+  uniqueVisitors: number;
+  todayVisits: number;
+}
+
+export function getOrCreateVisitorId(): string {
+  const key = 'kpa_visitor_id';
   try {
-    await fetch('/api/public/visit', {
+    const existing = window.localStorage.getItem(key);
+    if (existing && /^[a-zA-Z0-9_-]{8,80}$/.test(existing)) {
+      return existing;
+    }
+    const generated =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? `v_${crypto.randomUUID().replace(/-/g, '')}`
+        : `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+    window.localStorage.setItem(key, generated);
+    return generated;
+  } catch {
+    return `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+  }
+}
+
+export async function recordPageVisit(visitorId: string): Promise<LiveVisitorStats | null> {
+  try {
+    const res = await fetch('/api/public/visit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ visitorId }),
       keepalive: true,
     });
+    if (!res.ok || res.status === 204) return null;
+    const data = await res.json();
+    if (typeof data?.onlineNow === 'number') {
+      return {
+        onlineNow: data.onlineNow,
+        totalVisits: Number(data.totalVisits) || 0,
+        uniqueVisitors: Number(data.uniqueVisitors) || 0,
+        todayVisits: Number(data.todayVisits) || 0,
+      };
+    }
+    return null;
   } catch {
     // Non-blocking analytics call
+    return null;
+  }
+}
+
+export async function sendLiveVisitorHeartbeat(
+  visitorId: string
+): Promise<LiveVisitorStats | null> {
+  try {
+    const res = await fetch('/api/public/live-visitors', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ visitorId }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (typeof data?.onlineNow === 'number') {
+      return {
+        onlineNow: data.onlineNow,
+        totalVisits: Number(data.totalVisits) || 0,
+        uniqueVisitors: Number(data.uniqueVisitors) || 0,
+        todayVisits: Number(data.todayVisits) || 0,
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function notifyLiveVisitorLeave(visitorId: string): void {
+  try {
+    const payload = JSON.stringify({ visitorId });
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const blob = new Blob([payload], { type: 'application/json' });
+      navigator.sendBeacon('/api/public/live-visitors/leave', blob);
+    }
+  } catch {
+    // Non-blocking cleanup
   }
 }
 
