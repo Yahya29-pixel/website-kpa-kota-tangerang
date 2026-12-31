@@ -292,6 +292,12 @@ const TESTIMONIALS: TestimonialItem[] = [
     author: 'USTADZAH HERLINI AMRAN, LC',
     role: 'Pembina Adara Relief International',
   },
+  {
+    quote:
+      'Saya berharap KPA Kota Tangerang terus tumbuh menjadi komunitas yang tidak hanya aktif menyuarakan kepedulian, tetapi juga mampu menggerakkan masyarakat untuk mengambil bagian dalam perjuangan kemanusiaan dan membela hak-hak rakyat Palestina.',
+    author: 'Pizaro Gozali Idrus',
+    role: 'Direktur Eksekutif Baitul Maqdis Institute',
+  },
 ];
 
 interface HomePageProps {

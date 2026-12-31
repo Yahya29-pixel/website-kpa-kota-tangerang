@@ -111,6 +111,15 @@ export const CONTENT_TRANSLATIONS: Record<string, LocalizedPair> = {
     en: 'Advisor, Adara Relief International',
     ar: 'عضو مجلس أمناء مؤسسة أدارا للإغاثة الدولية',
   },
+  'Saya berharap KPA Kota Tangerang terus tumbuh menjadi komunitas yang tidak hanya aktif menyuarakan kepedulian, tetapi juga mampu menggerakkan masyarakat untuk mengambil bagian dalam perjuangan kemanusiaan dan membela hak-hak rakyat Palestina.':
+    {
+      en: 'I hope KPA Kota Tangerang continues to grow into a community that not only actively voices compassion, but also mobilizes society to take part in the humanitarian struggle and defend the rights of the Palestinian people.',
+      ar: 'آمل أن يواصل مجتمع محبي الأقصى في مدينة تانغيرانغ (KPA) نموّه ليصبح مجتمعًا لا يكتفي بالتعبير عن التعاطف فحسب، بل ينجح أيضًا في حشد المجتمع للمشاركة في النضال الإنساني والدفاع عن حقوق الشعب الفلسطيني.',
+    },
+  'Direktur Eksekutif Baitul Maqdis Institute': {
+    en: 'Executive Director, Baitul Maqdis Institute',
+    ar: 'المدير التنفيذي لمعهد بيت المقدس',
+  },
 
   // === NEWS ARTICLES (3 NEW ADARA UPDATES + EXISTING) ===
   'Perkuat Kolaborasi 2027, Adara Kembali Tandatangani Kerja Sama dengan IsDF-MUI': {
